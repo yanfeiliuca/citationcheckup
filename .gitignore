@@ -1,0 +1,19 @@
+# Build outputs (kept locally for 09-qa / 10-seo static verification, excluded from Git)
+dist/
+out/
+.wrangler/
+
+# Dependencies (zero npm dependencies architecture, guard against accidental installs)
+node_modules/
+
+# Secrets & environment files (P0 security rule)
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

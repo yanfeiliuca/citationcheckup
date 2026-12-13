@@ -1,0 +1,3373 @@
+{
+  "_generator": "Made by Gemini · Antigravity ShipSolo Team (MOBI · 05-copy)",
+  "frozenAt": "2026-12-12 19:21 EST",
+  "projectSlug": "citation-generator-apa-mla",
+  "brandName": "CitationCheckup",
+  "siteDomain": "citationcheckup.com",
+  "siteUrl": "https://citationcheckup.com",
+  "contactEmail": "contact@citationcheckup.com",
+  "targetMarket": "US / English",
+  "commercialPhase1": "Plan A — 100% Free Cold Start (Zero Ads, No Login, No Paywall, $0.0000 Variable Cost)",
+  "routeCounts": {
+    "totalCanonicalRoutes": 28,
+    "indexFollowRoutes": 25,
+    "noindexLegalRoutes": 3
+  },
+  "globalUi": {
+    "brandTagline": "APA 7 & MLA 9 Pre-Submission Citation Checker & Formatting Suite",
+    "valueProposition5Sec": {
+      "what": "Browser-local in-text vs. reference list consistency checker, opt-in Crossref/OpenAlex DOI verifier, 2025–2026 AI & digital media citation builders, and 0.5-inch hanging-indent .docx exporter.",
+      "who": "US college students, graduate thesis writers, and writing instructors preparing APA 7th or MLA 9th manuscripts.",
+      "why": "Catches orphan citations, DOI metadata mismatches, and hanging-indent errors before submission—with zero ads, zero login, and 0 bytes of your essay uploaded to any server.",
+      "primaryCta": "Run Local Citation Audit"
+    },
+    "navigation": {
+      "logoText": "CitationCheckup",
+      "primaryLinks": [
+        {
+          "label": "Checker",
+          "path": "/citation-checker"
+        },
+        {
+          "label": "APA 7",
+          "path": "/apa-citation-generator"
+        },
+        {
+          "label": "MLA 9",
+          "path": "/mla-citation-generator"
+        },
+        {
+          "label": "AI & Media",
+          "path": "/ai-citation-generator"
+        },
+        {
+          "label": "Batch Tools",
+          "path": "/bibtex-to-apa"
+        },
+        {
+          "label": "Methodology",
+          "path": "/methodology"
+        }
+      ],
+      "toolMenus": {
+        "checkers": [
+          {
+            "label": "Dual APA 7 & MLA 9 Checker",
+            "path": "/citation-checker"
+          },
+          {
+            "label": "APA 7 In-Text & Reference Checker",
+            "path": "/apa-citation-checker"
+          },
+          {
+            "label": "MLA 9 In-Text & Works Cited Checker",
+            "path": "/mla-citation-checker"
+          },
+          {
+            "label": "AI Reference & DOI Verifier",
+            "path": "/ai-reference-checker"
+          }
+        ],
+        "aiAndMedia": [
+          {
+            "label": "All-in-One AI Citation Builder",
+            "path": "/ai-citation-generator"
+          },
+          {
+            "label": "Cite ChatGPT (APA 7)",
+            "path": "/cite-chatgpt-apa"
+          },
+          {
+            "label": "Cite ChatGPT (MLA 9)",
+            "path": "/cite-chatgpt-mla"
+          },
+          {
+            "label": "Cite Claude & Artifacts",
+            "path": "/cite-claude-apa"
+          },
+          {
+            "label": "Cite Google Gemini",
+            "path": "/cite-gemini-apa"
+          },
+          {
+            "label": "Cite Perplexity AI",
+            "path": "/cite-perplexity-apa"
+          },
+          {
+            "label": "AI Disclosure Statement Builder",
+            "path": "/ai-disclosure-generator"
+          },
+          {
+            "label": "Cite YouTube Video",
+            "path": "/cite-youtube-apa"
+          },
+          {
+            "label": "Cite TikTok Video",
+            "path": "/cite-tiktok-apa"
+          },
+          {
+            "label": "Cite Podcast Episode",
+            "path": "/cite-podcast-apa"
+          },
+          {
+            "label": "Cite Reddit Post or Comment",
+            "path": "/cite-reddit-apa"
+          }
+        ],
+        "batchAndFormat": [
+          {
+            "label": "BibTeX (.bib) to APA 7 / MLA 9",
+            "path": "/bibtex-to-apa"
+          },
+          {
+            "label": "Batch DOI Resolver (Up to 50)",
+            "path": "/doi-to-apa"
+          },
+          {
+            "label": "RIS (.ris) to APA 7 / MLA 9",
+            "path": "/ris-to-apa"
+          },
+          {
+            "label": "0.5\" Hanging Indent .docx Builder",
+            "path": "/apa-hanging-indent-generator"
+          },
+          {
+            "label": "Reference List Alphabetizer (A–Z)",
+            "path": "/apa-citation-alphabetizer"
+          }
+        ]
+      },
+      "workingListPill": {
+        "labelTemplate": "Working List ({count})",
+        "ariaLabel": "Open saved local Working Reference List drawer"
+      }
+    },
+    "workingListDrawer": {
+      "heading": "Working Reference List",
+      "styleToggleLabels": {
+        "apa7": "APA 7th References",
+        "mla9": "MLA 9th Works Cited"
+      },
+      "storageBadge": "Saved locally in this browser (cc_working_list_v1 · up to 250 entries). Never synced to a cloud server.",
+      "emptyStateTitle": "No saved citations yet",
+      "emptyStateBody": "Generate a citation on any APA 7, MLA 9, AI, media, or batch tool and click \"Add to Working List\" to assemble a sorted bibliography here.",
+      "actions": {
+        "alphabetize": "Alphabetize A–Z",
+        "exportDocx": "Download .docx (0.5\" Hanging Indent)",
+        "copyRichText": "Copy All (Preserve Italics)",
+        "exportBibtex": "Export .bib Backup",
+        "clearAll": "Clear Working List & Local Data"
+      },
+      "clearConfirmToast": "All locally saved citations and temporary lookup caches have been removed from this browser."
+    },
+    "privacyBadges": {
+      "localAudit": "100% Browser-Local Check — 0 bytes of your essay text or .docx file ever leave your device.",
+      "optInLookup": "Opt-In Registry Lookup Only — clicking DOI/ISBN lookup or \"Verify References\" sends ONLY extracted DOIs, ISBNs, or title strings (never your essay body) directly from your browser to public Crossref, OpenAlex, or Google Books APIs.",
+      "localStorage": "Device-Only Storage — your Working Reference List stays in browser localStorage (up to 250 items) with zero login cookies and zero ad trackers."
+    },
+    "auditBuckets": {
+      "matched": {
+        "id": "matched",
+        "label": "Matched",
+        "semanticTone": "emerald",
+        "summaryLabel": "Paired In-Text & Reference Entries",
+        "helperText": "In-text citation and bibliography entry align on primary author/title key and publication year or page syntax."
+      },
+      "missing": {
+        "id": "missing",
+        "label": "Action Needed: Missing",
+        "semanticTone": "crimson",
+        "orphanInTextLabel": "Orphan In-Text Citation (Missing from List)",
+        "uncitedReferenceLabel": "Uncited Reference Entry (Never Cited in Body)",
+        "helperText": "Add the missing bibliography entry or remove leftover sources deleted during earlier draft revisions."
+      },
+      "needsReview": {
+        "id": "needs_review",
+        "label": "Needs Review",
+        "badgeText": "Needs Review — Possible match found; confirm manually",
+        "semanticTone": "amber",
+        "userActions": {
+          "confirmMatch": "Confirm Match",
+          "flagMissing": "Flag as Missing"
+        },
+        "helperText": "Flagged when narrative mentions omit a year, MLA page-only parentheses follow an earlier author name, surnames differ by 1 character, or multiple same-year works lack a/b disambiguation. CitationCheckup never edits or deletes your prose automatically."
+      },
+      "formatCheck": {
+        "id": "format_check",
+        "label": "Format Check",
+        "semanticTone": "slate",
+        "helperText": "Deterministic APA 7th and MLA 9th syntax checks (& vs. and, 3+ author et al. rules, erroneous commas or p./pp. in MLA parentheticals, bare DOIs, and section headings)."
+      }
+    },
+    "registryVerificationStates": {
+      "verified": {
+        "id": "verified",
+        "label": "Verified in Crossref/OpenAlex (Metadata Match)",
+        "semanticTone": "emerald",
+        "helperText": "Queried DOI or bibliographic title/author aligns with an indexed publication record. Compare the registered title and year side-by-side."
+      },
+      "mismatch": {
+        "id": "mismatch",
+        "label": "DOI Mismatch Warning — Cited details differ from the Crossref/OpenAlex record. Verify source manually.",
+        "semanticTone": "crimson",
+        "helperText": "The cited DOI resolves to a different paper title, author, or year in Crossref/OpenAlex—a common sign of AI-hallucinated references or a Neighbor-DOI copy typo."
+      },
+      "notIndexed": {
+        "id": "not_indexed",
+        "label": "Not indexed in academic DOI registries — verify source manually",
+        "semanticTone": "slate",
+        "helperText": "Normal for websites, news articles, books without DOIs, government reports, social media, and AI chats. Absence from Crossref/OpenAlex does not mean a source is invalid."
+      },
+      "unavailable": {
+        "id": "unavailable",
+        "label": "Lookup Unavailable / Rate Limited",
+        "semanticTone": "amber",
+        "helperText": "Request timed out (8s) or encountered temporary campus network rate limiting (HTTP 429). Click Retry Row after 15 seconds or verify manually."
+      }
+    },
+    "guardrailNotices": {
+      "wordCap": {
+        "softThreshold": 15000,
+        "hardCap": 20000,
+        "softMessage": "Large draft detected (15,000+ words) — browser-local audit may take 2–3 seconds.",
+        "hardMessage": "To keep browser-local auditing fast and prevent tab memory crashes, each check supports up to 20,000 words (your text has {wordCount} words). Quick workaround: Paste 1–2 chapters of body text at a time alongside your full References / Works Cited list."
+      },
+      "referenceCap": {
+        "softThreshold": 120,
+        "hardCap": 200,
+        "softMessage": "Large bibliography detected (120+ entries) — running surname tolerance checks in local memory.",
+        "hardMessage": "Each local run supports up to 200 reference entries (detected {refCount}). For book-length bibliographies, split entries into batches of up to 200, then merge the exported .docx sections."
+      },
+      "fileSizeCap": {
+        "softThresholdBytes": 5242880,
+        "hardCapBytes": 10485760,
+        "softMessage": "File exceeds 5 MB — extracting text XML locally while skipping embedded images.",
+        "hardMessage": "This file is larger than the 10 MB browser-local safety limit (often caused by high-resolution images embedded in Word). Copy and paste your text directly into the boxes below—no file upload needed."
+      },
+      "apiBatchCap": {
+        "softThreshold": 30,
+        "hardCap": 50,
+        "softMessage": "Verifying {itemCount} entries via polite throttled queue (~6–12 seconds).",
+        "hardMessage": "To respect public Crossref and OpenAlex rate limits for everyone on shared campus networks, batch verification processes up to 50 references per run. Your first 50 items are ready to check—run the remaining items in a second batch."
+      },
+      "apiRateLimit429": {
+        "timeoutMs": 8000,
+        "hardMessage": "Public registry lookup is temporarily rate-limited on your network (HTTP 429). Cached and completed results are preserved—wait 15 seconds and click Retry Row, or edit the pre-filled citation fields manually."
+      },
+      "workingListCap": {
+        "softThreshold": 200,
+        "hardCap": 250,
+        "softMessage": "Your browser Working List holds {itemCount} of 250 local slots. Export a .docx backup soon.",
+        "hardMessage": "Your browser Working List has reached its 250-citation local storage cap. Download your current list as a formatted .docx or BibTeX backup, then clear completed items to start a new paper."
+      }
+    },
+    "workflowComparisonSection": {
+      "heading": "Why Pre-Submission Verification Beats Generator-Only Workflows",
+      "subtitle": "Most citation tools stop after formatting a single entry. CitationCheckup checks whether your finished draft and bibliography actually agree.",
+      "columns": [
+        "Workflow Capability",
+        "Typical Ad-Supported Generators",
+        "Single-Style Paywalled Checkers",
+        "CitationCheckup (Phase 1 Free Suite)"
+      ],
+      "rows": [
+        [
+          "In-Text ↔ Bibliography Cross-Check",
+          "Not included (formats single sources only)",
+          "Often Author-Date only; capped around 2,500 words",
+          "APA 7th & MLA 9th bidirectional audit (up to 20,000 words / 200 refs)"
+        ],
+        [
+          "Essay Privacy Architecture",
+          "Cloud account & ad-tracker scripts common",
+          "Requires uploading full manuscript to remote server",
+          "100% browser-local memory parsing — 0 bytes of essay uploaded"
+        ],
+        [
+          "DOI & Hallucination Metadata Check",
+          "Manual lookup only",
+          "Locked behind paid pass or credit quotas",
+          "Opt-in Crossref + OpenAlex check (up to 50 references per batch)"
+        ],
+        [
+          "2025–2026 AI & Digital Media Rules",
+          "Generic website form misses MLA no-author AI rule",
+          "No citation builder included",
+          "11 dedicated builders for ChatGPT, Claude, Gemini, AI Disclosure, TikTok & Reddit"
+        ],
+        [
+          "Word .docx Export Formatting",
+          "Plain copy often strips hanging indents",
+          "Diagnostic report only",
+          "True OOXML 0.5\" hanging indent, double spacing & preserved italics (.docx)"
+        ]
+      ]
+    },
+    "footer": {
+      "trustAndLegalLinks": [
+        {
+          "label": "Methodology",
+          "path": "/methodology"
+        },
+        {
+          "label": "About",
+          "path": "/about"
+        },
+        {
+          "label": "Privacy Policy",
+          "path": "/privacy"
+        },
+        {
+          "label": "Terms of Use",
+          "path": "/terms"
+        },
+        {
+          "label": "Cookie & Storage Notice",
+          "path": "/cookies"
+        }
+      ],
+      "contactEmail": "contact@citationcheckup.com",
+      "nonAffiliationDisclaimer": "CitationCheckup is an independent citation verification and formatting aid. Not affiliated with or endorsed by APA, MLA, Crossref, OpenAlex, OpenAI, Anthropic, Google, Perplexity, Microsoft, TikTok, or Reddit.",
+      "rubricReminder": "Designed to catch common submission mistakes — always verify final citations against your instructor's rubric and official APA 7th or MLA 9th style guidelines."
+    },
+    "notFound404": {
+      "indexability": "noindex, nofollow",
+      "title": "Page Not Found (404) — CitationCheckup",
+      "h1": "That citation page could not be found.",
+      "body": "The link may be mistyped or outdated. Your saved browser Working Reference List is still intact—jump straight to an active tool below.",
+      "recoveryLinks": [
+        {
+          "label": "Pre-Submission Citation Suite",
+          "path": "/"
+        },
+        {
+          "label": "APA 7 Citation Checker",
+          "path": "/apa-citation-checker"
+        },
+        {
+          "label": "MLA 9 Works Cited Checker",
+          "path": "/mla-citation-checker"
+        },
+        {
+          "label": "AI Citation Generator",
+          "path": "/ai-citation-generator"
+        },
+        {
+          "label": "Batch DOI to APA / MLA",
+          "path": "/doi-to-apa"
+        }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "path": "/",
+      "group": "A",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com",
+      "toolMode": "suite",
+      "defaultStyle": "dual",
+      "sourcePreset": "paper_audit",
+      "schemaTypes": [
+        "WebApplication",
+        "Organization",
+        "FAQPage"
+      ],
+      "title": "APA 7 & MLA 9 Citation Checker & Suite | CitationCheckup",
+      "metaDescription": "Audit in-text citations against References or Works Cited 100% in your browser. Verify DOIs, cite AI & media, and export 0.5\" hanging-indent .docx files.",
+      "h1": "Pre-Submission APA 7 & MLA 9 Citation Checker & Formatting Suite",
+      "heroBadge": "100% Browser-Local Essay Audit · Zero Ads · No Login",
+      "heroSubtitle": "Cross-check every in-text citation against your References or Works Cited page before submitting (up to 20,000 words / 200 entries per check), verify DOIs against Crossref and OpenAlex, format 2025–2026 AI & media sources, and export a 0.5\" hanging-indent .docx.",
+      "primaryCta": "Run Local Citation Audit",
+      "secondaryCta": "Verify DOIs via Crossref",
+      "secondaryCtas": [
+        "Verify DOIs via Crossref",
+        "Export .docx"
+      ],
+      "workbenchUi": {
+        "modeTabs": [
+          "Check Paper Citations",
+          "Quick Cite (DOI / ISBN / AI / Media)",
+          "Batch Convert & .docx Export"
+        ],
+        "docxDropLabel": "Drop your .docx draft here (up to 10 MB — parsed 100% in browser memory) or paste text below",
+        "bodyBoxPlaceholder": "Paste your paper body paragraphs here (up to 20,000 words)...",
+        "refBoxPlaceholder": "Paste your APA 7 References or MLA 9 Works Cited list here (up to 200 entries)...",
+        "sampleButtonLabel": "Load Sample Draft (With Intentional Mismatches)"
+      },
+      "quickAnswer": {
+        "heading": "What Should You Check on Your Citations Before Submitting a Paper?",
+        "summary": "Before uploading a final paper to Canvas or Blackboard, verify three things: every parenthetical or narrative in-text citation appears in your end-of-paper bibliography, every listed source is actually cited in the body text, and every academic DOI resolves to the exact article title and authors you cited. CitationCheckup runs the bidirectional text audit locally in your browser RAM and formats the final bibliography into a double-spaced 0.5-inch hanging-indent Word .docx file.",
+        "apa7Formula": "In-Text: (Author, Year, p. X) or Author (Year)  <-->  References: Author, A. A. (Year). Article title in sentence case. *Journal Title*, *Volume*(Issue), pp–pp. https://doi.org/10.xxxx/xxxxx",
+        "mla9Formula": "In-Text: (Author Page) or Author ... (Page)  <-->  Works Cited: Author, First. \"Article Title in Title Case.\" *Journal Title*, vol. X, no. Y, Year, pp. Z–ZZ, https://doi.org/10.xxxx/xxxxx."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Drop a Local .docx or Paste Your Draft",
+          "description": "Select APA 7th or MLA 9th and open a local .docx file (up to 10 MB) or paste your body text and bibliography. Your essay stays inside browser memory—0 bytes are uploaded."
+        },
+        {
+          "step": 2,
+          "title": "Review Matched, Missing & Needs-Review Cards",
+          "description": "Inspect orphan in-text citations, uncited references, ambiguous narrative mentions marked Needs Review, and optional Crossref/OpenAlex DOI metadata checks (up to 50 items/run)."
+        },
+        {
+          "step": 3,
+          "title": "Add Missing Sources & Download a 0.5\" Hanging-Indent .docx",
+          "description": "Generate any missing journal, book, AI chat, or video citations into your Working List, sort A–Z ignoring leading articles, and download a formatted Word .docx."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Pre-submission cross-check of a two-author empirical journal study cited both parenthetically and narratively.",
+        "apa7": {
+          "referenceEntry": "Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902",
+          "parentheticalInText": "(Kowalski & Mensah, 2025, p. 147)",
+          "narrativeInText": "Kowalski and Mensah (2025) observed a 14% recall advantage (p. 147)."
+        },
+        "mla9": {
+          "worksCitedEntry": "Kowalski, Thomas R., and David A. Mensah. \"Sleep Regularity and Exam Recall among Commuter Undergraduates.\" *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–58, https://doi.org/10.5555/jclr.2025.1902.",
+          "parentheticalInText": "(Kowalski and Mensah 147)",
+          "narrativeInText": "Kowalski and Mensah report a consistent recall advantage among regular sleepers (147)."
+        },
+        "ruleNote": "Notice two classic submission traps: APA 7 requires an ampersand (&) inside parentheses but 'and' in running prose, whereas MLA 9 uses 'and' everywhere and omits any comma or 'p.' before the page number."
+      },
+      "faqs": [
+        {
+          "question": "Does CitationCheckup upload or store my unpublished paper when I run a check?",
+          "answer": "No. Local consistency auditing, .docx parsing, BibTeX/RIS conversion, and .docx export execute 100% inside your browser's temporary memory. Zero bytes of your manuscript body text are sent to our servers. Network calls happen only if you explicitly click an opt-in DOI, ISBN, or Crossref/OpenAlex verification button, which sends only those bibliographic identifiers."
+        },
+        {
+          "question": "What is the difference between a citation generator and a pre-submission citation checker?",
+          "answer": "A citation generator formats one source at a time, which still leaves orphan citations when you delete or rearrange paragraphs during revision. CitationCheckup pairs a full APA 7 and MLA 9 generator with a bidirectional manuscript auditor that reconciles every in-text mention against your final reference list."
+        },
+        {
+          "question": "What are the word count and reference limits for free checks?",
+          "answer": "Each browser-local audit supports up to 20,000 words of body text, up to 200 reference entries, and local .docx files up to 10 MB—with no account, no ads, and no paywall. Opt-in Crossref and OpenAlex registry verification checks up to 50 references per batch to respect shared campus network rate limits."
+        },
+        {
+          "question": "Why does CitationCheckup flag some citations as 'Needs Review' instead of auto-fixing my essay?",
+          "answer": "Prose citations can be genuinely ambiguous—for instance, when an author is named early in a paragraph and only a page number '(45)' appears later, or when two surnames differ by one letter. Rather than silently rewriting your paper and risking errors, we highlight the exact sentence so you can confirm or flag the match in one click."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "APA 7 In-Text & Reference Checker",
+          "relation": "down"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "MLA 9 Works Cited Checker",
+          "relation": "down"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "AI Reference & DOI Verifier",
+          "relation": "down"
+        },
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "2025–2026 AI Citation Generator",
+          "relation": "down"
+        },
+        {
+          "path": "/bibtex-to-apa",
+          "anchorText": "BibTeX to APA 7 & MLA 9 Converter",
+          "relation": "down"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "Verification Methodology & Privacy Architecture",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/apa-citation-generator",
+      "group": "A",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/apa-citation-generator",
+      "toolMode": "generator_hub",
+      "defaultStyle": "apa7",
+      "sourcePreset": "journal",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA 7th Edition Citation Generator — Free | CitationCheckup",
+      "metaDescription": "Format accurate APA 7th Edition references and in-text citations by DOI, ISBN, or manual entry. Zero ads, no login, and instant 0.5\" hanging-indent .docx.",
+      "h1": "APA 7th Edition Citation Generator",
+      "heroBadge": "APA 7th Rules · DOI & ISBN Lookup · Zero Ads",
+      "heroSubtitle": "Auto-fill journal articles and books via Crossref, OpenAlex, or Google Books—or switch tabs for websites, generative AI chats, videos, and reports. Preview Reference list, parenthetical, and narrative citations simultaneously.",
+      "primaryCta": "Add to Working List",
+      "secondaryCta": "Copy APA 7 Citation",
+      "secondaryCtas": [
+        "Copy APA 7 Citation",
+        "Check Full Paper"
+      ],
+      "workbenchUi": {
+        "lookupPlaceholder": "Paste a DOI (10.xxxx/...), ISBN-13, or article title to autofill...",
+        "sourceTabs": [
+          "Journal Article",
+          "Book / Chapter",
+          "Website",
+          "Generative AI",
+          "Video / Social",
+          "Report / Gov"
+        ],
+        "previewHeading": "Live APA 7th Reference & In-Text Preview"
+      },
+      "quickAnswer": {
+        "heading": "How Do You Format an APA 7th Edition Reference Entry?",
+        "summary": "An APA 7th Edition reference entry lists four core elements in order: Author (surname followed by initials, up to 20 authors), Date in parentheses, Title in sentence case, and Source (italicized journal title and volume, or publisher/site name, ending with an active https://doi.org/ or URL without a trailing period). Use '&' before the final author in the reference list and parenthetical citations, and shorten 3 or more authors to 'FirstAuthor et al.' in all in-text citations.",
+        "apa7Formula": "Author, A. A., & Author, B. B. (Year). Title of article in sentence case: Subtitle after colon. *Journal Title in Title Case*, *Volume*(Issue), firstPage–lastPage. https://doi.org/10.xxxx/xxxxx",
+        "mla9Formula": "Need MLA instead? Switch in 1 click -> Author, First, and First Last. \"Article Title.\" *Journal Title*, vol. X, no. Y, Year, pp. X–Y, https://doi.org/10.xxxx/xxxxx."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Search by DOI/ISBN or Pick a Source Tab",
+          "description": "Paste a DOI, ISBN, or paper title to query Crossref, OpenAlex, or Google Books directly from your browser, or fill in the structured Journal, Book, Website, AI, or Video form."
+        },
+        {
+          "step": 2,
+          "title": "Verify Sentence Case & Author Formatting",
+          "description": "Review the live APA 7 preview—checking proper nouns in sentence-case titles, italicized volume numbers, active https://doi.org/ URLs, and 'et al.' in-text shortening."
+        },
+        {
+          "step": 3,
+          "title": "Save to Working List & Export .docx",
+          "description": "Click 'Add to Working List' to build your complete References page locally in your browser, alphabetize A–Z, and download a double-spaced 0.5\" hanging-indent .docx."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Peer-reviewed journal article with three authors and a Crossref DOI.",
+        "apa7": {
+          "referenceEntry": "Navarro, L. M., Okafor, C. E., & Lindholm, S. P. (2025). Micro-break timing and sustained attention in asynchronous online seminars. *Contemporary Educational Psychology Quarterly*, *41*(4), 215–231. https://doi.org/10.5555/cepq.2025.4104",
+          "parentheticalInText": "(Navarro et al., 2025)",
+          "narrativeInText": "Navarro et al. (2025) found that five-minute breaks reduced fatigue."
+        },
+        "mla9": {
+          "worksCitedEntry": "Navarro, Lucia M., et al. \"Micro-Break Timing and Sustained Attention in Asynchronous Online Seminars.\" *Contemporary Educational Psychology Quarterly*, vol. 41, no. 4, 2025, pp. 215–31, https://doi.org/10.5555/cepq.2025.4104.",
+          "parentheticalInText": "(Navarro et al. 219)",
+          "narrativeInText": "Navarro et al. demonstrated lower fatigue scores across cohorts (219)."
+        },
+        "ruleNote": "In APA 7th Edition, three-author works list all three authors in the References entry but shorten immediately to 'Navarro et al.' on the very first in-text citation."
+      },
+      "faqs": [
+        {
+          "question": "When does APA 7th Edition use 'et al.' for multiple authors?",
+          "answer": "For any source with three or more authors, APA 7th Edition uses the first author's surname followed by 'et al.' in every in-text citation—including the first mention. In the end-of-paper References list, however, you spell out up to 20 authors before using an ellipsis."
+        },
+        {
+          "question": "Should book publishers still include city and state locations in APA 7?",
+          "answer": "No. APA 7th Edition eliminated publisher city and state locations (such as 'New York, NY:') from book references. Include only the publisher name after the italicized, sentence-case book title."
+        },
+        {
+          "question": "How should DOIs and webpage URLs be formatted in APA 7?",
+          "answer": "Always format DOIs as clickable hyperlinks starting with 'https://doi.org/' rather than 'DOI:' or 'dx.doi.org'. Omit 'Retrieved from' before URLs unless the source content is designed to change over time without archiving, and never add a period after a DOI or URL."
+        },
+        {
+          "question": "How do I preserve italics and the 0.5-inch hanging indent when moving to Word or Google Docs?",
+          "answer": "Add your entries to CitationCheckup's Working List and click 'Download .docx', which embeds true OOXML 0.5-inch hanging indents, double line spacing, centered bold 'References' heading, and native italics."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Full Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "APA 7 In-Text & Reference Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "How to Cite ChatGPT in APA 7",
+          "relation": "down"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch DOI to APA 7 Converter",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent .docx Generator",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/mla-citation-generator",
+      "group": "A",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-citation-generator",
+      "toolMode": "generator_hub",
+      "defaultStyle": "mla9",
+      "sourcePreset": "website",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA 9th Edition Citation Generator — Free | CitationCheckup",
+      "metaDescription": "Build MLA 9th Edition Works Cited entries and author-page in-text citations using the 9 core elements. Ad-free, no signup, with 0.5\" hanging-indent .docx.",
+      "h1": "MLA 9th Edition Citation & Works Cited Generator",
+      "heroBadge": "MLA 9th Core Elements · Works Cited & (Author Page) · Zero Ads",
+      "heroSubtitle": "Format books, scholarly journals, websites, AI prompts, and streaming media using the MLA 9th Edition container model. Lookup ISBNs and DOIs instantly or export a clean Works Cited .docx.",
+      "primaryCta": "Add to Working List",
+      "secondaryCta": "Copy MLA 9 Citation",
+      "secondaryCtas": [
+        "Copy MLA 9 Citation",
+        "Check Works Cited"
+      ],
+      "workbenchUi": {
+        "lookupPlaceholder": "Paste a DOI, ISBN-13, or book/article title to autofill MLA core elements...",
+        "sourceTabs": [
+          "Website / Article",
+          "Book / Anthology",
+          "Journal Article",
+          "AI Prompt",
+          "Video / Social"
+        ],
+        "previewHeading": "Live MLA 9th Works Cited & Author-Page Preview"
+      },
+      "quickAnswer": {
+        "heading": "How Does the MLA 9th Edition Container System Work?",
+        "summary": "MLA 9th Edition builds every Works Cited entry from nine sequential core elements: Author. \"Title of Source.\" *Title of Container*, Contributor, Version, Number, Publisher, Publication Date, Location. Smaller works (articles, webpages, episodes, AI prompts) go inside quotation marks, larger containers (journals, books, websites, apps) are italicized, and in-text citations pair the author's surname with a bare page number—such as ( Rivera 84 )—with no comma and no 'p.' abbreviation.",
+        "apa7Formula": "Need APA 7 instead? Switch styles -> Author, A. A. (Year). Title in sentence case. *Container*, *Vol*(Issue), pages. https://doi.org/...",
+        "mla9Formula": "Author, First M. \"Title of Source in Title Case.\" *Title of Container*, Other Contributors, Version, Number, Publisher, Day Mon. Year, pp. X–Y or URL."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Choose a Preset or Lookup ISBN / DOI",
+          "description": "Select Website, Book, Journal, AI Prompt, or Video/Social—or run an opt-in ISBN/DOI lookup to populate author names, container titles, volume numbers, and dates."
+        },
+        {
+          "step": 2,
+          "title": "Check Title Case, Container Italics & Dates",
+          "description": "Verify quotation marks vs. italicized containers, abbreviated MLA months (Jan., Feb., Mar., Apr., Aug., Sept., Oct., Nov., Dec.), and comma-free (Author Page) in-text citations."
+        },
+        {
+          "step": 3,
+          "title": "Export a Formatted Works Cited .docx",
+          "description": "Save entries to your browser Working List, alphabetize ignoring leading 'A', 'An', or 'The', and download a Word .docx with an unbolded centered 'Works Cited' heading."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Essay or webpage published on an institutional digital humanities website, plus a print/digital book comparison.",
+        "apa7": {
+          "referenceEntry": "Bekele, H. T. (2025, October 8). Archival maps and neighborhood oral histories in post-industrial Detroit. *Midwest Urban Memory Project*. https://midwesturbanmemory.org/detroit-oral-histories",
+          "parentheticalInText": "(Bekele, 2025)",
+          "narrativeInText": "Bekele (2025) traces three decades of parish map annotations."
+        },
+        "mla9": {
+          "worksCitedEntry": "Bekele, Hannah T. \"Archival Maps and Neighborhood Oral Histories in Post-Industrial Detroit.\" *Midwest Urban Memory Project*, 8 Oct. 2025, https://midwesturbanmemory.org/detroit-oral-histories.",
+          "parentheticalInText": "(Bekele)",
+          "narrativeInText": "Bekele traces three decades of parish map annotations across Detroit's east side."
+        },
+        "ruleNote": "When an online source has no stable page numbers, MLA 9 uses only the author's surname in parentheses—never invent paragraph numbers unless the source itself explicitly numbers its paragraphs."
+      },
+      "faqs": [
+        {
+          "question": "How many authors trigger 'et al.' in MLA 9th Edition?",
+          "answer": "In MLA 9th Edition, if a source has three or more authors, list only the first author (`Last, First, et al.`) in BOTH the Works Cited entry and the in-text citation. For two authors, join them with 'and' (`Last, First, and First Last`)."
+        },
+        {
+          "question": "Do I put a comma or 'p.' between the author and page number in MLA 9?",
+          "answer": "No. Standard MLA 9 parenthetical citations use a single space between the author surname and page number—for example, `( Delgado 42 )` or `( Delgado 42–45 )`. Adding a comma or `p.` is one of the most frequent student errors caught by our MLA Citation Checker."
+        },
+        {
+          "question": "Should the 'Works Cited' heading be bolded or underlined?",
+          "answer": "Neither. Under MLA 9th Edition formatting guidelines, center the words `Works Cited` one inch from the top of a new page in plain 12-point Times New Roman—not bolded, italicized, underlined, or enclosed in quotation marks."
+        },
+        {
+          "question": "What if my webpage or AI prompt has no named human author?",
+          "answer": "Skip the Author element completely (do not write 'Anonymous' unless the work is literally signed 'Anonymous'). Start the Works Cited entry with the quoted source title or AI prompt description, alphabetize by the first significant word ignoring 'A', 'An', or 'The', and use a shortened quoted title in your in-text citation."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "MLA 9 In-Text & Works Cited Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-chatgpt-mla",
+          "anchorText": "How to Cite ChatGPT in MLA 9",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-youtube-apa",
+          "anchorText": "YouTube Citation Generator (APA & MLA)",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "Works Cited 0.5\" Hanging Indent .docx Tool",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/citation-checker",
+      "group": "B",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/citation-checker",
+      "toolMode": "checker",
+      "defaultStyle": "dual",
+      "sourcePreset": "paper_audit",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "In-Text Citation & Reference List Checker | CitationCheckup",
+      "metaDescription": "Cross-check every in-text citation against your APA 7 References or MLA 9 Works Cited locally in your browser. Zero essay upload, up to 20,000 words free.",
+      "h1": "In-Text Citation vs. Reference List Consistency Checker",
+      "heroBadge": "APA 7 & MLA 9 Dual Engine · 0-Byte Upload · Up to 20,000 Words",
+      "heroSubtitle": "Catch orphan in-text citations, uncited bibliography entries, ambiguous narrative mentions, and style syntax errors in seconds—100% inside your browser memory without creating an account.",
+      "primaryCta": "Run Local Citation Audit",
+      "secondaryCta": "Load Sample Paper",
+      "secondaryCtas": [
+        "Load Sample Paper",
+        "Verify DOIs"
+      ],
+      "workbenchUi": {
+        "styleSwitch": [
+          "APA 7th Edition",
+          "MLA 9th Edition"
+        ],
+        "docxDropLabel": "Open local .docx manuscript (<= 10 MB, images ignored) or paste body + bibliography below",
+        "splitHelper": "Auto-detects 'References' or 'Works Cited' heading—drag the split marker anytime if your draft uses a custom heading."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cross-Check In-Text Citations Against a Reference List?",
+        "summary": "A complete pre-submission cross-check requires bidirectional matching: first, scan every parenthetical and narrative citation in the body text to confirm a matching author/title entry exists in the bibliography; second, scan every bibliography entry back against the body text to eliminate leftover uncited sources from earlier drafts. CitationCheckup automates both passes locally in your browser for APA 7th and MLA 9th drafts up to 20,000 words.",
+        "apa7Formula": "APA 7 Match Key: Normalized Primary Author Surname (or Group/Short Title) + Year (+ a/b suffix) must pair bidirectionally between Body and References.",
+        "mla9Formula": "MLA 9 Match Key: Normalized Primary Author Surname (or Short Quoted/Italic Title) + Page Locator must pair bidirectionally between Body and Works Cited."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Pick APA 7 or MLA 9 & Load Your Draft",
+          "description": "Drop your Word .docx file or paste your essay body and bibliography separately. Parsing runs locally in browser RAM so unpublished coursework never leaves your laptop."
+        },
+        {
+          "step": 2,
+          "title": "Inspect Three Diagnostic Buckets",
+          "description": "Review Matched pairs, Action Needed: Missing items (orphan citations and uncited references), and amber Needs Review cards for ambiguous prose references."
+        },
+        {
+          "step": 3,
+          "title": "Verify DOIs & Export Clean References",
+          "description": "Optionally check up to 50 bibliography entries against Crossref and OpenAlex, then export a sorted 0.5\" hanging-indent .docx bibliography."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Common draft revision mismatch: a student deletes a paragraph citing 'Thornton (2023)' during editing, leaving an uncited entry in the bibliography, while spelling 'Alvarez' as 'Alverez' in Chapter 2.",
+        "apa7": {
+          "referenceEntry": "Alvarez, M. J. (2024). Community microgrids under peak summer load. *Energy Policy Studies*, *62*(1), 33–49. https://doi.org/10.5555/eps.2024.6201",
+          "parentheticalInText": "Draft typo flagged in Needs Review: (Alverez, 2024) -> Candidate match: Alvarez, M. J. (2024)",
+          "narrativeInText": "Uncited entry flagged in Action Needed: Thornton, R. (2023) appears in References with 0 body mentions."
+        },
+        "mla9": {
+          "worksCitedEntry": "Alvarez, Mateo J. \"Community Microgrids under Peak Summer Load.\" *Energy Policy Studies*, vol. 62, no. 1, 2024, pp. 33–49, https://doi.org/10.5555/eps.2024.6201.",
+          "parentheticalInText": "Draft format flag: (Alvarez, p. 38) -> Correct MLA 9 form: (Alvarez 38)",
+          "narrativeInText": "Narrative continuation flagged for confirmation: Alvarez outlines peak load shedding ... (38)."
+        },
+        "ruleNote": "1-character surname near-matches are routed to 'Needs Review' rather than silently changed, letting you spot genuine spelling typos before your professor or TA grades your rubric."
+      },
+      "faqs": [
+        {
+          "question": "Does this checker work for both APA 7th Edition and MLA 9th Edition?",
+          "answer": "Yes. Unlike single-style Author-Date checkers that ignore humanities courses, CitationCheckup includes dedicated rule engines for both APA 7th Author-Year citations and MLA 9th Author-Page / Container citations."
+        },
+        {
+          "question": "How does CitationCheckup handle secondary citations like '(as cited in ...)'?",
+          "answer": "When our parser detects 'as cited in Surname, Year' (APA 7) or 'qtd. in Surname Page' (MLA 9), it matches the secondary source you actually consulted against your bibliography—matching official style rules that only the consulted work belongs in your reference list."
+        },
+        {
+          "question": "Why wasn't my large .docx with high-resolution charts slow to load?",
+          "answer": "Our browser reader inspects only the document XML text stream inside your .docx archive and skips embedded `word/media/*` image binaries, keeping checks under 2 seconds on standard laptops for files up to 10 MB."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "Dedicated APA 7 Citation Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "Dedicated MLA 9 Works Cited Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "AI Reference & Crossref DOI Verifier",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-alphabetizer",
+          "anchorText": "A–Z Reference List Alphabetizer",
+          "relation": "down"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "How Our Local Parser & Needs-Review Rules Work",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/apa-citation-checker",
+      "group": "B",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/apa-citation-checker",
+      "toolMode": "checker",
+      "defaultStyle": "apa7",
+      "sourcePreset": "paper_audit",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA 7 Citation & Reference List Checker | CitationCheckup",
+      "metaDescription": "Audit APA 7th in-text citations against your References list in browser memory. Catch orphan citations, & vs. and slips, et al. rules, and bare DOI links.",
+      "h1": "APA 7th Edition In-Text & Reference List Checker",
+      "heroBadge": "Pre-Locked to APA 7th Edition · 20,000-Word Local Audit",
+      "heroSubtitle": "Built for psychology, nursing, education, and business papers: verify bidirectional In-Text ↔ References matching alongside APA 7 ampersand, 'et al.', 2025a/2025b disambiguation, and https://doi.org/ rules.",
+      "primaryCta": "Audit APA 7 Paper",
+      "secondaryCta": "Export Fixed .docx References",
+      "secondaryCtas": [
+        "Export Fixed .docx References",
+        "Verify DOIs (Max 50)"
+      ],
+      "workbenchUi": {
+        "lockedStyleNotice": "Pre-locked to APA 7th Edition rules (switch to MLA 9 anytime)",
+        "checksChecklist": [
+          "Orphan (Author, Year) mentions & uncited References",
+          "'&' inside parentheses vs. 'and' in narrative text",
+          "3+ author shortening to 'et al.' on first citation",
+          "Same-author same-year 2025a / 2025b suffixes & https://doi.org/ prefix"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "What Are the Most Common APA 7th Edition Citation Errors Before Submission?",
+        "summary": "The five most frequent deductions on APA 7th papers are: leaving uncited entries in the References list after cutting body paragraphs, writing 'and' instead of '&' inside parenthetical citations, listing two or three surnames before shortening 3+ author works to 'et al.', pasting bare 'doi:10.xxxx' strings instead of 'https://doi.org/10.xxxx', and forgetting 'a/b' year suffixes when citing two works by the same author from the same year.",
+        "apa7Formula": "2 Authors: (Bauer & Cho, 2025) / Bauer and Cho (2025)  |  3+ Authors: (Bauer et al., 2025) / Bauer et al. (2025)  |  No Date: (Bauer, n.d.)",
+        "mla9Formula": "Working on a humanities essay instead? Use our native MLA 9 Works Cited Checker at /mla-citation-checker."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Load Your APA 7 Manuscript Locally",
+          "description": "Drop a Word .docx (up to 10 MB) or paste up to 20,000 words of body prose and up to 200 APA 7 References entries—processed strictly in your browser."
+        },
+        {
+          "step": 2,
+          "title": "Audit Pairings & APA 7 Punctuation Rules",
+          "description": "Spot missing References, uncited sources, corporate abbreviation mismatches like (World Health Organization [WHO], 2024) -> (WHO, 2024), and '&' vs. 'and' errors."
+        },
+        {
+          "step": 3,
+          "title": "Verify DOIs & Download APA 7 References .docx",
+          "description": "Optionally cross-check up to 50 DOIs against Crossref and OpenAlex, then export a centered bold 'References' page with 0.5\" hanging indents."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Group author acronym introduction followed by subsequent abbreviated citations, plus same-year a/b disambiguation.",
+        "apa7": {
+          "referenceEntry": "Centers for Disease Control and Prevention. (2025). *Outpatient respiratory surveillance summary: Winter quarter*. U.S. Department of Health and Human Services. https://www.cdc.gov/surveillance-example-2025",
+          "parentheticalInText": "First citation: (Centers for Disease Control and Prevention [CDC], 2025)  ->  Later citations: (CDC, 2025)",
+          "narrativeInText": "First narrative: Centers for Disease Control and Prevention (CDC, 2025)  ->  Later: CDC (2025)"
+        },
+        "mla9": {
+          "worksCitedEntry": "Centers for Disease Control and Prevention. *Outpatient Respiratory Surveillance Summary: Winter Quarter*. U.S. Department of Health and Human Services, 2025, https://www.cdc.gov/surveillance-example-2025.",
+          "parentheticalInText": "(Centers for Disease Control and Prevention)",
+          "narrativeInText": "The Centers for Disease Control and Prevention reported seasonal stabilization."
+        },
+        "ruleNote": "If '(CDC, 2025)' appears in your body text without an earlier '[CDC]' definition, our APA 7 Checker flags it under 'Needs Review' so you can define the abbreviation on first mention."
+      },
+      "faqs": [
+        {
+          "question": "Does the APA 7 Checker catch 'and' used inside parentheses instead of '&'?",
+          "answer": "Yes. Writing `( Kim and Patel, 2025 )` inside parentheses violates APA 7th guidelines, which require an ampersand `( Kim & Patel, 2025 )`, whereas narrative prose requires spelling out `Kim and Patel (2025)`. Both directions are checked."
+        },
+        {
+          "question": "How does it handle multi-source parenthetical citations like '(Adams, 2024; Brooks, 2022)'?",
+          "answer": "Our parser splits semicolon-separated citations inside a single parenthesis, matches each source individually against your References list, and alerts you under Format Check if entries inside parentheses are out of alphabetical order (`Adams` before `Brooks`)."
+        },
+        {
+          "question": "What if my paper is longer than 20,000 words, such as a doctoral dissertation?",
+          "answer": "Paste 1–2 chapters of body text at a time alongside your complete References list (up to 200 entries per batch). Orphan in-text citations in those chapters will flag immediately with zero loss of accuracy."
+        },
+        {
+          "question": "Does this check student title pages or running heads?",
+          "answer": "CitationCheckup focuses specifically on In-Text ↔ References consistency, citation syntax, registry metadata verification, and formatted bibliography `.docx` export. Verify title-page elements (APA 7 student papers omit running heads unless requested) against your course syllabus."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "MLA 9 Works Cited Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "Verify APA References Against Crossref",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "APA 0.5\" Hanging Indent .docx Builder",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-citation-alphabetizer",
+          "anchorText": "APA Reference List Alphabetizer",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/mla-citation-checker",
+      "group": "B",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-citation-checker",
+      "toolMode": "checker",
+      "defaultStyle": "mla9",
+      "sourcePreset": "paper_audit",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA 9 Citation & Works Cited List Checker | CitationCheckup",
+      "metaDescription": "Match MLA 9th author-page citations against your Works Cited page locally in your browser. Catch extra commas, p./pp. slips, and uncited entries instantly.",
+      "h1": "MLA 9th Edition In-Text & Works Cited Checker",
+      "heroBadge": "Native MLA 9 Author-Page Engine · Zero Essay Upload",
+      "heroSubtitle": "Purpose-built for English composition and humanities essays: reconcile `(Author Page)`, narrative `Author ... (Page)`, and no-author `(\"Short Title\" Page)` citations against your Works Cited list.",
+      "primaryCta": "Audit MLA 9 Paper",
+      "secondaryCta": "Export Works Cited .docx",
+      "secondaryCtas": [
+        "Export Works Cited .docx",
+        "Check AI Prompts in MLA 9"
+      ],
+      "workbenchUi": {
+        "lockedStyleNotice": "Pre-locked to MLA 9th Edition Author-Page & Container rules",
+        "checksChecklist": [
+          "Bidirectional (Author Page) & narrative page-only (45) matching",
+          "Erroneous comma (Smith, 45) or 'p./pp.' inside MLA parentheses",
+          "No-author shortened quoted/italicized title alignment",
+          "Multi-work same-author title disambiguation (Author, *Short Title* 45)"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "How Do You Check MLA 9th Edition In-Text Citations Against Works Cited?",
+        "summary": "In MLA 9th Edition, whatever word or phrase sits at the far-left margin of a Works Cited entry—usually the author's surname, or a shortened quoted title when there is no author—must appear either inside your parenthetical citation `( Okonkwo 73 )` or in your signal phrase `Okonkwo argues ... (73)`. Make sure there is no comma, year, or 'p.' inside standard MLA parentheses and that every Works Cited entry is cited at least once.",
+        "apa7Formula": "Submitting an APA 7 social-science paper? Switch to /apa-citation-checker.",
+        "mla9Formula": "1 Author: (Okonkwo 73)  |  2 Authors: (Okonkwo and Vance 112)  |  3+ Authors: (Okonkwo et al. 19)  |  No Author: (\"Prompt or Article Snippet\" 4)"
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Drop Your MLA .docx or Paste Essay + Works Cited",
+          "description": "Load up to 20,000 words and 200 Works Cited entries in browser memory. Zero bytes of your composition essay leave your device."
+        },
+        {
+          "step": 2,
+          "title": "Resolve Missing Sources & Page-Only Mentions",
+          "description": "Catch orphan citations, uncited Works Cited items, APA-carryover commas like '(Vance, 2024, p. 14)', and confirm sentence-level narrative page citations."
+        },
+        {
+          "step": 3,
+          "title": "Download a Plain-Header 'Works Cited' .docx",
+          "description": "Sort entries A–Z ignoring leading 'A/An/The' and export a Word .docx with an unbolded centered 'Works Cited' heading and 0.5\" hanging indents."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing two different books by the same author in a literature paper, requiring MLA 9 shortened-title disambiguation.",
+        "apa7": {
+          "referenceEntry": "Halvorsen, K. E. (2024). *Harbor dialects of the North Atlantic*. Beacon Press Academic.",
+          "parentheticalInText": "(Halvorsen, 2024, p. 64)",
+          "narrativeInText": "Halvorsen (2024) compares maritime vowel shifts (p. 64)."
+        },
+        "mla9": {
+          "worksCitedEntry": "Halvorsen, Kirsten E. *Harbor Dialects of the North Atlantic*. Beacon Press Academic, 2024.",
+          "parentheticalInText": "Single work by author: (Halvorsen 64)  |  If citing two works by Halvorsen: (Halvorsen, *Harbor Dialects* 64)",
+          "narrativeInText": "In *Harbor Dialects*, Halvorsen compares maritime vowel shifts (64)."
+        },
+        "ruleNote": "When your Works Cited contains two entries by Kirsten Halvorsen, writing `(Halvorsen 64)` alone is ambiguous in MLA 9—our checker flags it so you can add the shortened title."
+      },
+      "faqs": [
+        {
+          "question": "Why do most citation checkers fail on MLA 9 papers?",
+          "answer": "Most automated checkers only look for four-digit years like `(Smith, 2024)` and miss MLA 9 Author-Page citations `(Smith 45)`, narrative page-only parentheses `(45)`, and no-author prompt or article titles `(\"Explain the role\")`. CitationCheckup parses MLA 9 syntax natively."
+        },
+        {
+          "question": "How does the MLA Checker verify ChatGPT or AI citations that have no author?",
+          "answer": "MLA 9 omits an author for generative AI tools and starts the Works Cited entry with the quoted prompt description. Our checker matches your shortened quoted in-text citation directly against the opening quoted string in Works Cited."
+        },
+        {
+          "question": "What if my sentence names the author and ends with just '(45)'?",
+          "answer": "Our MLA parser scans the host sentence for a Works Cited surname before `(45)`. When prose context has multiple capitalized names or spans sentences, it places the citation in 'Needs Review' so you can confirm the link in one click."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Works Cited Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "APA 7 Citation & Reference Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/citation-checker",
+          "anchorText": "Dual-Style In-Text Citation Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-chatgpt-mla",
+          "anchorText": "Cite ChatGPT in MLA 9 (No-Author Rule)",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "Works Cited 0.5\" Hanging Indent .docx Tool",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/ai-reference-checker",
+      "group": "B",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/ai-reference-checker",
+      "toolMode": "ai_verify",
+      "defaultStyle": "dual",
+      "sourcePreset": "reference_verification",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "AI Reference & DOI Hallucination Checker | CitationCheckup",
+      "metaDescription": "Verify up to 50 academic references per batch against Crossref and OpenAlex to spot mismatched DOIs or AI-hallucinated journal articles before submitting.",
+      "h1": "AI Reference & Academic DOI Verification Checker",
+      "heroBadge": "Crossref + OpenAlex Registry Check · Up to 50 References / Run",
+      "heroSubtitle": "Generative AI chats frequently pair a real journal DOI with an invented article title or wrong authors. Paste your bibliography to verify scholarly metadata side-by-side—sending only DOIs and citation titles, never your essay.",
+      "primaryCta": "Verify References Against Crossref",
+      "secondaryCta": "Run Full In-Text Audit",
+      "secondaryCtas": [
+        "Run Full In-Text Audit",
+        "Generate AI Disclosure"
+      ],
+      "workbenchUi": {
+        "inputPlaceholder": "Paste up to 50 APA 7 or MLA 9 reference entries (or raw DOIs) to verify against Crossref and OpenAlex...",
+        "optInPrivacyNotice": "Opt-in lookup: clicking 'Verify References Against Crossref' sends ONLY extracted DOIs and bibliographic title/author strings directly from your browser to public Crossref and OpenAlex APIs (max 50 entries per run)."
+      },
+      "quickAnswer": {
+        "heading": "How Can You Spot AI-Hallucinated Academic Citations?",
+        "summary": "AI language models often fabricate plausible-looking citations by combining a real researcher's name, a real journal name, and a valid-syntax DOI that actually belongs to an unrelated paper. To verify a bibliography, resolve every DOI and query every journal title against open scholarly catalogs like Crossref and OpenAlex, checking that the registered article title, first author, and publication year match your cited entry.",
+        "apa7Formula": "Verified Match: Cited DOI + Title + First Author + Year align with Crossref/OpenAlex  |  Warning: DOI resolves to a different registered paper!",
+        "mla9Formula": "Non-DOI Sources: Websites, news articles, print books without DOIs, social posts, and AI chats show 'Not indexed in academic DOI registries — verify source manually'."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Your Bibliography List (Up to 50 Entries)",
+          "description": "Paste your APA 7 References or MLA 9 Works Cited list—no essay prose required. Our extractor isolates DOIs, article titles, authors, and years in browser memory."
+        },
+        {
+          "step": 2,
+          "title": "Run Polite-Throttled Crossref + OpenAlex Verification",
+          "description": "Your browser queries public Crossref Polite Pool and OpenAlex endpoints with campus-safe rate throttling and session caching."
+        },
+        {
+          "step": 3,
+          "title": "Compare Registered Metadata Side-by-Side",
+          "description": "Inspect Verified matches, red DOI Mismatch Warnings showing Cited vs. Registered metadata, and neutral manual-check reminders for non-DOI web or media sources."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Detecting a classic 'chimera' AI-hallucinated reference where the DOI exists in Crossref but belongs to a completely different paper.",
+        "apa7": {
+          "referenceEntry": "Cited entry under test: Henderson, P. L. (2024). Neural attention decay in remote undergraduate labs. *Journal of Higher Education Science*, *14*(2), 88–102. https://doi.org/10.1038/s41586-020-2649-2",
+          "parentheticalInText": "Result Badge: DOI Mismatch Warning — Cited details differ from the Crossref/OpenAlex record. Verify source manually.",
+          "narrativeInText": "Registered Crossref Record for 10.1038/s41586-020-2649-2: Harris, C. R., et al. (2020). Array programming with NumPy. *Nature*, 585, 357–362."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Fall 2025 Undergraduate Academic Calendar.\" *State University Registrar*, 15 Aug. 2025, https://registrar.stateu.edu/fall-2025.",
+          "parentheticalInText": "Result Badge: Not indexed in academic DOI registries — verify source manually",
+          "narrativeInText": "Helper Note: Websites, campus calendars, news articles, and AI chats do not carry Crossref DOIs—open the URL directly to confirm."
+        },
+        "ruleNote": "Never assume an unindexed source is fabricated, and never assume a valid-looking DOI string proves an article exists without checking what title that DOI actually resolves to."
+      },
+      "faqs": [
+        {
+          "question": "If a source says 'Not indexed in academic DOI registries', does that mean it is fake?",
+          "answer": "No! Crossref and OpenAlex primarily index scholarly journal articles, conference papers, preprints, and academic books with DOIs. Legitimate websites, news outlets, government web pages, many print books, YouTube/TikTok videos, and AI chats are normally unindexed and simply need manual URL or library catalog verification."
+        },
+        {
+          "question": "Why does batch verification cap each run at 50 references?",
+          "answer": "Your browser queries public Crossref and OpenAlex APIs directly. Limiting runs to 50 items with polite dual-rate spacing keeps lookups fast (~6–15 seconds) and prevents shared university Wi-Fi IP addresses from hitting HTTP 429 rate limits."
+        },
+        {
+          "question": "Is my full research paper sent to Crossref or OpenAlex during verification?",
+          "answer": "Never. Even if you launch verification after running a full-paper audit, CitationCheckup transmits only the extracted DOI strings or bibliographic title/author lines—zero sentences from your essay body are sent."
+        },
+        {
+          "question": "Is this page for checking academic references or traffic tickets?",
+          "answer": "This tool is exclusively an academic bibliography verifier for college essays, theses, and research manuscripts using Crossref and OpenAlex scholarly catalogs—not a court or traffic ticket lookup."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "APA 7 In-Text & Reference Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "MLA 9 Works Cited Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "Cite AI Tools Transparently (APA & MLA)",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "Academic AI Disclosure Statement Generator",
+          "relation": "down"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "Crossref & OpenAlex Verification Methodology",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/ai-citation-generator",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/ai-citation-generator",
+      "toolMode": "ai_source",
+      "defaultStyle": "dual",
+      "sourcePreset": "ai_unified",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "AI Citation Generator for APA 7 & MLA 9 | CitationCheckup",
+      "metaDescription": "Cite ChatGPT, Claude, Gemini, Perplexity, Copilot, and NotebookLM accurately in APA 7th and MLA 9th formats, complete with in-text forms and AI disclosures.",
+      "h1": "Generative AI Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "2025–2026 APA 7 & MLA 9 Guidance · Instant Dual-Style Output",
+      "heroSubtitle": "Select ChatGPT, Claude, Gemini, Perplexity, Microsoft Copilot, or NotebookLM to generate rule-compliant APA 7th and MLA 9th entries—plus parenthetical citations and transparency notes.",
+      "primaryCta": "Copy AI Citation",
+      "secondaryCta": "Generate AI Disclosure",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Generate AI Disclosure"
+      ],
+      "workbenchUi": {
+        "toolSelector": [
+          "ChatGPT (OpenAI)",
+          "Claude (Anthropic)",
+          "Gemini (Google)",
+          "Perplexity AI",
+          "Microsoft Copilot",
+          "Google NotebookLM"
+        ],
+        "modeToggle": [
+          "Cite Specific AI Chat / Output",
+          "Cite General AI Model Software"
+        ],
+        "promptPlaceholder": "Enter your exact prompt or concise chat topic description..."
+      },
+      "quickAnswer": {
+        "heading": "How Do APA 7th and MLA 9th Differ When Citing Generative AI?",
+        "summary": "APA 7th Edition lists the AI developer company (such as OpenAI, Anthropic, or Google) as the author, followed by the chat or version date, italicized chat title or model name with a bracketed descriptor like `[Generative AI chat]` or `[Large language model]`, platform name, and share URL. MLA 9th Edition explicitly forbids listing an AI tool as an author—starting the Works Cited entry instead with the quoted prompt description (`\"...\" prompt.`), followed by the italicized AI tool container, model version, company publisher, full date, and URL.",
+        "apa7Formula": "Company. (Year, Month Day). *Title or description of chat* [Generative AI chat]. Tool Name (Model Version). https://share-or-tool-url",
+        "mla9Formula": "\"Description of prompt\" prompt. *Tool Name*, version Model, Company, Day Mon. Year, https://share-or-tool-url."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Pick the AI Platform & Model Version",
+          "description": "Choose ChatGPT, Claude, Gemini, Perplexity, Copilot, or NotebookLM and specify the model version (such as GPT-4o, Claude 3.7 Sonnet, or Gemini 2.5 Pro)."
+        },
+        {
+          "step": 2,
+          "title": "Enter Prompt Topic, Chat Date & Share Link",
+          "description": "Type the prompt or chat title and paste your public share link (or leave the default tool URL when private workspace chats cannot be shared publicly)."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 or MLA 9 Output & Add a Method Note",
+          "description": "Copy rich-text Reference/Works Cited and in-text forms in one click, add the entry to your Working List, and pair it with an Academic AI Disclosure Statement."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing an AI conversation explaining statistical power calculation for a research methods assignment.",
+        "apa7": {
+          "referenceEntry": "OpenAI. (2026, February 10). *Sample-size trade-offs in two-tailed paired t-tests* [Generative AI chat]. ChatGPT (GPT-4o). https://chatgpt.com/share/67a9f0e2-stats-note",
+          "parentheticalInText": "(OpenAI, 2026)",
+          "narrativeInText": "OpenAI (2026) generated an initial walkthrough of paired t-test power curves."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Explain sample-size trade-offs in two-tailed paired t-tests\" prompt. *ChatGPT*, model GPT-4o, OpenAI, 10 Feb. 2026, https://chatgpt.com/share/67a9f0e2-stats-note.",
+          "parentheticalInText": "(\"Explain sample-size trade-offs\")",
+          "narrativeInText": "In response to the \"Explain sample-size trade-offs\" prompt, *ChatGPT* outlined three effect-size thresholds."
+        },
+        "ruleNote": "Never cite an AI chat as the source of a factual empirical statistic—locate and verify the underlying peer-reviewed journal article via Crossref first, and cite the AI tool only when quoting or documenting AI output itself."
+      },
+      "faqs": [
+        {
+          "question": "Can I list ChatGPT, Claude, or Gemini as the human author of a cited claim?",
+          "answer": "No. Both APA and MLA guidelines state that generative AI tools cannot take ethical or legal responsibility for published work. APA 7 uses the creator organization (e.g., OpenAI or Anthropic) in the author slot of a software/chat citation, while MLA 9 omits the author slot entirely."
+        },
+        {
+          "question": "Should I use a public share URL or the main AI homepage URL?",
+          "answer": "If your chat platform lets you create a read-only public share link and your syllabus allows sharing it, include that direct URL so readers can inspect the exact exchange. If the conversation cannot be shared, provide the general tool URL (such as `https://chatgpt.com` or `https://claude.ai`) and include key prompt text in an appendix or method note."
+        },
+        {
+          "question": "What if I only used AI to brainstorm an outline or check grammar without quoting it?",
+          "answer": "Most university syllabi and APA/MLA transparency policies ask for a brief prose disclosure statement (in an Author Note, Method section, or footnote) rather than a formal Works Cited entry when no AI-generated text is quoted. Use our AI Disclosure Generator for that case."
+        },
+        {
+          "question": "How do I check whether papers recommended by an AI chatbot actually exist?",
+          "answer": "Paste any journal references suggested by an AI tool into CitationCheckup's AI Reference Checker (`/ai-reference-checker`) to verify DOIs, titles, and authors against Crossref and OpenAlex before citing them."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "Cite ChatGPT in APA 7th Edition",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-chatgpt-mla",
+          "anchorText": "Cite ChatGPT in MLA 9th Edition",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-claude-apa",
+          "anchorText": "Cite Anthropic Claude & Artifacts",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-gemini-apa",
+          "anchorText": "Cite Google Gemini Chats & Images",
+          "relation": "down"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "Academic AI Disclosure Statement Generator",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/cite-chatgpt-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-chatgpt-apa",
+      "toolMode": "ai_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "chatgpt",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "ChatGPT Citation Generator for APA 7th Ed. | CitationCheckup",
+      "metaDescription": "Generate APA 7th Edition references and in-text citations for OpenAI ChatGPT chats or GPT models. Toggle shareable chat URL and model formats in one click.",
+      "h1": "ChatGPT APA 7th Edition Citation Generator",
+      "heroBadge": "Pre-Filled OpenAI + ChatGPT · APA 7th Shareable Chat & Model Modes",
+      "heroSubtitle": "Format a specific retrievable ChatGPT conversation (`[Generative AI chat]`) or a general model software reference (`[Large language model]`) in clean APA 7th style.",
+      "primaryCta": "Copy APA 7 ChatGPT Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Generate APA Method Disclosure"
+      ],
+      "workbenchUi": {
+        "prefilledAuthor": "OpenAI",
+        "prefilledPlatform": "ChatGPT",
+        "formatModeToggle": [
+          "Specific Chat ([Generative AI chat])",
+          "General Model ([Large language model])"
+        ],
+        "urlPlaceholder": "https://chatgpt.com/share/... (defaults to https://chatgpt.com if unshared)"
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite ChatGPT in APA 7th Edition?",
+        "summary": "In APA 7th Edition, list `OpenAI.` as the corporate author. When citing a specific conversation with a retrievable share URL, provide the exact full date `(Year, Month Day)`, italicize the chat title in sentence case followed by `[Generative AI chat]`, add `ChatGPT.` as the platform source, and end with the share link. When referencing the model generally without a retrievable transcript, use `(Year)`, italicize `*ChatGPT*`, put the version in parentheses `(GPT-4o version)`, add `[Large language model]`, and end with `https://chatgpt.com`.",
+        "apa7Formula": "Specific Chat: OpenAI. (Year, Month Day). *Chat title in sentence case* [Generative AI chat]. ChatGPT. https://chatgpt.com/share/...  |  General Model: OpenAI. (Year). *ChatGPT* (Version) [Large language model]. https://chatgpt.com",
+        "mla9Formula": "Need MLA 9 instead? Switch to /cite-chatgpt-mla (MLA 9 omits OpenAI as author and begins with the quoted prompt)."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Choose Specific Chat vs. General Model Mode",
+          "description": "Use `[Generative AI chat]` if you are citing a specific dated response, or `[Large language model]` if referencing ChatGPT software generally in your Method section."
+        },
+        {
+          "step": 2,
+          "title": "Enter Chat Date, Title/Prompt & Model Version",
+          "description": "Type the chat title in sentence case, pick the prompt date and GPT model version, and paste your `chatgpt.com/share/...` URL if retrievable."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 Reference, In-Text & Optional Appendix Note",
+          "description": "Copy `(OpenAI, 2026)` and the italicized reference entry, or push it straight to your browser Working List for `.docx` export."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a retrievable ChatGPT session used to compare operant conditioning reinforcement schedules in an introductory psychology paper.",
+        "apa7": {
+          "referenceEntry": "OpenAI. (2026, February 14). *Comparison of variable-ratio and fixed-interval reinforcement examples* [Generative AI chat]. ChatGPT. https://chatgpt.com/share/67af2190-psych101",
+          "parentheticalInText": "(OpenAI, 2026)",
+          "narrativeInText": "When prompted for everyday classroom analogies, OpenAI (2026) contrasted pop quizzes with loyalty punch cards."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Compare variable-ratio and fixed-interval reinforcement with classroom examples\" prompt. *ChatGPT*, model GPT-4o, OpenAI, 14 Feb. 2026, https://chatgpt.com/share/67af2190-psych101.",
+          "parentheticalInText": "(\"Compare variable-ratio\")",
+          "narrativeInText": "In response to the \"Compare variable-ratio\" prompt, *ChatGPT* contrasted pop quizzes with punch cards."
+        },
+        "ruleNote": "If you cite two different ChatGPT conversations generated in the same year under `[Large language model]` year-only mode, APA 7 appends lowercase letters `(OpenAI, 2026a)` and `(OpenAI, 2026b)`."
+      },
+      "faqs": [
+        {
+          "question": "Should an unshared ChatGPT conversation be cited as a 'personal communication' in APA 7?",
+          "answer": "Early discussions compared non-retrievable chats to personal communications, but APA Style guidance instructs writers to cite the AI model or chat in the References list (with `OpenAI` as author) and attach the full prompt and transcript in an Appendix or online supplemental file so readers can inspect the exact text."
+        },
+        {
+          "question": "Why is 'chatgpt.com' used instead of the older 'chat.openai.com' URL?",
+          "answer": "OpenAI migrated ChatGPT's canonical web address to `https://chatgpt.com`. If your saved share link uses `chatgpt.com/share/...`, keep that exact URL without adding a period at the end."
+        },
+        {
+          "question": "Do I list OpenAI again as the publisher after `[Large language model]`?",
+          "answer": "No. Under APA 7th Edition rules, when the author and publisher are identical (`OpenAI`), omit the duplicate publisher name before the URL to avoid repetition."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "All-in-One AI Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-mla",
+          "anchorText": "Cite ChatGPT in MLA 9th Edition",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "APA 7 AI Method Disclosure Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "Check Your Full APA 7 Paper",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/cite-chatgpt-mla",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-chatgpt-mla",
+      "toolMode": "ai_source",
+      "defaultStyle": "mla9",
+      "sourcePreset": "chatgpt",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "ChatGPT Citation Generator for MLA 9th Ed. | CitationCheckup",
+      "metaDescription": "Format ChatGPT prompts in MLA 9th Edition following the no-author prompt-first rule. Auto-builds Works Cited entries, model tags, and shortened in-text tags.",
+      "h1": "ChatGPT MLA 9th Edition Citation Generator",
+      "heroBadge": "Strict MLA 9 No-Author Rule · Prompt-First Works Cited",
+      "heroSubtitle": "MLA 9 does not treat ChatGPT or OpenAI as an author. Enter your prompt text, GPT version, and date to generate an exact Works Cited entry and shortened parenthetical citation.",
+      "primaryCta": "Copy MLA 9 ChatGPT Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Check MLA Works Cited"
+      ],
+      "workbenchUi": {
+        "noAuthorCallout": "MLA 9 Rule Enforced: Author slot intentionally omitted — entry begins with your prompt in quotation marks followed by 'prompt.'",
+        "promptPlaceholder": "e.g., Analyze recurring storm imagery in King Lear Act 3",
+        "modelDefault": "GPT-4o"
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite ChatGPT in MLA 9th Edition?",
+        "summary": "MLA 9th Edition omits the Author element completely for ChatGPT. Begin your Works Cited entry with the exact prompt text (or a concise description of the prompt) in quotation marks followed by the word `prompt.` outside the quotes, italicize `*ChatGPT*` as the Title of Container, specify the version (e.g., `model GPT-4o` or date version), list `OpenAI` as the Publisher, give the full generation date (`14 Feb. 2026`), and end with the share URL and a final period.",
+        "apa7Formula": "Writing an APA 7 social-science paper? Switch to /cite-chatgpt-apa (APA 7 uses OpenAI as corporate author).",
+        "mla9Formula": "\"Text or concise description of prompt\" prompt. *ChatGPT*, model GPT-4o, OpenAI, Day Mon. Year, https://chatgpt.com/share/....  |  In-Text: (\"First 2–4 Words of Prompt\")"
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Your Prompt or Prompt Summary",
+          "description": "Enter short prompts verbatim or summarize multi-paragraph prompts concisely; our builder appends `prompt.` outside the closing quotation mark automatically."
+        },
+        {
+          "step": 2,
+          "title": "Confirm GPT Model Version, Date & Link",
+          "description": "Specify the model (`model GPT-4o`, `o3-mini`, or date version), select the interaction date, and paste your shareable URL (or `https://chatgpt.com`)."
+        },
+        {
+          "step": 3,
+          "title": "Copy Works Cited + Shortened In-Text Tag",
+          "description": "Copy the Works Cited entry along with the matching shortened in-text tag—and verify alignment across your essay using our MLA 9 Citation Checker."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a ChatGPT prompt analyzing dramatic irony in an English composition essay.",
+        "apa7": {
+          "referenceEntry": "OpenAI. (2026, January 28). *Dramatic irony in Act 3 of Sophocles' Oedipus Rex* [Generative AI chat]. ChatGPT. https://chatgpt.com/share/6799b114-lit202",
+          "parentheticalInText": "(OpenAI, 2026)",
+          "narrativeInText": "OpenAI (2026) summarized three instances of dramatic irony in Act 3."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Trace three examples of dramatic irony in Sophocles' Oedipus Rex\" prompt. *ChatGPT*, model GPT-4o, OpenAI, 28 Jan. 2026, https://chatgpt.com/share/6799b114-lit202.",
+          "parentheticalInText": "(\"Trace three examples\")",
+          "narrativeInText": "When given the \"Trace three examples\" prompt, *ChatGPT* highlighted Tiresias's opening warning."
+        },
+        "ruleNote": "In MLA 9 Works Cited alphabetization, ignore a leading 'A', 'An', or 'The' inside the opening quotation marks, and make sure the first words of your in-text citation match the opening words of the prompt entry."
+      },
+      "faqs": [
+        {
+          "question": "Why shouldn't I put 'OpenAI' in the Author position in MLA 9?",
+          "answer": "The MLA Style Center explicitly advises against treating AI tools or their parent companies as authors. In MLA's container framework, OpenAI is the Publisher of the `*ChatGPT*` software container, while the quoted prompt serves as the opening Title of Source."
+        },
+        {
+          "question": "What if my ChatGPT prompt was three paragraphs long?",
+          "answer": "MLA 9 allows substituting a clear, concise description of a lengthy prompt in Title Case without quotation marks (for example: `Prompt asking for a line-by-line meter scan of Sonnet 73. *ChatGPT*...`), or truncating a quoted prompt cleanly while keeping the full prompt in an appendix note."
+        },
+        {
+          "question": "How do I cite an image generated inside ChatGPT / DALL-E in MLA 9?",
+          "answer": "Describe the visual prompt in your caption (`Fig. 1. \"Watercolor illustration of an Elizabethan stage\" prompt, *ChatGPT*, model GPT-4o, OpenAI, 10 Feb. 2026.`) or create a corresponding Works Cited entry starting with the image prompt."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "All-in-One AI Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Works Cited Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "Cite ChatGPT in APA 7th Edition",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "Check Your MLA 9 Essay & Works Cited",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "MLA Prose AI Acknowledgement Builder",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/cite-claude-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-claude-apa",
+      "toolMode": "ai_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "claude",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Cite Claude AI in APA 7 & MLA 9 Generator | CitationCheckup",
+      "metaDescription": "Create APA 7th and MLA 9th citations for Anthropic Claude chats, public Claude Artifacts, and Claude Code assistance—with ready-to-paste in-text citations.",
+      "h1": "Anthropic Claude Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Claude Chats · Public Artifacts · Claude Code Presets",
+      "heroSubtitle": "Pre-configured for Anthropic Claude (3.5 / 3.7 Sonnet, Opus, Haiku): switch seamlessly between standard chats, public Claude Artifacts, and coding-assistance disclosures in APA 7th or MLA 9th.",
+      "primaryCta": "Copy Claude Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Generate Coding Disclosure"
+      ],
+      "workbenchUi": {
+        "prefilledAuthor": "Anthropic",
+        "prefilledPlatform": "Claude",
+        "presetModes": [
+          "Standard Claude Chat",
+          "Claude Public Artifact ([AI-generated artifact])",
+          "Claude Code / Programming Assistance"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite Anthropic Claude or a Claude Artifact in APA 7 and MLA 9?",
+        "summary": "In APA 7th Edition, credit `Anthropic.` as the corporate author, include the generation date, italicize the conversation or artifact title in sentence case with `[Generative AI chat]` or `[AI-generated artifact]`, list `Claude` (and model version such as Claude 3.7 Sonnet), and add the `claude.ai` or `claude.site` URL. In MLA 9th Edition, omit Anthropic from the author slot and begin with the quoted prompt followed by `prompt.`, `*Claude*`, version, `Anthropic`, date, and URL.",
+        "apa7Formula": "Anthropic. (Year, Month Day). *Title of chat or artifact* [Generative AI chat / AI-generated artifact]. Claude (Version). https://claude.ai/...",
+        "mla9Formula": "\"Prompt text\" prompt. *Claude*, version 3.7 Sonnet, Anthropic, Day Mon. Year, https://claude.ai/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Select Chat, Public Artifact, or Code Mode",
+          "description": "Pick Standard Chat for Q&A outputs, Public Artifact when linking an interactive `claude.ai/artifacts/...` link, or Code Mode for programming coursework."
+        },
+        {
+          "step": 2,
+          "title": "Enter Model Version, Date & Title/Prompt",
+          "description": "Choose Claude 3.7 Sonnet, 3.5 Haiku, or Opus, input the generation date, and add your artifact URL or `https://claude.ai`."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 or MLA 9 Output & Add to Working List",
+          "description": "Grab rich-text formatted entries plus `(Anthropic, 2026)` or MLA prompt-based in-text citations."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a shared public Claude Artifact that visualizes supply-chain reorder points.",
+        "apa7": {
+          "referenceEntry": "Anthropic. (2026, March 4). *Interactive economic order quantity sensitivity calculator* [AI-generated artifact]. Claude (Claude 3.7 Sonnet). https://claude.ai/artifacts/4d8e12f9-eoq-demo",
+          "parentheticalInText": "(Anthropic, 2026)",
+          "narrativeInText": "Anthropic (2026) generated an interactive EOQ sensitivity chart via Claude Artifacts."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Build an interactive Economic Order Quantity sensitivity chart\" prompt. *Claude*, version 3.7 Sonnet, Anthropic, 4 Mar. 2026, https://claude.ai/artifacts/4d8e12f9-eoq-demo.",
+          "parentheticalInText": "(\"Build an interactive\")",
+          "narrativeInText": "The interactive EOQ chart generated from the \"Build an interactive\" prompt illustrates holding-cost inflection points."
+        },
+        "ruleNote": "For computer science or data-analysis courses using Claude Code in a terminal, include a code header comment and a Method/Syllabus disclosure statement alongside any formal bibliography entry."
+      },
+      "faqs": [
+        {
+          "question": "How do I cite a public Claude Artifact URL versus a private Claude chat?",
+          "answer": "A published Claude Artifact has a retrievable URL (`https://claude.ai/artifacts/...`), making `[AI-generated artifact]` with the exact date and direct URL ideal in APA 7. For private chats that cannot be shared, use `https://claude.ai` and document your prompt in an appendix."
+        },
+        {
+          "question": "How should I disclose Claude Code assistance in a programming or statistics paper?",
+          "answer": "Switch to our Code preset or open `/ai-disclosure-generator` to generate a first-person Method Note specifying which scripts or debugging steps used Claude Code and confirming that you tested all code outputs."
+        },
+        {
+          "question": "Is 'Anthropic' italicized in APA 7 or MLA 9?",
+          "answer": "No. `Anthropic` is the corporate author (in APA 7) and publisher (in MLA 9) and is never italicized. In MLA 9, `*Claude*` is italicized as the software container."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "Unified AI Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "Cite ChatGPT in APA 7",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-gemini-apa",
+          "anchorText": "Cite Google Gemini in APA & MLA",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "AI Code & Writing Disclosure Builder",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cite-gemini-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-gemini-apa",
+      "toolMode": "ai_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "gemini",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Cite Google Gemini in APA 7 & MLA 9 Tool | CitationCheckup",
+      "metaDescription": "Format Google Gemini text chats and AI-generated images in APA 7th and MLA 9th styles. Supports Gemini 2.5 and Gemini 3 model versions with zero sign-up.",
+      "h1": "Google Gemini Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Pre-Filled Google + Gemini · Text Chat & AI Image Modes",
+      "heroSubtitle": "Generate accurate APA 7th and MLA 9th citations for Google Gemini conversations, Deep Research summaries, and Gemini-generated figures (`Gemini 2.5`, `Gemini 3`, or custom versions).",
+      "primaryCta": "Copy Gemini Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Verify Linked Sources"
+      ],
+      "workbenchUi": {
+        "prefilledAuthor": "Google",
+        "prefilledPlatform": "Gemini",
+        "versionOptions": [
+          "Gemini 2.5 Flash",
+          "Gemini 2.5 Pro",
+          "Gemini 3",
+          "Custom Version"
+        ],
+        "contentModeToggle": [
+          "Text Chat ([Generative AI chat])",
+          "AI-Generated Image ([AI-generated image])"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite Google Gemini in APA 7th and MLA 9th Edition?",
+        "summary": "In APA 7th Edition, list `Google.` as the corporate author, give the full date `(Year, Month Day)` for a specific shared chat or `(Year)` for the general model, italicize the chat topic or `*Gemini*`, include `[Generative AI chat]` or `[AI-generated image]`, and add the `gemini.google.com` URL. In MLA 9th Edition, begin with the quoted prompt (`\"...\" prompt.`), italicize `*Gemini*`, note the version (such as `version 2.5 Pro` or `Gemini 3`), list `Google` as Publisher, and add the date and URL.",
+        "apa7Formula": "Google. (Year, Month Day). *Chat or image description in sentence case* [Generative AI chat / AI-generated image]. Gemini (Version). https://gemini.google.com/...",
+        "mla9Formula": "\"Prompt description\" prompt. *Gemini*, version 2.5 Pro, Google, Day Mon. Year, https://gemini.google.com/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Pick Text Chat or AI-Generated Image Mode",
+          "description": "Toggle between standard conversational text responses and figure/image attribution for slides or papers."
+        },
+        {
+          "step": 2,
+          "title": "Select Gemini Model Version & Date",
+          "description": "Choose Gemini 2.5, Gemini 3, or enter the exact version string shown in your workspace, along with your `g.co/gemini/share/...` or `gemini.google.com` link."
+        },
+        {
+          "step": 3,
+          "title": "Copy Citation or Export Bibliography .docx",
+          "description": "Copy APA 7 or MLA 9 citations with preserved italics or save directly to your local Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a shared Google Gemini conversation summarizing tidal marsh root-zone oxygenation.",
+        "apa7": {
+          "referenceEntry": "Google. (2026, January 22). *Comparison of aerenchyma oxygen transport in Spartina alterniflora* [Generative AI chat]. Gemini (Gemini 2.5 Pro). https://gemini.google.com/share/3f7a81c4-marsh",
+          "parentheticalInText": "(Google, 2026)",
+          "narrativeInText": "Google (2026) outlined diffusion gradients across tidal marsh root zones."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Summarize aerenchyma oxygen transport mechanisms in Spartina alterniflora\" prompt. *Gemini*, version 2.5 Pro, Google, 22 Jan. 2026, https://gemini.google.com/share/3f7a81c4-marsh.",
+          "parentheticalInText": "(\"Summarize aerenchyma oxygen\")",
+          "narrativeInText": "Responding to the \"Summarize aerenchyma oxygen\" prompt, *Gemini* distinguished convective flow from passive diffusion."
+        },
+        "ruleNote": "When inserting a Gemini-generated diagram as a Figure in an APA 7 paper, include an attribution note directly underneath the figure (`Note. Generated with Gemini (Google, 2026) from the prompt \"...\".`) as well as the References entry."
+      },
+      "faqs": [
+        {
+          "question": "Should I cite 'Google' or 'Alphabet' as the author/publisher for Gemini?",
+          "answer": "Cite `Google`—both APA Style and MLA Style credit the public-facing developer brand (`Google`) rather than the holding company (`Alphabet Inc.`)."
+        },
+        {
+          "question": "How do I cite an older chat generated when the tool was still named Google Bard?",
+          "answer": "Cite the exact tool name that appeared on the interface when you generated the output (`Bard`), while using `Gemini` for all current conversations on `gemini.google.com`."
+        },
+        {
+          "question": "Can I use a short 'g.co/gemini/share/...' link in my reference list?",
+          "answer": "Yes, if `g.co/gemini/share/...` is the official public share link produced by Gemini, or you may resolve it in your browser and paste the full `https://gemini.google.com/share/...` URL."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "All-in-One AI Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "Cite ChatGPT in APA 7",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-claude-apa",
+          "anchorText": "Cite Anthropic Claude in APA & MLA",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "Academic AI Disclosure Statement Builder",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cite-perplexity-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-perplexity-apa",
+      "toolMode": "ai_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "perplexity",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Perplexity AI Citation Generator APA & MLA | CitationCheckup",
+      "metaDescription": "Cite Perplexity AI search threads in APA 7th and MLA 9th formats, and verify primary linked journal DOIs against Crossref before submitting your bibliography.",
+      "h1": "Perplexity AI Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Perplexity Search Synthesis · Primary-Source Verification Guidance",
+      "heroSubtitle": "Best practice first: open and cite the primary articles linked inside Perplexity footnotes whenever citing empirical facts. Use this builder when quoting or documenting Perplexity's AI synthesis thread itself.",
+      "primaryCta": "Copy Perplexity Citation",
+      "secondaryCta": "Verify Primary DOIs",
+      "secondaryCtas": [
+        "Verify Primary DOIs",
+        "Add to Working List"
+      ],
+      "workbenchUi": {
+        "primarySourceAdvisor": "Academic Tip: Perplexity is an AI answer synthesizer. Always open its numbered footnote links, verify those primary journal DOIs via Crossref, and cite the original authors for factual claims!",
+        "prefilledAuthor": "Perplexity AI",
+        "prefilledPlatform": "Perplexity"
+      },
+      "quickAnswer": {
+        "heading": "When and How Should You Cite Perplexity AI in an Academic Paper?",
+        "summary": "Treat Perplexity AI like an AI research discovery assistant rather than a primary authority: click through to the original journal articles or reports in its footnotes, read them directly, and cite those primary authors for facts or data. When your assignment requires citing Perplexity's synthesized summary itself, credit `Perplexity AI` as the author in APA 7 with `[Generative AI search synthesis]` and the `perplexity.ai/search/...` thread URL, or start with the quoted search prompt in MLA 9.",
+        "apa7Formula": "Perplexity AI. (Year, Month Day). *Title of search thread in sentence case* [Generative AI search synthesis]. Perplexity. https://www.perplexity.ai/search/...",
+        "mla9Formula": "\"Search query text\" prompt. *Perplexity*, Perplexity AI, Day Mon. Year, https://www.perplexity.ai/search/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Enter Search Query, Date & Thread Link",
+          "description": "Paste your `perplexity.ai/search/...` share URL, search date, and query title (plus model selection if using Perplexity Pro with a named model)."
+        },
+        {
+          "step": 2,
+          "title": "Format APA 7 or MLA 9 Thread Citation",
+          "description": "Preview the formatted reference list entry and `(Perplexity AI, 2026)` or MLA prompt-first in-text citation."
+        },
+        {
+          "step": 3,
+          "title": "Verify Footnote DOIs Before Citing Primary Papers",
+          "description": "Click 'Verify Primary DOIs' to open `/ai-reference-checker` and confirm every journal article found through Perplexity matches Crossref metadata."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Documenting a Perplexity search thread comparing municipal cool-pavement field trials.",
+        "apa7": {
+          "referenceEntry": "Perplexity AI. (2026, February 18). *Synthesis of urban cool-pavement albedo field trials in arid climates* [Generative AI search synthesis]. Perplexity. https://www.perplexity.ai/search/urban-cool-pavement-albedo-9a2c",
+          "parentheticalInText": "(Perplexity AI, 2026)",
+          "narrativeInText": "Perplexity AI (2026) aggregated municipal pilot reports from Phoenix and Los Angeles."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Summarize peer-reviewed field trials on cool-pavement coatings in arid cities\" prompt. *Perplexity*, Perplexity AI, 18 Feb. 2026, https://www.perplexity.ai/search/urban-cool-pavement-albedo-9a2c.",
+          "parentheticalInText": "(\"Summarize peer-reviewed field\")",
+          "narrativeInText": "A synthesis generated from the \"Summarize peer-reviewed field\" query pointed to three municipal pilot reports."
+        },
+        "ruleNote": "Even citation-grounded AI search engines occasionally misattribute a statistic from one footnote to another—always read the linked PDF or HTML article before citing primary data."
+      },
+      "faqs": [
+        {
+          "question": "Can Perplexity AI still misquote a real source even though it shows numbered links?",
+          "answer": "Yes. While web-grounded search lowers wholesale fabrication compared to offline chatbots, AI summaries can still blend findings across two tabs or misread a table. Always open the linked source and run DOIs through our Crossref verifier."
+        },
+        {
+          "question": "What if I selected a specific underlying model (like Claude or Sonar) inside Perplexity Pro?",
+          "answer": "You can note the selected model in parentheses in APA 7 (`Perplexity (Sonar Pro)`) or in the MLA 9 Version slot (`*Perplexity*, version Sonar Pro, Perplexity AI...`)."
+        },
+        {
+          "question": "If I only used Perplexity to find real journal articles and didn't quote Perplexity's text, do I cite Perplexity?",
+          "answer": "Generally no—just as you do not put Google Scholar or PubMed in your References list when you read and cite the primary articles found there. Check your course syllabus to see if your instructor asks for a brief AI search disclosure note."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "Unified AI Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "Verify Primary DOIs in Crossref & OpenAlex",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-disclosure-generator",
+          "anchorText": "AI Research Disclosure Statement Builder",
+          "relation": "lateral"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch Convert Primary DOIs to APA / MLA",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/ai-disclosure-generator",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/ai-disclosure-generator",
+      "toolMode": "disclosure",
+      "defaultStyle": "dual",
+      "sourcePreset": "ai_disclosure",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Academic AI Disclosure Statement Generator | CitationCheckup",
+      "metaDescription": "Draft transparent APA 7 method notes, MLA 9 acknowledgements, or course syllabus AI disclosure statements detailing exactly how you used and verified AI tools.",
+      "h1": "Academic AI Disclosure Statement Generator",
+      "heroBadge": "APA 7 Method Note · MLA 9 Acknowledgement · Syllabus Transparency",
+      "heroSubtitle": "Many universities and journals require disclosing how generative AI assisted with brainstorming, outlining, editing, translation, or code debugging—even when you wrote every paragraph yourself. Build an honest, copy-ready statement in 15 seconds.",
+      "primaryCta": "Copy Disclosure Statement",
+      "secondaryCta": "Cite Specific AI Output",
+      "secondaryCtas": [
+        "Cite Specific AI Output",
+        "Verify References via Crossref"
+      ],
+      "workbenchUi": {
+        "toolCheckboxes": [
+          "ChatGPT (OpenAI)",
+          "Claude (Anthropic)",
+          "Google Gemini",
+          "Perplexity AI",
+          "Grammarly / Writing Assistant",
+          "GitHub Copilot / Code Assistant"
+        ],
+        "purposeCheckboxes": [
+          "Topic brainstorming & research question scoping",
+          "Structural outlining & section organization",
+          "Grammar, clarity & conciseness editing on author-written prose",
+          "Summarizing background concepts (not cited as primary evidence)",
+          "Code debugging, R/Python syntax & data-cleaning scripts",
+          "Translation verification for non-English terminology"
+        ],
+        "toneModes": [
+          "APA 7th Method / Author Note",
+          "MLA 9th Prose / Endnote Acknowledgement",
+          "Course Syllabus Submission Declaration"
+        ],
+        "humanVerificationCheckbox": "Include confirmation that the human author reviewed, edited, and verified all factual claims and bibliographic citations."
+      },
+      "quickAnswer": {
+        "heading": "What Should an Academic AI Disclosure Statement Include?",
+        "summary": "A clear academic AI disclosure statement identifies four specifics: (1) the exact AI platform and model version used, (2) the date or stage of the writing/research workflow, (3) the bounded task performed (such as outlining, grammar polishing, or R script debugging), and (4) an explicit statement that the human author verified all facts, quotations, and cited sources and takes full responsibility for the final submission.",
+        "apa7Formula": "APA 7 Placement: Author Note (cover page) or Method section -> Specify tool + version, exact task scope, and human verification of all sources.",
+        "mla9Formula": "MLA 9 Placement: Endnote, footnote, or Works Cited headnote -> Describe prompt purpose, editing scope, and manual verification."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Check Which AI Tools & Tasks You Used",
+          "description": "Select the exact tools (ChatGPT, Claude, Gemini, Perplexity, Copilot) and workflow stages (brainstorming, outlining, grammar editing, code debugging)."
+        },
+        {
+          "step": 2,
+          "title": "Pick APA 7, MLA 9, or Course Syllabus Format",
+          "description": "Toggle between formal APA 7 Method prose, concise MLA 9 endnote acknowledgement, or a structured Canvas/Blackboard submission comment."
+        },
+        {
+          "step": 3,
+          "title": "Confirm Syllabus Compliance & Copy Statement",
+          "description": "Check your instructor's specific AI policy first, copy the tailored disclosure statement, and run our AI Reference Checker on your bibliography."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Disclosing AI use for initial outline brainstorming and R ggplot2 debugging in an undergraduate research paper where all prose and citations were written and verified by the student.",
+        "apa7": {
+          "referenceEntry": "APA 7 Method / Author Note Disclosure: \"During the preparation of this manuscript, the author used Claude (version 3.7 Sonnet; Anthropic, 2026) in February 2026 to brainstorm initial section subheadings and debug R ggplot2 axis-formatting syntax. No AI-generated prose was used as empirical evidence, and the author independently read, verified, and formatted all cited literature and assumes full responsibility for the final text.\"",
+          "parentheticalInText": "If quoting a specific AI output in text, pair with formal citation: (Anthropic, 2026)",
+          "narrativeInText": "Placement: End of Method section or Title Page Author Note."
+        },
+        "mla9": {
+          "worksCitedEntry": "MLA 9 Endnote Acknowledgement: \"Note on AI Assistance: I used ChatGPT (model GPT-4o, OpenAI) on 12 Feb. 2026 to test counterarguments during early outlining and to check sentence-level conciseness on my own draft paragraphs. All textual quotations, page citations, and interpretations were verified directly against primary print and library editions.\"",
+          "parentheticalInText": "Attached as Endnote 1 after paper title or concluding paragraph.",
+          "narrativeInText": "Pair with a formal Works Cited prompt entry whenever specific AI-generated phrasing is quoted or paraphrased."
+        },
+        "ruleNote": "A transparency statement never overrides a course ban on AI tools—always check your instructor's syllabus or journal submission rules before using generative AI on an assignment."
+      },
+      "faqs": [
+        {
+          "question": "Where do I put an AI disclosure statement in an APA 7 student paper?",
+          "answer": "For empirical or research papers with a Method section, APA 7 recommends describing AI usage inside the Method section (plus formal citations if quoting outputs). For short essays without a Method section, place a brief note on the Title Page (Author Note) or in an Appendix per your instructor's preference."
+        },
+        {
+          "question": "Do I still need a formal Works Cited or References entry if I include an AI disclosure?",
+          "answer": "If you quote, paraphrase, or reproduce specific AI-generated text, tables, or images in your paper, yes—include both the in-text/reference citation and your method note. If you only used AI for background brainstorming or light proofreading of your own words, a disclosure note alone is typically requested."
+        },
+        {
+          "question": "Does including an AI disclosure guarantee my professor allows AI on the assignment?",
+          "answer": "No. Policies range from mandatory AI use to complete prohibition depending on the course and institution. Always check your course syllabus or ask your instructor before using AI assistance."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/ai-citation-generator",
+          "anchorText": "Cite Specific AI Outputs (APA & MLA)",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-chatgpt-apa",
+          "anchorText": "Cite ChatGPT in APA 7",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-chatgpt-mla",
+          "anchorText": "Cite ChatGPT in MLA 9",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "Verify Every Reference in Crossref & OpenAlex",
+          "relation": "lateral"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "CitationCheckup Academic Integrity Standards",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/cite-youtube-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-youtube-apa",
+      "toolMode": "media_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "youtube",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "YouTube Citation Generator (APA 7 & MLA 9) | CitationCheckup",
+      "metaDescription": "Paste a YouTube link to extract video IDs and timestamps locally in your browser, then format APA 7th [Video] references and MLA 9th Works Cited entries.",
+      "h1": "YouTube Video Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Instant Local URL & Timestamp Parser · APA 7 & MLA 9",
+      "heroSubtitle": "Paste any `youtube.com/watch`, `youtu.be`, or Shorts URL to normalize the clean video link and convert `?t=` timestamps into `m:ss` in-text locators—100% locally in your browser.",
+      "primaryCta": "Copy YouTube Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Switch APA 7 / MLA 9"
+      ],
+      "workbenchUi": {
+        "urlPlaceholder": "Paste YouTube URL (e.g., https://www.youtube.com/watch?v=...&t=258s) — parsed locally in browser",
+        "localParseHelper": "Privacy-safe local parser extracts canonical video ID and converts '?t=' seconds into APA (4:18) and MLA (00:04:18) timestamp citations without third-party scripts.",
+        "realNameOptionalHelper": "Optional: If the uploader's real name is known alongside the channel name, APA 7 formats 'Last, F. M. [Channel Name].'"
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite a YouTube Video in APA 7th and MLA 9th Edition?",
+        "summary": "In APA 7th Edition, credit the person or group who uploaded the video as the author (using `Last, F. M. [Channel Name].` if both are known, or `Channel Name.` alone), add the exact upload date `(Year, Month Day)`, italicize the video title in sentence case followed by `[Video]`, add `YouTube.`, and paste the clean video URL. In MLA 9th Edition, put the video title in quotation marks, italicize `*YouTube*`, add `uploaded by Channel Name,`, the upload date, and the URL.",
+        "apa7Formula": "Channel Name. (Year, Month Day). *Title of video in sentence case* [Video]. YouTube. https://www.youtube.com/watch?v=...  |  Timestamp In-Text: (Channel Name, Year, 4:18)",
+        "mla9Formula": "\"Title of Video in Title Case.\" *YouTube*, uploaded by Channel Name, Day Mon. Year, https://www.youtube.com/watch?v=....  |  Timestamp In-Text: (\"Short Title\" 00:04:18)"
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste YouTube Link for Local ID & Timestamp Extraction",
+          "description": "Our browser regex strips tracking parameters (`si=`, `feature=`), normalizes `youtu.be` links, and converts `&t=` timestamps into formatted `m:ss` quotes."
+        },
+        {
+          "step": 2,
+          "title": "Enter Channel Name, Video Title & Upload Date",
+          "description": "Fill in the uploader channel name (plus optional real name if citing an individual speaker's channel), video title, and exact upload date."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 `[Video]` or MLA 9 `*YouTube*` Citation",
+          "description": "Copy both the bibliography entry and timestamped in-text citation or save to your Working List for `.docx` download."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a university lecture video uploaded by a departmental YouTube channel at the 4 minute, 18 second mark.",
+        "apa7": {
+          "referenceEntry": "Civic Economics Lab. (2025, October 14). *How municipal zoning reform shapes starter-home supply* [Video]. YouTube. https://www.youtube.com/watch?v=Km8pR4vT2xQ",
+          "parentheticalInText": "(Civic Economics Lab, 2025, 4:18)",
+          "narrativeInText": "Civic Economics Lab (2025, 4:18) demonstrated permit-approval bottlenecks."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"How Municipal Zoning Reform Shapes Starter-Home Supply.\" *YouTube*, uploaded by Civic Economics Lab, 14 Oct. 2025, https://www.youtube.com/watch?v=Km8pR4vT2xQ.",
+          "parentheticalInText": "(\"How Municipal Zoning\" 00:04:18)",
+          "narrativeInText": "The lecture \"How Municipal Zoning Reform Shapes Starter-Home Supply\" tracks permit delays across three counties (00:04:18)."
+        },
+        "ruleNote": "In APA 7, always credit the account that uploaded the video—even if another speaker appears on screen—so readers can locate the channel easily."
+      },
+      "faqs": [
+        {
+          "question": "Who goes in the Author slot if a guest speaker is interviewed on someone else's YouTube channel?",
+          "answer": "In APA 7th Edition, the uploading channel always occupies the Author position so the reference matches the channel badge on YouTube; name the guest speaker in your narrative sentence. In MLA 9th Edition, you may start with the speaker/creator as Author if your discussion focuses on their performance, followed by `uploaded by Channel Name`."
+        },
+        {
+          "question": "How do I cite a direct quote from a YouTube video when there are no page numbers?",
+          "answer": "Use the timestamp where the quotation begins in place of a page number: `(Channel Name, 2025, 2:45)` in APA 7, or `(\"Short Video Title\" 00:02:45–00:03:10)` in MLA 9."
+        },
+        {
+          "question": "What if I know both the creator's real name and their YouTube channel handle?",
+          "answer": "APA 7th Edition puts the real name in inverted format first, followed by the channel name in square brackets: `Sato, K. [ Urban Transit Explained ]. (2025, May 9)...`."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-tiktok-apa",
+          "anchorText": "TikTok Video Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-podcast-apa",
+          "anchorText": "Podcast Episode Citation Generator",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cite-tiktok-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-tiktok-apa",
+      "toolMode": "media_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "tiktok",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "TikTok Citation Generator (APA 7 & MLA 9) | CitationCheckup",
+      "metaDescription": "Auto-extract @handles from TikTok URLs, trim captions cleanly at APA 7's 20-word rule, and generate accurate APA 7th and MLA 9th video citations in seconds.",
+      "h1": "TikTok Video Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "@Handle URL Extractor · Live 20-Word APA Caption Counter",
+      "heroSubtitle": "Paste a TikTok link to pull the `@handle` locally in your browser, paste the video caption to auto-count APA 7's 20-word title limit, and switch between APA 7th and MLA 9th instantly.",
+      "primaryCta": "Copy TikTok Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Switch APA 7 / MLA 9"
+      ],
+      "workbenchUi": {
+        "urlPlaceholder": "https://www.tiktok.com/@username/video/...",
+        "captionCounterHelper": "Live counter: APA 7th Edition uses up to the first 20 words of a social media caption as the italicized title (counting hashtags and emojis as words)."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite a TikTok Video in APA 7th and MLA 9th Edition?",
+        "summary": "In APA 7th Edition, write the creator's real name (if known) followed by `[@handle].`—or `[@handle]`/display name alone—then `(Year, Month Day).`, italicize up to the first 20 words of the video caption followed by `[Video].`, add `TikTok.`, and end with the URL. In MLA 9th Edition, list the creator (`Last, First [@handle]` or `@handle`), put the caption snippet in quotation marks, italicize `*TikTok*`, and give the post date and URL.",
+        "apa7Formula": "Last, F. M. [@handle]. (Year, Month Day). *First 20 words of caption including hashtags* [Video]. TikTok. https://www.tiktok.com/@handle/video/...",
+        "mla9Formula": "@handle (First Last). \"Caption text or first phrase.\" *TikTok*, Day Mon. Year, https://www.tiktok.com/@handle/video/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste TikTok Video URL to Extract `@handle`",
+          "description": "Our local URL parser extracts the creator's `@handle` and cleans query tracking strings automatically."
+        },
+        {
+          "step": 2,
+          "title": "Paste Caption with 20-Word Live Counter",
+          "description": "Paste the full caption and let our helper trim cleanly at 20 words for APA 7 (or supply `[Video]` description if the post has no text caption)."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 or MLA 9 Output & Save to List",
+          "description": "Copy formatted Reference/Works Cited and in-text citations or add directly to your browser Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a field-science educator's TikTok clip demonstrating soil-moisture checks.",
+        "apa7": {
+          "referenceEntry": "Morales, E. [@fieldnotes.ecology]. (2025, November 3). *Three rapid soil-moisture indicators every watershed volunteer should check after an autumn rainstorm* [Video]. TikTok. https://www.tiktok.com/@fieldnotes.ecology/video/743291840192837",
+          "parentheticalInText": "(Morales, 2025)",
+          "narrativeInText": "Morales (2025) demonstrated ribbon-test soil checks on TikTok."
+        },
+        "mla9": {
+          "worksCitedEntry": "@fieldnotes.ecology (Elena Morales). \"Three rapid soil-moisture indicators every watershed volunteer should check after an autumn rainstorm.\" *TikTok*, 3 Nov. 2025, https://www.tiktok.com/@fieldnotes.ecology/video/743291840192837.",
+          "parentheticalInText": "(@fieldnotes.ecology)",
+          "narrativeInText": "Elena Morales (@fieldnotes.ecology) demonstrates a field ribbon test after rainfall."
+        },
+        "ruleNote": "Do not truncate a long caption with '...' in the middle of the 20-word APA 7 title—simply stop cleanly after the 20th word and place `[Video].` immediately after."
+      },
+      "faqs": [
+        {
+          "question": "What if a TikTok video has no text caption at all?",
+          "answer": "In APA 7th Edition, omit the italicized caption text and place a short description inside the square brackets instead—for example, `[Video of glacial core sample extraction]. TikTok. URL`. In MLA 9th Edition, provide a brief unquoted description in Title Case (`Video of glacial core sample extraction.`)."
+        },
+        {
+          "question": "How do hashtags and emojis work inside APA 7 TikTok references?",
+          "answer": "APA 7 preserves hashtags and native emojis if they appear within the first 20 words of the caption, counting each hashtag or emoji as one word toward the 20-word cap. If an emoji cannot render in print, describe it in brackets."
+        },
+        {
+          "question": "What if the TikTok creator only displays a username and no real first or last name?",
+          "answer": "List the display name followed by `[@handle].`—or if display name and handle are identical, list `@handle.` without brackets in MLA 9 or `DisplayName [@handle].` in APA 7—and use that same left-hand name in your in-text citation."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-youtube-apa",
+          "anchorText": "YouTube Video Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-reddit-apa",
+          "anchorText": "Reddit Post & Comment Citation Generator",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cite-podcast-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-podcast-apa",
+      "toolMode": "media_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "podcast",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Podcast Citation Generator (APA 7 & MLA 9) | CitationCheckup",
+      "metaDescription": "Cite single podcast episodes or full series in APA 7th and MLA 9th styles with proper (Host) labels, episode numbers, italicized show titles, and timestamps.",
+      "h1": "Podcast Episode & Series Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Single Episode & Full Series Modes · APA 7 (Host) & MLA 9 Container",
+      "heroSubtitle": "Format audio or video podcast episodes cleanly—handling `(Host)` or `(Hosts)` roles, non-italicized episode numbers `(No. 42)`, italicized show titles, production companies, and spoken-quote timestamps.",
+      "primaryCta": "Copy Podcast Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Switch Episode / Full Series"
+      ],
+      "workbenchUi": {
+        "scopeToggle": [
+          "Single Podcast Episode",
+          "Whole Podcast Series"
+        ],
+        "episodeNumberHelper": "APA 7 places episode numbers in plain parentheses right after the sentence-case episode title: Episode title (No. 42) [Audio podcast episode]."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite a Podcast Episode in APA 7th and MLA 9th Edition?",
+        "summary": "In APA 7th Edition, list the host(s) with `(Host).` or `(Hosts).`, give the episode release date `(Year, Month Day).`, write the episode title in regular sentence case (not italicized!) followed by `(No. X)` and `[Audio podcast episode].`, then write `In *Podcast Show Title*.`, the production company, and the URL. In MLA 9th Edition, put the episode title in quotation marks, italicize `*Podcast Show Title*`, add `hosted by Name,`, `episode X,`, publisher, date, and URL.",
+        "apa7Formula": "Host, A. A. (Host). (Year, Month Day). Episode title in sentence case (No. X) [Audio podcast episode]. In *Podcast Series Title*. Production Company. https://...",
+        "mla9Formula": "\"Episode Title in Title Case.\" *Podcast Series Title*, hosted by First Last, episode X, Production Company, Day Mon. Year, https://...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Choose Single Episode or Full Series",
+          "description": "Cite a single dated episode when referencing specific discussion points, or switch to Whole Series when discussing a show across multiple years `(2021–present)`."
+        },
+        {
+          "step": 2,
+          "title": "Enter Host(s), Episode Title, Show & Date",
+          "description": "Add host names, optional episode number, podcast series name, network/publisher, release date, and web URL (optional if accessed via closed mobile app)."
+        },
+        {
+          "step": 3,
+          "title": "Copy Citation + Spoken Timestamp In-Text",
+          "description": "Copy `(Host, Year, 18:05)` for direct audio quotes and add the formatted reference to your Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing Episode 42 of an academic public-health audio podcast.",
+        "apa7": {
+          "referenceEntry": "Lindqvist, M. (Host). (2025, September 19). Antibiotic stewardship in rural outpatient clinics (No. 42) [Audio podcast episode]. In *Public Health Rounds*. Prairie Audio Collective. https://prairieaudiocollective.org/public-health-rounds/42",
+          "parentheticalInText": "(Lindqvist, 2025, 18:05)",
+          "narrativeInText": "Lindqvist (2025) interviewed rural clinic pharmacists on delayed-prescription protocols (18:05)."
+        },
+        "mla9": {
+          "worksCitedEntry": "\"Antibiotic Stewardship in Rural Outpatient Clinics.\" *Public Health Rounds*, hosted by Maya Lindqvist, episode 42, Prairie Audio Collective, 19 Sept. 2025, https://prairieaudiocollective.org/public-health-rounds/42.",
+          "parentheticalInText": "(\"Antibiotic Stewardship\" 00:18:05)",
+          "narrativeInText": "On *Public Health Rounds*, host Maya Lindqvist noted rapid uptake of delayed-prescription cards (\"Antibiotic Stewardship\" 00:18:05)."
+        },
+        "ruleNote": "Notice that APA 7 does NOT italicize the individual podcast episode title—only the overarching `*Podcast Series Title*` after `In` is italicized."
+      },
+      "faqs": [
+        {
+          "question": "Do I include Spotify or Apple Podcasts in the citation if I listened on a streaming app?",
+          "answer": "In APA 7th Edition, omit the app name if you provide the publisher's web URL, or omit the URL entirely if you listened via a closed app without a public web link. In MLA 9th Edition, if you accessed the episode specifically through `*Spotify*` or `*Apple Podcasts*`, you can add that app name as a second italicized container before the URL."
+        },
+        {
+          "question": "What if a podcast episode has two co-hosts?",
+          "answer": "In APA 7th Edition, list both names joined by `&` and use the plural role label `(Hosts).` once after the second co-host: `Rivera, J., & Cho, S. (Hosts).`."
+        },
+        {
+          "question": "What if the podcast does not number its episodes?",
+          "answer": "Simply leave the Episode Number box blank—both APA 7 and MLA 9 omit `(No. X)` or `episode X` cleanly whenever a show uses unnumbered episodes."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-youtube-apa",
+          "anchorText": "YouTube Video Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-reddit-apa",
+          "anchorText": "Reddit Thread Citation Generator",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cite-reddit-apa",
+      "group": "C",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/cite-reddit-apa",
+      "toolMode": "media_source",
+      "defaultStyle": "apa7",
+      "sourcePreset": "reddit",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Reddit Post & Comment Citation Generator | CitationCheckup",
+      "metaDescription": "Parse r/subreddit URLs locally, enforce APA 7's 20-word post or comment title rule, and format clean APA 7th and MLA 9th citations for online forum threads.",
+      "h1": "Reddit Post & Comment Citation Generator (APA 7 & MLA 9)",
+      "heroBadge": "Post vs. Comment Modes · Local r/Subreddit URL Parser",
+      "heroSubtitle": "Distinguish top-level Reddit posts (`[Online forum post]`) from nested replies (`[Comment on the online forum post ...]`) in APA 7th and MLA 9th—with automatic 20-word title counting.",
+      "primaryCta": "Copy Reddit Citation",
+      "secondaryCta": "Add to Working List",
+      "secondaryCtas": [
+        "Add to Working List",
+        "Toggle Post / Comment"
+      ],
+      "workbenchUi": {
+        "urlPlaceholder": "https://www.reddit.com/r/Subreddit/comments/...",
+        "entryTypeToggle": [
+          "Original Forum Post",
+          "Comment / Reply on Post"
+        ],
+        "usernameHelper": "Include 'u/username' (or real name + [u/username] if publicly verified on an AMA)."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Cite a Reddit Post or Comment in APA 7 and MLA 9?",
+        "summary": "In APA 7th Edition, credit the author (`u/username.` or `Real Name [u/username].`), add the post date `(Year, Month Day).`, italicize up to the first 20 words of the post title followed by `[Online forum post].`, add `Reddit.`, and end with the thread URL. For a Reddit comment, put up to the first 20 words of the comment in plain text followed by `[Comment on the online forum post *Post title*]`. In MLA 9th Edition, list the username, put the post title or comment snippet in quotes, italicize `*Reddit*`, and add the date and URL.",
+        "apa7Formula": "Post: u/username. (Year, Month Day). *Post title up to 20 words* [Online forum post]. Reddit. https://www.reddit.com/r/...  |  Comment: u/commenter. (Year, Month Day). First 20 words of comment [Comment on the online forum post *Post title*]. Reddit. URL",
+        "mla9Formula": "u/username. \"Post Title or Comment Opening.\" *Reddit*, Day Mon. Year, https://www.reddit.com/r/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Reddit Thread or Comment Permalink",
+          "description": "Our browser parser extracts `r/subreddit` and post slug locally while removing tracking query parameters (`?utm_source=...`)."
+        },
+        {
+          "step": 2,
+          "title": "Toggle Original Post vs. Comment & Add Username",
+          "description": "Enter `u/username` (plus real name if citing an official AMA), post/comment date, and post title with live 20-word tracking."
+        },
+        {
+          "step": 3,
+          "title": "Copy APA 7 or MLA 9 Output & Save to List",
+          "description": "Copy formatted forum references and `(u/username, Year)` in-text citations or add directly to your local Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Citing a qualitative nursing-student forum post discussing electronic health record handoff checklists.",
+        "apa7": {
+          "referenceEntry": "u/DataArchiveNurse. (2025, November 12). *Checklist for reconciling EHR shift handoff timestamps during clinical rotations* [Online forum post]. Reddit. https://www.reddit.com/r/StudentNurse/comments/1gq9x2m/checklist_for_reconciling_ehr/",
+          "parentheticalInText": "(u/DataArchiveNurse, 2025)",
+          "narrativeInText": "In a clinical rotation thread, u/DataArchiveNurse (2025) shared a four-step shift handoff log."
+        },
+        "mla9": {
+          "worksCitedEntry": "u/DataArchiveNurse. \"Checklist for reconciling EHR shift handoff timestamps during clinical rotations.\" *Reddit*, 12 Nov. 2025, https://www.reddit.com/r/StudentNurse/comments/1gq9x2m/checklist_for_reconciling_ehr/.",
+          "parentheticalInText": "(u/DataArchiveNurse)",
+          "narrativeInText": "One nursing student contributor, u/DataArchiveNurse, outlined a four-step timestamp log."
+        },
+        "ruleNote": "When citing a deleted Reddit account (`[deleted]`) whose post text remains live and essential to your qualitative dataset, check whether an archived permalink exists and note `[deleted]` as the username."
+      },
+      "faqs": [
+        {
+          "question": "How do I cite a verified Reddit 'Ask Me Anything' (AMA) where the author's real name is known?",
+          "answer": "In APA 7th Edition, invert the real name first and place the Reddit handle in brackets: `Patel, R. K. [u/DrPatelHydrology]. (2025, April 18)...`. In MLA 9th Edition, write `u/DrPatelHydrology (Rajesh K. Patel).` or `Patel, Rajesh K. [u/DrPatelHydrology].`."
+        },
+        {
+          "question": "Should I keep the 'u/' prefix on Reddit usernames?",
+          "answer": "Keeping `u/username` makes it unmistakable to graders and readers that the author identifier is a Reddit handle rather than a surname, though omitting `u/` is also accepted if applied consistently across your bibliography."
+        },
+        {
+          "question": "Do I italicize the text of a Reddit comment in APA 7?",
+          "answer": "No! In APA 7th Edition, a top-level forum post title is italicized, whereas a comment's first 20 words stay in regular upright font—and the original post title inside `[Comment on the online forum post *Title*]` is italicized instead."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-generator",
+          "anchorText": "APA 7th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/mla-citation-generator",
+          "anchorText": "MLA 9th Edition Citation Generator",
+          "relation": "up"
+        },
+        {
+          "path": "/cite-tiktok-apa",
+          "anchorText": "TikTok Video Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-youtube-apa",
+          "anchorText": "YouTube Video Citation Generator",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/bibtex-to-apa",
+      "group": "D",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/bibtex-to-apa",
+      "toolMode": "batch_bibtex",
+      "defaultStyle": "apa7",
+      "sourcePreset": "bibtex",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "BibTeX to APA 7 & MLA 9 Batch Converter | CitationCheckup",
+      "metaDescription": "Convert .bib files or pasted BibTeX entries into sorted APA 7th or MLA 9th bibliographies locally in your browser. Strips LaTeX braces and exports .docx.",
+      "h1": "BibTeX (.bib) to APA 7 & MLA 9 Converter",
+      "heroBadge": "100% Local .bib Parser · LaTeX Brace & Accent Cleanup · .docx Export",
+      "heroSubtitle": "Drop a local `.bib` file (up to 10 MB / 200 entries per batch) or paste raw BibTeX from Google Scholar, Overleaf, or Zotero to strip `{}` LaTeX braces, decode TeX diacritics, and export a 0.5\" hanging-indent Word `.docx`.",
+      "primaryCta": "Convert BibTeX & Export .docx",
+      "secondaryCta": "Copy Formatted List",
+      "secondaryCtas": [
+        "Copy Formatted List",
+        "Add to Working List"
+      ],
+      "workbenchUi": {
+        "dropzoneLabel": "Drop local .bib file (up to 10 MB / 200 entries) or paste @article / @book / @inproceedings blocks below",
+        "styleToggle": [
+          "APA 7th Edition",
+          "MLA 9th Edition"
+        ],
+        "cleanupBadges": [
+          "Strips protective {DNA} braces cleanly",
+          "Decodes TeX accents (\\'e -> é, \\\"u -> ü, -- -> –)",
+          "Normalizes DOI strings to https://doi.org/"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "How Do You Convert BibTeX (.bib) Entries to APA 7th or MLA 9th Format?",
+        "summary": "Converting BibTeX to Word-ready APA 7th or MLA 9th requires four transformations: splitting `and`-joined author fields into inverted surname/initials (APA 7) or full first/last names (MLA 9), stripping LaTeX protective curly braces `{CRISPR}` while preserving acronym capitalization, decoding TeX escape sequences like `{\\'e}` and `--` page en-dashes, and rendering italicized containers with a 0.5-inch hanging indent.",
+        "apa7Formula": "@article{key, author={Last, First and Last2, First2}, year={2025}, ...}  -->  Last, F., & Last2, F. (2025). Title. *Journal*, *Vol*(Issue), pp–pp. https://doi.org/...",
+        "mla9Formula": "@article{key, ...}  -->  Last, First, and First2 Last2. \"Title.\" *Journal*, vol. X, no. Y, 2025, pp. Z–ZZ, https://doi.org/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste BibTeX Text or Open a Local `.bib` File",
+          "description": "Supports `@article`, `@book`, `@inproceedings`, `@incollection`, `@phdthesis`, `@techreport`, `@online`, and `@misc` up to 200 entries per local run."
+        },
+        {
+          "step": 2,
+          "title": "Preview LaTeX Cleanup & Toggle APA 7 / MLA 9",
+          "description": "Verify acronym capitalization preserved from `{mRNA}` or `{U.S.}`, decoded accents, and A–Z sorting that ignores leading `A`, `An`, or `The`."
+        },
+        {
+          "step": 3,
+          "title": "Download a Double-Spaced `.docx` or Copy Rich Text",
+          "description": "Export directly to Word `.docx` with centered `References` or `Works Cited` heading and 0.5\" hanging indents, or merge into your Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Converting a Google Scholar @article BibTeX block containing protective braces title={{CRISPR} Off-Target Screening...} and TeX diacritics author={B{\\'e}langer, Sophie M. and Solis, Rafael V.}.",
+        "apa7": {
+          "referenceEntry": "Bélanger, S. M., & Solis, R. V. (2025). CRISPR off-target screening in primary human hepatocytes. *Molecular Genetics & Therapeutics*, *32*(1), 55–71. https://doi.org/10.5555/mgt.2025.3201",
+          "parentheticalInText": "(Bélanger & Solis, 2025)",
+          "narrativeInText": "Bélanger and Solis (2025) benchmarked off-target screening pipelines."
+        },
+        "mla9": {
+          "worksCitedEntry": "Bélanger, Sophie M., and Rafael V. Solis. \"CRISPR Off-Target Screening in Primary Human Hepatocytes.\" *Molecular Genetics & Therapeutics*, vol. 32, no. 1, 2025, pp. 55–71, https://doi.org/10.5555/mgt.2025.3201.",
+          "parentheticalInText": "(Bélanger and Solis 61)",
+          "narrativeInText": "Bélanger and Solis report high assay reproducibility across donors (61)."
+        },
+        "ruleNote": "Raw Google Scholar BibTeX exports frequently omit DOI fields or store uppercase titles—our converter preserves `{ACRONYM}` blocks when converting to APA 7 sentence case."
+      },
+      "faqs": [
+        {
+          "question": "Does my `.bib` bibliography get uploaded to a server during conversion?",
+          "answer": "No. BibTeX tokenization, TeX accent decoding, style formatting, and `.docx` generation execute 100% inside your browser's memory—keeping unpublished thesis bibliographies completely private on your machine."
+        },
+        {
+          "question": "How does the converter handle `@inproceedings` conference papers from IEEE or ACM?",
+          "answer": "It maps the BibTeX `booktitle` field to the conference proceedings container (`In *Proceedings of...*` in APA 7 or italicized container in MLA 9), converts `--` page ranges to true en-dashes `–`, and formats any `doi` field as `https://doi.org/...`."
+        },
+        {
+          "question": "Why do Google Scholar BibTeX entries sometimes lack DOIs?",
+          "answer": "Google Scholar's quick `.bib` export often omits the `doi = {...}` line. After converting your `.bib` file here, you can run opt-in Crossref verification on up to 50 entries to check for registered DOIs."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/ris-to-apa",
+          "anchorText": "RIS (.ris) to APA 7 & MLA 9 Converter",
+          "relation": "lateral"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch DOI to APA 7 & MLA 9 Resolver",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-alphabetizer",
+          "anchorText": "A–Z Reference List Alphabetizer",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent .docx Generator",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/doi-to-apa",
+      "group": "D",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/doi-to-apa",
+      "toolMode": "batch_doi",
+      "defaultStyle": "apa7",
+      "sourcePreset": "doi_batch",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Batch DOI to APA 7 & MLA 9 Converter (50) | CitationCheckup",
+      "metaDescription": "Paste up to 50 DOIs or DOI URLs to resolve metadata via Crossref and OpenAlex, alphabetize A–Z, and download a 0.5\" hanging-indent APA 7 or MLA 9 .docx.",
+      "h1": "Batch DOI to APA 7 & MLA 9 Citation Converter",
+      "heroBadge": "Up to 50 DOIs / Batch · Crossref + OpenAlex Fallback · .docx Export",
+      "heroSubtitle": "Paste messy lists of raw DOIs (`10.1038/...`), `https://doi.org/...` links, or publisher URLs containing DOIs. Our browser regex deduplicates up to 50 DOIs, resolves official metadata, and exports a sorted `.docx`.",
+      "primaryCta": "Resolve DOIs (Max 50)",
+      "secondaryCta": "Download .docx",
+      "secondaryCtas": [
+        "Download .docx",
+        "Copy All"
+      ],
+      "workbenchUi": {
+        "inputPlaceholder": "Paste 1 to 50 DOIs or URLs (one per line or mixed text—e.g., 10.1038/s41586-020-2649-2 or https://doi.org/10.1126/science...)",
+        "optInNotice": "Opt-in lookup: clicking 'Resolve DOIs' queries public Crossref Polite Pool and OpenAlex APIs directly from your browser with campus-safe rate throttling (max 50 DOIs per batch)."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Turn a List of DOIs into an APA 7th or MLA 9th Reference Page?",
+        "summary": "Paste up to 50 DOIs (`10.xxxx/...`) or `doi.org` links into a batch Crossref/OpenAlex resolver. Each DOI returns structured publisher metadata—authors, publication year, article title, journal container, volume, issue, and page numbers or article eLocator—which is then normalized to APA 7th sentence case or MLA 9th Title Case, sorted alphabetically A–Z, and exported with a 0.5-inch hanging indent.",
+        "apa7Formula": "Input: 10.xxxx/xxxxx  -->  Author, A. A., & Author, B. B. (Year). Sentence-case article title. *Journal Title*, *Vol*(Issue), pp–pp. https://doi.org/10.xxxx/xxxxx",
+        "mla9Formula": "Input: 10.xxxx/xxxxx  -->  Author, First, and First2 Last2. \"Title-Case Article Title.\" *Journal Title*, vol. X, no. Y, Year, pp. Z–ZZ, https://doi.org/10.xxxx/xxxxx."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Dirty Text or Up to 50 DOIs",
+          "description": "No manual cleanup needed—our client-side regex extracts `10.\\d{4,9}/...` patterns from URLs, `doi:` prefixes, or copied reading lists and removes duplicates."
+        },
+        {
+          "step": 2,
+          "title": "Resolve via Crossref with OpenAlex Fallback",
+          "description": "Watch the live progress bar as our throttled queue queries Crossref Polite Pool and falls back automatically to OpenAlex on 404 or timeout."
+        },
+        {
+          "step": 3,
+          "title": "Inspect Capitalization, Sort A–Z & Export `.docx`",
+          "description": "Review proper nouns in converted titles, toggle between APA 7th and MLA 9th, sort alphabetically, and download a formatted `.docx`."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Resolving a bare DOI string into complete APA 7th and MLA 9th journal entries.",
+        "apa7": {
+          "referenceEntry": "Vance, E. R., & Takahashi, H. (2025). Lithium-iron-phosphate thermal stability under fast-charging cycles. *Journal of Electrochemical Storage*, *28*(3), 410–426. https://doi.org/10.5555/jes.2025.2803",
+          "parentheticalInText": "(Vance & Takahashi, 2025)",
+          "narrativeInText": "Vance and Takahashi (2025) measured cathode temperature profiles."
+        },
+        "mla9": {
+          "worksCitedEntry": "Vance, Evelyn R., and Hiro Takahashi. \"Lithium-Iron-Phosphate Thermal Stability under Fast-Charging Cycles.\" *Journal of Electrochemical Storage*, vol. 28, no. 3, 2025, pp. 410–26, https://doi.org/10.5555/jes.2025.2803.",
+          "parentheticalInText": "(Vance and Takahashi 414)",
+          "narrativeInText": "Vance and Takahashi observed minimal thermal drift below 40°C (414)."
+        },
+        "ruleNote": "Publisher Crossref records often store article titles in Title Case—always glance over converted APA 7 sentence-case titles to re-capitalize proper nouns or acronyms like 'COVID-19', 'U.S.', or 'CRISPR'."
+      },
+      "faqs": [
+        {
+          "question": "Why did a valid DataCite or preprint DOI fail in Crossref?",
+          "answer": "Some repositories (such as Zenodo, Dryad, or arXiv) mint DOIs through DataCite rather than Crossref. When Crossref returns 404, CitationCheckup automatically queries OpenAlex, which indexes millions of DataCite and repository DOIs alongside Crossref records."
+        },
+        {
+          "question": "Why should I double-check proper nouns in APA 7 titles generated from DOIs?",
+          "answer": "Publishers deposit article titles in Crossref in mixed case or all-caps without tagging proper nouns. Automated sentence-casing lowercases words after the first word (except after a colon and common acronyms), so do a 5-second check for country names or clinical scales."
+        },
+        {
+          "question": "Can I resolve more than 50 DOIs for a systematic literature review?",
+          "answer": "Yes—simply run your DOIs in batches of up to 50, clicking 'Add to Working List' after each batch (your browser Working List holds up to 250 citations), then alphabetize and export the combined `.docx` in one click."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/bibtex-to-apa",
+          "anchorText": "BibTeX (.bib) Batch Converter",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ris-to-apa",
+          "anchorText": "RIS (.ris) Batch Converter",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "AI Reference & DOI Mismatch Verifier",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent .docx Exporter",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/ris-to-apa",
+      "group": "D",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/ris-to-apa",
+      "toolMode": "batch_ris",
+      "defaultStyle": "apa7",
+      "sourcePreset": "ris",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "RIS to APA 7 & MLA 9 Reference Converter | CitationCheckup",
+      "metaDescription": "Convert Zotero, EndNote, PubMed, or ProQuest .ris exports into formatted APA 7th or MLA 9th reference lists in your browser and download a clean .docx file.",
+      "h1": "RIS (.ris) to APA 7 & MLA 9 Reference Converter",
+      "heroBadge": "Zotero · EndNote · EBSCO · ProQuest .ris Parser · Local Only",
+      "heroSubtitle": "Drop a `.ris` export file (up to 10 MB / 200 records) or paste `TY  - JOUR` tagged text from your university library database to generate sorted APA 7th or MLA 9th citations.",
+      "primaryCta": "Convert RIS & Export .docx",
+      "secondaryCta": "Copy Formatted List",
+      "secondaryCtas": [
+        "Copy Formatted List",
+        "Add to Working List"
+      ],
+      "workbenchUi": {
+        "dropzoneLabel": "Drop local .ris file (EndNote / Zotero / EBSCO / ProQuest / ScienceDirect) or paste TY - ... ER - blocks",
+        "supportedTagsNote": "Parses TY, AU/A1, TI/T1, JO/JF/T2, PY/Y1/DA, VL, IS, SP, EP, DO, UR, PB, and ER tags locally in browser memory."
+      },
+      "quickAnswer": {
+        "heading": "How Do You Convert a Library `.ris` File into APA 7 or MLA 9 Citations?",
+        "summary": "University databases like EBSCOhost, ProQuest, ScienceDirect, and reference managers like Zotero and EndNote export citations as two-letter RIS tag blocks starting with `TY  -` and ending with `ER  -`. Our browser-local RIS parser maps `AU`/`A1` authors, `PY`/`Y1` dates, `TI`/`T1` titles, `JO`/`T2` containers, `VL`/`IS`/`SP`-`EP` locators, and `DO` identifiers directly into double-spaced APA 7th or MLA 9th Word `.docx` lists.",
+        "apa7Formula": "TY - JOUR / AU - Last, First / PY - 2025 / TI - ... / ER -  -->  Last, F. (2025). Title. *Journal*, *Vol*(Issue), SP–EP. https://doi.org/...",
+        "mla9Formula": "TY - JOUR ... ER -  -->  Last, First. \"Title.\" *Journal*, vol. VL, no. IS, 2025, pp. SP–EP, https://doi.org/...."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Export `.ris` from Your Library Database",
+          "description": "Click 'Export RIS' in EBSCO, ProQuest, ScienceDirect, JSTOR, EndNote, or Mendeley and drop the `.ris` file directly into this browser tab."
+        },
+        {
+          "step": 2,
+          "title": "Toggle APA 7th or MLA 9th & Sort A–Z",
+          "description": "Preview all parsed records (up to 200 entries per run), verify journal and book types (`JOUR`, `BOOK`, `CHAP`, `ELEC`, `THES`), and alphabetize A–Z."
+        },
+        {
+          "step": 3,
+          "title": "Export 0.5\" Hanging-Indent `.docx` or Copy",
+          "description": "Download a clean Word `.docx` ready to append to your paper, or push records into your Working List."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Converting an EBSCOhost `TY  - JOUR` RIS export block into APA 7 and MLA 9.",
+        "apa7": {
+          "referenceEntry": "Delgado, P. N., & Wu, X. (2024). Nurse-led telehealth follow-up after pediatric asthma discharge. *Pediatric Care & Outcomes*, *17*(3), 201–214. https://doi.org/10.5555/pco.2024.1703",
+          "parentheticalInText": "(Delgado & Wu, 2024)",
+          "narrativeInText": "Delgado and Wu (2024) evaluated seven-day telehealth follow-up rates."
+        },
+        "mla9": {
+          "worksCitedEntry": "Delgado, Patricia N., and Xin Wu. \"Nurse-Led Telehealth Follow-Up after Pediatric Asthma Discharge.\" *Pediatric Care & Outcomes*, vol. 17, no. 3, 2024, pp. 201–14, https://doi.org/10.5555/pco.2024.1703.",
+          "parentheticalInText": "(Delgado and Wu 206)",
+          "narrativeInText": "Delgado and Wu tracked readmission drops across outpatient clinics (206)."
+        },
+        "ruleNote": "When an RIS database record includes both a DOI (`DO  -`) and a proxied university login URL (`UR  - https://ezproxy...`), APA 7th and MLA 9th always use the permanent `https://doi.org/` link and strip private campus proxy URLs."
+      },
+      "faqs": [
+        {
+          "question": "Does the RIS converter remove private campus `ezproxy` URLs when a DOI is present?",
+          "answer": "Yes! Library RIS files often put your university's `ezproxy` login link in the `UR` tag. Because outside readers cannot open campus proxy URLs, both APA 7 and MLA 9 prefer the permanent `https://doi.org/...` link from the `DO` tag whenever available."
+        },
+        {
+          "question": "Can I convert PubMed `.nbib` or MEDLINE files here?",
+          "answer": "In PubMed, choose 'Send to -> Citation manager' (or export via Zotero/EndNote as `.ris`), or copy your article DOIs directly into our Batch DOI Converter (`/doi-to-apa`) for immediate Crossref formatting."
+        },
+        {
+          "question": "Are my `.ris` files uploaded to any external server?",
+          "answer": "Never. `.ris` parsing runs completely offline inside your browser tab memory (up to 10 MB / 200 records per run)."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/bibtex-to-apa",
+          "anchorText": "BibTeX (.bib) to APA 7 & MLA 9 Converter",
+          "relation": "lateral"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch DOI to APA 7 & MLA 9 Converter",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent .docx Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-alphabetizer",
+          "anchorText": "A–Z Reference List Alphabetizer",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/apa-hanging-indent-generator",
+      "group": "D",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/apa-hanging-indent-generator",
+      "toolMode": "hanging_indent",
+      "defaultStyle": "apa7",
+      "sourcePreset": "hanging_indent",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA & MLA 0.5\" Hanging Indent .docx Tool | CitationCheckup",
+      "metaDescription": "Format pasted references with a true 0.5-inch hanging indent, double spacing, and preserved italics. Copy rich text or download a ready-to-submit Word .docx.",
+      "h1": "0.5\" Hanging Indent Formatter & .docx Generator",
+      "heroBadge": "True OOXML 0.5\" Hanging Indent · Double-Spaced 12pt · APA & MLA",
+      "heroSubtitle": "Stop fighting broken Tab/Enter hacks in Google Docs and Word. Paste your references or load your Working List to preview a real 8.5\" × 11\" page and download a spec-accurate `.docx` file.",
+      "primaryCta": "Download Formatted .docx",
+      "secondaryCta": "Copy with Hanging Indent",
+      "secondaryCtas": [
+        "Copy with Hanging Indent",
+        "Alphabetize First"
+      ],
+      "workbenchUi": {
+        "headingSelector": [
+          "APA 7th: Centered Bold 'References'",
+          "MLA 9th: Centered Plain 'Works Cited'"
+        ],
+        "fontSpecBadge": "Output Spec: US Letter 1\" margins · Times New Roman 12pt · Double-spaced (0pt before/after) · Left 0.5\" Hanging Indent (720 dxa)"
+      },
+      "quickAnswer": {
+        "heading": "What Is a 0.5-Inch Hanging Indent in APA 7 and MLA 9?",
+        "summary": "A hanging indent leaves the first line of every bibliography entry flush with the left 1-inch page margin while indenting the second and all subsequent lines of that same entry by 0.5 inches (1.27 cm). Never create a hanging indent by pressing Enter and Tab at the end of line one—doing so breaks text wrapping whenever fonts or margins render on your instructor's screen. Use native Word paragraph indentation (`left=720, hanging=720` dxa) instead.",
+        "apa7Formula": "APA 7 Page Spec: Centered Bold 'References' heading + Double-spaced throughout + 0.5\" paragraph hanging indent + 0pt extra spacing between entries.",
+        "mla9Formula": "MLA 9 Page Spec: Centered Unbolded 'Works Cited' heading + Double-spaced throughout + 0.5\" paragraph hanging indent + 0pt extra spacing."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Unformatted Citations or Load Working List",
+          "description": "Paste plain or rich-text citations (preserving `*italics*` or HTML `<em>` italics); our line joiner cleans accidental hard line breaks."
+        },
+        {
+          "step": 2,
+          "title": "Choose APA 7 'References' or MLA 9 'Works Cited'",
+          "description": "Inspect the live serif page preview showing authentic 0.5-inch hanging indents, double spacing, and active URL wrapping."
+        },
+        {
+          "step": 3,
+          "title": "Download Native `.docx` or Copy Styled HTML",
+          "description": "Download a native Word `.docx` built client-side in browser memory—guaranteed to open cleanly in Microsoft Word, Google Docs, and LibreOffice."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Visualizing first-line flush alignment vs. 0.5-inch indented wrap lines on a multi-line journal entry.",
+        "apa7": {
+          "referenceEntry": "Line 1 (0.0\"): Castellanos, R. M., & Lindqvist, P. A. (2025). Longitudinal effects of peer writing\nLine 2 (0.5\"):     studios on first-generation STEM retention. *Journal of College Writing*, *22*(1),\nLine 3 (0.5\"):     18–37. https://doi.org/10.5555/jcw.2025.2201",
+          "parentheticalInText": "Centered Bold Heading: **References**",
+          "narrativeInText": "OOXML Paragraph Rule: <w:ind w:left=\"720\" w:hanging=\"720\"/> + <w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"
+        },
+        "mla9": {
+          "worksCitedEntry": "Line 1 (0.0\"): Castellanos, Rosa M., and Per A. Lindqvist. \"Longitudinal Effects of Peer Writing\nLine 2 (0.5\"):     Studios on First-Generation STEM Retention.\" *Journal of College Writing*, vol. 22,\nLine 3 (0.5\"):     no. 1, 2025, pp. 18–37, https://doi.org/10.5555/jcw.2025.2201.",
+          "parentheticalInText": "Centered Plain Heading: Works Cited",
+          "narrativeInText": "Same 0.5\" hanging indent and double spacing; zero extra blank lines between entries."
+        },
+        "ruleNote": "Both APA 7 and MLA 9 forbid adding extra blank lines between reference entries—keep paragraph Before/After spacing at `0 pt` with uniform double spacing."
+      },
+      "faqs": [
+        {
+          "question": "How do you make a hanging indent manually on Mac or Windows in Word and Google Docs?",
+          "answer": "In Microsoft Word, highlight your citations and press `Ctrl + T` (Windows) or `Cmd + T` (Mac). In Google Docs, highlight your citations and select `Format -> Align & indent -> Indentation options -> Special indent: Hanging (0.5 inches)`—or simply click 'Download Formatted .docx' above to get a pre-built file."
+        },
+        {
+          "question": "Why did my hanging indent disappear when I pasted from another website into Google Docs?",
+          "answer": "Plain clipboard paste (`Ctrl+Shift+V`) strips paragraph CSS styles, and some web tools use non-standard CSS padding that Google Docs ignores. Downloading our native `.docx` file uses real OOXML `<w:ind w:left=\"720\" w:hanging=\"720\"/>` properties that Word and Google Docs preserve 100% of the time."
+        },
+        {
+          "question": "Should there be an extra blank line between each citation in APA 7 or MLA 9?",
+          "answer": "No. Both APA 7th Edition and MLA 9th Edition use continuous double spacing from the `References` or `Works Cited` heading through the final entry, with `0 pt` extra spacing before or after paragraphs—the 0.5-inch hanging indent visually separates each entry."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-citation-alphabetizer",
+          "anchorText": "Alphabetize References A–Z First",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "Check APA 7 In-Text Citations",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "Check MLA 9 Works Cited Matches",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/apa-citation-alphabetizer",
+      "group": "D",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/apa-citation-alphabetizer",
+      "toolMode": "alphabetizer",
+      "defaultStyle": "apa7",
+      "sourcePreset": "alphabetizer",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA 7 & MLA 9 Reference List Alphabetizer | CitationCheckup",
+      "metaDescription": "Sort APA 7 References or MLA 9 Works Cited A–Z while ignoring leading A, An, or The, ordering same-author works by year, and exporting a hanging-indent .docx.",
+      "h1": "APA 7 & MLA 9 Reference List Alphabetizer",
+      "heroBadge": "Ignores Leading A / An / The · Chronological Tie-Breaker · .docx Export",
+      "heroSubtitle": "Basic Word A–Z sort wrongly puts `'The...'` under `T`, splits wrapped lines, and scrambles same-author years. Sort up to 200 bibliography entries by true APA 7th and MLA 9th rules in one click.",
+      "primaryCta": "Alphabetize References A–Z",
+      "secondaryCta": "Download .docx",
+      "secondaryCtas": [
+        "Download .docx",
+        "Check In-Text Match"
+      ],
+      "workbenchUi": {
+        "inputPlaceholder": "Paste up to 200 unordered APA 7 References or MLA 9 Works Cited entries (blank-line or newline separated)...",
+        "rulePills": [
+          "Letter-by-letter ('Nothing precedes something': Brown, J. before Browning, A.)",
+          "Ignores leading A / An / The on no-author & group titles",
+          "Orders same-author works earliest-year-first + 2025a/2025b"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "What Are the Exact Alphabetization Rules for APA 7 and MLA 9 Bibliographies?",
+        "summary": "Both APA 7th and MLA 9th sort letter-by-letter ('nothing precedes something', so `Lopez, M.` comes before `Lopez-Garcia, A.`) and ignore leading articles (`A`, `An`, `The`) when an entry starts with a title or group name. When one author has multiple entries, APA 7 sorts chronologically from earliest year to latest (`2022` before `2025`, and `n.d.` first; single-author entries precede multi-author entries starting with the same surname), whereas MLA 9 sorts multiple works by the exact same author alphabetically by title.",
+        "apa7Formula": "APA 7 Tie-Breaker: Single Author (Earliest -> Latest Year -> 2025a, 2025b)  precedes  Multi-Author starting with same surname (alphabetized by 2nd author).",
+        "mla9Formula": "MLA 9 Tie-Breaker: Multiple solo works by identical author sort A–Z by Title (ignoring A/An/The) and replace repeated author name with '---.'."
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Paste Your Unsorted Bibliography",
+          "description": "Paste up to 200 multi-line entries; our smart line-merger keeps wrapped URLs and DOIs attached to their parent entry instead of sorting broken lines."
+        },
+        {
+          "step": 2,
+          "title": "Select APA 7th or MLA 9th Sorting Mode",
+          "description": "Apply APA 7 chronological same-author tie-breaking (and `2025a/2025b` alerts) or MLA 9 title-alphabetical tie-breaking (with optional `---.` 3-em-dash formatting)."
+        },
+        {
+          "step": 3,
+          "title": "Copy Sorted List or Export `.docx`",
+          "description": "Copy rich text preserving italics or download a formatted 0.5\" hanging-indent `.docx` file immediately."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "Sorting a mixed APA 7 list containing a no-author article starting with 'The', a single-author paper, and a two-author paper by the same lead researcher.",
+        "apa7": {
+          "referenceEntry": "1. *The future of community heat pumps*. (2025). Civic Grid Press.  [Sorted under 'F', ignoring 'The']\n2. Osei, K. B. (2023). Solar micro-inverters in humid climates...  [Single author precedes multi-author]\n3. Osei, K. B., & Abbott, L. (2021). Grid tie-in standards...  [Multi-author follows single-author even though 2021 < 2023!]",
+          "parentheticalInText": "In-text order inside one parenthesis follows the exact same A–Z rule: (\"Future of Community,\" 2025; Osei, 2023; Osei & Abbott, 2021)",
+          "narrativeInText": "Notice that a solo-author work always precedes a co-authored work by the same lead author in APA 7, regardless of publication year."
+        },
+        "mla9": {
+          "worksCitedEntry": "1. \"The Future of Community Heat Pumps.\" *Civic Grid Press*, 2025.  [Sorted under 'F']\n2. Osei, Kwame B. *Solar Micro-Inverters in Humid Climates*. Tech Press, 2023.\n3. Osei, Kwame B., and Laura Abbott. *Grid Tie-In Standards*. Tech Press, 2021.",
+          "parentheticalInText": "(\"Future of Community\"; Osei; Osei and Abbott)",
+          "narrativeInText": "If Kwame Osei had two solo books in MLA 9, the second solo entry would begin with three hyphens and a period: `---.`"
+        },
+        "ruleNote": "Never number or bullet entries in an APA 7 References or MLA 9 Works Cited list—our exporter outputs clean unnumbered hanging-indent paragraphs."
+      },
+      "faqs": [
+        {
+          "question": "Why does Microsoft Word's built-in 'Sort A–Z' button mess up APA and MLA reference lists?",
+          "answer": "Word's generic paragraph sort puts `'The...'` under `T` and `'A...'` under `A`, fails APA 7's rule that solo-author entries come before co-authored entries regardless of year, and shatters entries if you accidentally left a soft return inside a citation."
+        },
+        {
+          "question": "How are names with prefixes, hyphens, or apostrophes (like 'De Vries', 'O'Connor', or 'Lopez-Garcia') sorted?",
+          "answer": "Alphabetize strictly letter-by-letter as printed on the title page, ignoring spaces and punctuation inside the surname: `O'Connor` sorts as `Oconnor`, and `Lopez, M.` precedes `Lopez-Garcia, A.` ('nothing precedes something')."
+        },
+        {
+          "question": "Where do numbers in titles (like '21st-century classrooms') sort when there is no author?",
+          "answer": "Under APA 7th and MLA 9th guidelines, alphabetize numbers at the start of a no-author title as though they were spelled out in words (`21st` sorts under `T` as `Twenty-first`)."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "CitationCheckup Pre-Submission Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent .docx Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-citation-checker",
+          "anchorText": "APA 7 In-Text & Reference Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/mla-citation-checker",
+          "anchorText": "MLA 9 Works Cited Checker",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/methodology",
+      "group": "E",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/methodology",
+      "toolMode": "static_trust",
+      "defaultStyle": "dual",
+      "sourcePreset": "methodology",
+      "schemaTypes": [
+        "WebPage",
+        "BreadcrumbList"
+      ],
+      "title": "Citation Audit Methodology & Privacy Spec | CitationCheckup",
+      "metaDescription": "How CitationCheckup parses APA 7 and MLA 9 manuscripts locally in browser memory, flags ambiguous matches for human review, and queries Crossref and OpenAlex.",
+      "h1": "Verification Methodology, Rule Scope & Zero-Upload Architecture",
+      "heroBadge": "Librarian & Instructor Transparency Reference · Deterministic Client-Side Engine",
+      "heroSubtitle": "A plain-English technical breakdown of how CitationCheckup audits manuscripts locally in browser RAM, why ambiguous prose goes to 'Needs Review', and what open academic registries can—and cannot—verify.",
+      "primaryCta": "Try the Citation Checker",
+      "secondaryCta": "Verify References via Crossref",
+      "secondaryCtas": [
+        "Verify References via Crossref",
+        "Read Privacy Policy"
+      ],
+      "trustSections": [
+        {
+          "heading": "1. Zero-Upload Browser Memory Architecture",
+          "body": "When a student or researcher opens a `.docx`, `.bib`, or `.ris` file—or pastes up to 20,000 words of draft text—CitationCheckup parses the document strictly inside the browser's JavaScript runtime memory. For `.docx` archives, our local reader extracts only `word/document.xml` paragraph runs (skipping embedded `word/media/*` image binaries to keep memory low). Zero bytes of essay prose are transmitted to CitationCheckup servers or third-party AI models."
+        },
+        {
+          "heading": "2. Deterministic APA 7th & MLA 9th Matching + 'Needs Review' Safeguard",
+          "body": "Rather than passing essays to a probabilistic LLM that might hallucinate edits, CitationCheckup uses deterministic syntactic parsers for APA 7th Author-Year patterns and MLA 9th Author-Page / Title-Page patterns. Whenever natural-language prose creates genuine ambiguity—such as a narrative author mention without an adjacent year, an MLA page-only parenthetical `(45)` following multiple proper nouns, a 1-character Levenshtein surname difference, or multiple same-year works lacking `a/b` suffixes—we classify the item as `Needs Review` with highlighted sentence evidence and never auto-edit user text."
+        },
+        {
+          "heading": "3. Opt-In Crossref Polite Pool, OpenAlex & Google Books Attribution",
+          "body": "External metadata lookups run only when a user explicitly clicks a DOI/ISBN search or `Verify References` button. At that moment, the browser sends only the extracted DOI, ISBN, or bibliographic title/author string via HTTPS to Crossref REST API (`api.crossref.org` Polite Pool with `mailto=contact@citationcheckup.com`), OpenAlex (`api.openalex.org`), or Google Books (`googleapis.com/books/v1/volumes`). Dual-rate client throttling (max 50 items per batch; `<=3` concurrent / `>=200ms` spacing for single DOIs; `<=2` concurrent / `>=350ms` spacing for bibliographic queries) protects shared university campus networks from HTTP 429 rate limits."
+        },
+        {
+          "heading": "4. Why 'Not Indexed in Academic DOI Registries' Never Means 'Fake'",
+          "body": "Crossref and OpenAlex catalog scholarly journal articles, conference proceedings, preprints, and DOI-registered books. Websites, news articles, government web pages, many print books, YouTube/TikTok videos, podcasts, Reddit posts, and generative AI conversations normally lack Crossref DOIs. CitationCheckup intentionally labels unindexed sources with a neutral informational notice prompting manual verification—while reserving red `DOI Mismatch Warning` alerts for cases where a cited DOI resolves to a demonstrably different registered title, author, or year."
+        }
+      ],
+      "quickAnswer": {
+        "heading": "How Does CitationCheckup Verify Citations Without Uploading Student Papers?",
+        "summary": "CitationCheckup splits citation verification into two transparent layers: (1) an offline-capable, 100% browser-local syntactic parser that reconciles every APA 7th or MLA 9th in-text citation against the manuscript's bibliography in RAM without uploading a single byte of prose, and (2) an explicitly opt-in bibliographic verifier that sends only extracted DOIs or citation titles directly from the user's browser to public Crossref and OpenAlex catalogs.",
+        "apa7Formula": "Layer 1 (Local RAM): Body In-Text Tokens <--> Bibliography Entries (Matched | Action Needed: Missing | Needs Review | Format Check)",
+        "mla9Formula": "Layer 2 (Opt-In CORS, <=50/run): DOI / Title String --> Crossref Polite Pool + OpenAlex (Verified | DOI Mismatch Warning | Not Indexed)"
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Inspect Network Traffic Yourself in Browser DevTools",
+          "description": "Open your browser's Network tab (`F12`), drop a `.docx` file, and click `Run Local Citation Audit`—you will observe 0 outbound network requests containing your paper."
+        },
+        {
+          "step": 2,
+          "title": "Review Highlighted Evidence on Ambiguous Prose",
+          "description": "Every `Needs Review` card shows the exact body sentence alongside candidate bibliography entries so the human writer makes the final call."
+        },
+        {
+          "step": 3,
+          "title": "Consult Official Style Manuals & Course Syllabi",
+          "description": "Use CitationCheckup as a fast pre-submission preflight aid alongside your instructor's rubric and the official *Publication Manual of the APA (7th ed.)* or *MLA Handbook (9th ed.)*."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "How our engine separates a clear orphan error from a nuanced 'Needs Review' narrative citation.",
+        "apa7": {
+          "referenceEntry": "Present in References: Lindholm, S. P. (2024). Aquifer recharge metrics in the High Plains. *Hydrology Letters*, *12*(4), 90–104. https://doi.org/10.5555/hl.2024.1204",
+          "parentheticalInText": "Body text `(Beckett, 2023)` with no Beckett entry in References -> Classified as `Action Needed: Missing (Orphan In-Text)`.",
+          "narrativeInText": "Body text `'Lindholm argued that recharge rates plateaued after drought years.'` (year omitted in second mention within paragraph) -> Classified as `Needs Review` or paired to paragraph anchor."
+        },
+        "mla9": {
+          "worksCitedEntry": "Lindholm, Sven P. \"Aquifer Recharge Metrics in the High Plains.\" *Hydrology Letters*, vol. 12, no. 4, 2024, pp. 90–104, https://doi.org/10.5555/hl.2024.1204.",
+          "parentheticalInText": "Body text `(Lindholm, 94)` -> Matched to Lindholm + flagged under `Format Check` to remove the extra comma `(Lindholm 94)`.",
+          "narrativeInText": "Body text `'Earlier plains surveys reached the same conclusion (94).'` (author named in prior sentence) -> Classified as `Needs Review` for one-click human confirmation."
+        },
+        "ruleNote": "Deterministic transparency is why writing centers and librarians can safely recommend CitationCheckup: it flags formatting risks without rewriting student prose."
+      },
+      "faqs": [
+        {
+          "question": "Can university writing centers and library LibGuides link directly to CitationCheckup tools?",
+          "answer": "Yes. Every tool route on `https://citationcheckup.com` is free to access with zero login walls, zero pop-up or video advertisements, and zero essay uploads—making deep links to `/apa-citation-checker`, `/mla-citation-checker`, or `/ai-disclosure-generator` safe for course syllabi and library guides."
+        },
+        {
+          "question": "Which style editions are currently supported?",
+          "answer": "Phase 1 focuses exclusively on deep, high-accuracy support for the *Publication Manual of the American Psychological Association (7th Edition)* (including 2025–2026 generative AI chat guidance) and the *MLA Handbook (9th Edition)* container system."
+        },
+        {
+          "question": "How can instructors or librarians report an edge-case parsing bug?",
+          "answer": "Email a short anonymized sample snippet (never send confidential student records) to `contact@citationcheckup.com` so we can add the pattern to our deterministic regression test suite."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "Open Pre-Submission Citation Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/citation-checker",
+          "anchorText": "Dual APA 7 & MLA 9 Citation Checker",
+          "relation": "lateral"
+        },
+        {
+          "path": "/ai-reference-checker",
+          "anchorText": "AI Reference & Crossref DOI Verifier",
+          "relation": "lateral"
+        },
+        {
+          "path": "/privacy",
+          "anchorText": "Privacy Policy & Local Processing Charter",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/about",
+      "group": "E",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/about",
+      "toolMode": "static_trust",
+      "defaultStyle": "dual",
+      "sourcePreset": "about",
+      "schemaTypes": [
+        "AboutPage",
+        "Organization",
+        "BreadcrumbList"
+      ],
+      "title": "About CitationCheckup — Independent Citation Verification",
+      "metaDescription": "Learn why CitationCheckup built an ad-free, browser-local APA 7 and MLA 9 pre-submission verification suite for students, researchers, and writing instructors.",
+      "h1": "About CitationCheckup",
+      "heroBadge": "Independent Academic Utility · Ad-Free · Privacy-First",
+      "heroSubtitle": "We built CitationCheckup to solve the last-30-minutes problem before paper submission—reconciling in-text citations, checking DOIs, formatting 2025–2026 AI & digital sources, and exporting clean `.docx` bibliographies without ads or manuscript uploads.",
+      "primaryCta": "Open Citation Suite",
+      "secondaryCta": "Read Our Methodology",
+      "secondaryCtas": [
+        "Read Our Methodology",
+        "Contact Support"
+      ],
+      "trustSections": [
+        {
+          "heading": "Why We Built CitationCheckup",
+          "body": "Students and researchers rarely lose citation points because they refused to cite sources—they lose points because draft revisions leave behind orphan entries, generative AI chats invent plausible-looking DOIs, modern sources like ChatGPT or TikTok follow tricky non-author/20-word rules, and copying from web generators strips 0.5-inch hanging indents in Word. Meanwhile, legacy citation sites force users through video ads, while manuscript checkers either require uploading unpublished drafts to remote servers or ignore MLA 9th Edition altogether."
+        },
+        {
+          "heading": "Our Academic Integrity Boundary",
+          "body": "CitationCheckup is strictly a formatting, consistency auditing, bibliographic verification, and AI transparency aid. We do not write essays, paraphrase assignments, fabricate sources, or build tools designed to conceal AI use. Our AI citation and disclosure builders exist to help writers document authorized AI assistance honestly in accordance with course syllabi and publisher policies."
+        },
+        {
+          "heading": "Free Phase 1 Access & Protective Browser Guardrails",
+          "body": "CitationCheckup is free to use with zero advertisements, zero registration walls, and zero hidden checkout gates. Because parsing and `.docx` generation execute locally on your device and bibliographic lookups connect directly to open scholarly APIs, we maintain smooth performance for everyone through transparent per-run limits: up to 20,000 words, 200 references, and 10 MB per local file, up to 50 external registry lookups per batch, and up to 250 saved items in your browser's local Working List."
+        },
+        {
+          "heading": "Contact & Trademark Non-Affiliation Disclaimer",
+          "body": "Questions, library resource inquiries, or parser bug reports: write to `contact@citationcheckup.com` (please do not attach confidential unpublished manuscripts). CitationCheckup is an independent tool and is not affiliated with, endorsed by, or sponsored by the American Psychological Association (APA), the Modern Language Association of America (MLA), Crossref, OpenAlex, OpenAI, Anthropic, Google, Perplexity AI, Microsoft, TikTok, or Reddit."
+        }
+      ],
+      "quickAnswer": {
+        "heading": "What Is CitationCheckup?",
+        "summary": "CitationCheckup (`https://citationcheckup.com`) is an independent, ad-free, browser-local pre-submission citation checker and formatting suite for APA 7th Edition and MLA 9th Edition. It audits in-text citations against bibliographies without uploading essay text, verifies DOIs against Crossref and OpenAlex, formats 2025–2026 AI and digital media citations, and downloads 0.5-inch hanging-indent Word `.docx` reference lists.",
+        "apa7Formula": "Core Coverage: APA 7th Edition (Author-Year, Sentence Case, https://doi.org/, Bold Centered 'References')",
+        "mla9Formula": "Core Coverage: MLA 9th Edition (Author-Page, 9-Element Container System, Prompt-First AI Rule, Plain Centered 'Works Cited')"
+      },
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Audit Your Completed Draft Locally",
+          "description": "Use `/apa-citation-checker` or `/mla-citation-checker` to verify every in-text citation and bibliography entry in browser RAM."
+        },
+        {
+          "step": 2,
+          "title": "Format Modern AI, Media & Batch Sources",
+          "description": "Generate accurate APA 7 and MLA 9 citations for ChatGPT, Claude, Gemini, Perplexity, YouTube, TikTok, Podcasts, Reddit, BibTeX, RIS, or DOIs."
+        },
+        {
+          "step": 3,
+          "title": "Export a Publication-Ready `.docx`",
+          "description": "Sort your Working Reference List A–Z and download a clean US Letter `.docx` with true OOXML 0.5-inch hanging indents."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "How CitationCheckup supports both social-science (APA 7) and humanities (MLA 9) courses in one ad-free workspace.",
+        "apa7": {
+          "referenceEntry": "Sorensen, A. K. (2025). First-year seminar library instruction and citation confidence. *College Research Pedagogy*, *16*(1), 12–29. https://doi.org/10.5555/crp.2025.1601",
+          "parentheticalInText": "(Sorensen, 2025)",
+          "narrativeInText": "Sorensen (2025) documented higher pre-submission self-checking rates."
+        },
+        "mla9": {
+          "worksCitedEntry": "Sorensen, Astrid K. \"First-Year Seminar Library Instruction and Citation Confidence.\" *College Research Pedagogy*, vol. 16, no. 1, 2025, pp. 12–29, https://doi.org/10.5555/crp.2025.1601.",
+          "parentheticalInText": "(Sorensen 19)",
+          "narrativeInText": "Sorensen highlights pre-submission checklists in first-year composition (19)."
+        },
+        "ruleNote": "Contact us anytime at contact@citationcheckup.com with feedback from your classroom or writing center."
+      },
+      "faqs": [
+        {
+          "question": "Is CitationCheckup affiliated with the APA, the MLA, or any AI provider?",
+          "answer": "No. CitationCheckup is an independent educational software utility. APA®, MLA®, Crossref, OpenAlex, ChatGPT/OpenAI, Claude/Anthropic, Gemini/Google, Perplexity, TikTok, and Reddit are trademarks of their respective owners."
+        },
+        {
+          "question": "Why are there no banner ads or account sign-up popups on CitationCheckup?",
+          "answer": "Running calculations in your own browser and serving static files on Cloudflare Pages keeps operating overhead minimal, letting us deliver a calm, distraction-free workspace during stressful exam deadlines."
+        },
+        {
+          "question": "How do I reach the CitationCheckup team?",
+          "answer": "Send an email to `contact@citationcheckup.com`. For your own privacy, please never attach confidential unpublished manuscripts or student grade records to support emails."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "Open CitationCheckup Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "Verification Methodology & Technical Limits",
+          "relation": "lateral"
+        },
+        {
+          "path": "/privacy",
+          "anchorText": "Privacy Policy",
+          "relation": "down"
+        },
+        {
+          "path": "/terms",
+          "anchorText": "Terms of Use",
+          "relation": "down"
+        },
+        {
+          "path": "/cookies",
+          "anchorText": "Cookie & Browser Storage Notice",
+          "relation": "down"
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "group": "E",
+      "indexability": "noindex, follow",
+      "inSitemap": false,
+      "canonicalUrl": "https://citationcheckup.com/privacy",
+      "toolMode": "legal",
+      "defaultStyle": "dual",
+      "sourcePreset": "privacy",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Privacy Policy — CitationCheckup | Zero-Upload Suite",
+      "metaDescription": "Read CitationCheckup's Privacy Policy: 100% browser-local manuscript parsing, 0 bytes uploaded, local Working List storage, and opt-in registry lookups.",
+      "h1": "Privacy Policy",
+      "heroBadge": "Effective Date: December 12, 2026 · US / CCPA-CPRA Aligned",
+      "heroSubtitle": "0 bytes of your pasted essay text or local .docx/.bib/.ris files are uploaded to our servers. Full details in legal-copy-frozen.json.",
+      "primaryCta": "Back to Citation Suite",
+      "secondaryCta": "Cookie & Storage Notice",
+      "secondaryCtas": [
+        "Cookie & Storage Notice",
+        "Terms of Use"
+      ],
+      "legalCopySource": "05-copy/legal-copy-frozen.json#/pages/privacy",
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "Back to Citation Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/cookies",
+          "anchorText": "Cookie & Browser Storage Notice",
+          "relation": "lateral"
+        },
+        {
+          "path": "/terms",
+          "anchorText": "Terms of Use",
+          "relation": "lateral"
+        },
+        {
+          "path": "/methodology",
+          "anchorText": "Zero-Upload Verification Methodology",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/terms",
+      "group": "E",
+      "indexability": "noindex, follow",
+      "inSitemap": false,
+      "canonicalUrl": "https://citationcheckup.com/terms",
+      "toolMode": "legal",
+      "defaultStyle": "dual",
+      "sourcePreset": "terms",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Terms of Use — CitationCheckup | Academic Aid Terms",
+      "metaDescription": "Review CitationCheckup's Terms of Use covering educational citation formatting, user verification responsibility, Phase 1 free access caps, and disclaimers.",
+      "h1": "Terms of Use",
+      "heroBadge": "Effective Date: December 12, 2026 · Formatting & Verification Aid",
+      "heroSubtitle": "CitationCheckup is an educational citation formatting and consistency aid provided 'as is' at $0 in Phase 1. Full text in legal-copy-frozen.json.",
+      "primaryCta": "Back to Citation Suite",
+      "secondaryCta": "Read Verification Methodology",
+      "secondaryCtas": [
+        "Read Verification Methodology",
+        "Privacy Policy"
+      ],
+      "legalCopySource": "05-copy/legal-copy-frozen.json#/pages/terms",
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "Back to Citation Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/privacy",
+          "anchorText": "Privacy Policy",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cookies",
+          "anchorText": "Cookie & Browser Storage Notice",
+          "relation": "lateral"
+        },
+        {
+          "path": "/about",
+          "anchorText": "About CitationCheckup",
+          "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/cookies",
+      "group": "E",
+      "indexability": "noindex, follow",
+      "inSitemap": false,
+      "canonicalUrl": "https://citationcheckup.com/cookies",
+      "toolMode": "legal",
+      "defaultStyle": "dual",
+      "sourcePreset": "cookies",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Cookie & Local Browser Storage Notice — CitationCheckup",
+      "metaDescription": "CitationCheckup sets zero advertising cookies. See our full localStorage and sessionStorage key inventory and clear your saved Working List in one click.",
+      "h1": "Cookie & Browser Storage Notice",
+      "heroBadge": "Zero Ad Trackers · Transparent localStorage Inventory · 1-Click Clear",
+      "heroSubtitle": "We use zero advertising cookies and cookie-free Cloudflare Web Analytics. Manage or erase your local Working Reference List in one click.",
+      "primaryCta": "Clear Working List & Local Data",
+      "secondaryCta": "Back to Citation Suite",
+      "secondaryCtas": [
+        "Back to Citation Suite",
+        "Privacy Policy"
+      ],
+      "legalCopySource": "05-copy/legal-copy-frozen.json#/pages/cookies",
+      "relatedRoutes": [
+        {
+          "path": "/",
+          "anchorText": "Back to Citation Suite",
+          "relation": "up"
+        },
+        {
+          "path": "/privacy",
+          "anchorText": "Privacy Policy",
+          "relation": "lateral"
+        },
+        {
+          "path": "/terms",
+          "anchorText": "Terms of Use",
+          "relation": "lateral"
+        }
+      ]
+    }
+  ]
+}

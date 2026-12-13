@@ -1,0 +1,2074 @@
+/**
+ * Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup)
+ * Zero-Dependency Static Site Compiler (`scripts/build.mjs`) for CitationCheckup (`https://citationcheckup.com`).
+ *
+ * Compiles:
+ * - `dist/assets/styles.css` (from `src/styles/design-tokens.css` + supplementary layout rules)
+ * - `dist/assets/js/*.js` (all 8 pure ES Module client engines from `src/client/`)
+ * - 28 Canonical HTML Routes (`/` -> `dist/index.html`, `/<slug>` -> `dist/<slug>/index.html`)
+ * - `dist/404.html` (`noindex, nofollow` recovery page)
+ * - `dist/sitemap.xml` (strictly the 25 `index, follow` routes)
+ * - `dist/robots.txt`, `dist/_redirects` (13 `308` permanent redirects), `dist/_headers` (CSP & security headers)
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SAMPLE_PAPERS } from '../src/client/audit-engine.js';
+import { AI_PROVIDERS, escapeHtml, formatCitationItem, renderCitationHtml, stripItalicMarkers } from '../src/client/citation-engine.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const SRC_DIR = path.join(ROOT_DIR, 'src');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+
+const BUILD_DATE = '2026-12-13';
+
+const ROUTES_MATRIX = JSON.parse(
+  fs.readFileSync(path.join(SRC_DIR, 'data', 'routes-copy-matrix.json'), 'utf8')
+);
+const LEGAL_DATA = JSON.parse(
+  fs.readFileSync(path.join(SRC_DIR, 'data', 'legal-copy-frozen.json'), 'utf8')
+);
+
+const SITE_URL = ROUTES_MATRIX.siteUrl || 'https://citationcheckup.com';
+const BRAND_NAME = ROUTES_MATRIX.brandName || 'CitationCheckup';
+
+const SUPPLEMENTARY_CSS = `
+/* ==========================================================================
+   07-frontend Supplementary Build Styles (Made by Gemini · MOJIE)
+   ========================================================================== */
+.cc-legal-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cc-text-sm);
+}
+
+.cc-legal-prose th,
+.cc-legal-prose td {
+  padding: var(--cc-space-3);
+  border-bottom: 1px solid var(--cc-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cc-legal-prose th {
+  background: var(--cc-bg-subtle);
+  color: var(--cc-text-primary);
+  font-weight: 700;
+}
+
+.cc-ai-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cc-in-text-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cc-space-2);
+}
+
+.cc-in-text-card {
+  padding: var(--cc-space-3);
+  background: var(--cc-bg-surface);
+  border: 1px solid var(--cc-border-subtle);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-in-text-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.cc-in-text-head strong {
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cc-gen-secondary-box {
+  padding: var(--cc-space-3);
+  background: var(--cc-bg-subtle);
+  border: 1px solid var(--cc-border-subtle);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-secondary-heading {
+  display: block;
+  font-size: var(--cc-text-xs);
+  font-weight: 700;
+  color: var(--cc-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.cc-advisor-box {
+  padding: var(--cc-space-3);
+  border-radius: var(--cc-radius-md);
+  background: var(--cc-brand-soft);
+  border: 1px solid var(--cc-brand-border);
+  color: var(--cc-brand-hover);
+  font-size: var(--cc-text-xs);
+  line-height: 1.5;
+}
+
+.cc-mode-locked-note {
+  font-size: var(--cc-text-xs);
+  font-weight: 600;
+  color: var(--cc-text-secondary);
+}
+
+.cc-toc-mobile summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--cc-touch-min);
+  padding: 0 var(--cc-space-3);
+  background: var(--cc-bg-surface);
+  border: 1px solid var(--cc-border-subtle);
+  border-radius: var(--cc-radius-md);
+  font-weight: 600;
+  font-size: var(--cc-text-sm);
+  cursor: pointer;
+}
+
+.cc-toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.cc-toc-mobile[open] summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cc-toc-mobile-list {
+  padding: var(--cc-space-2) var(--cc-space-3);
+  background: var(--cc-bg-surface);
+  border: 1px solid var(--cc-border-subtle);
+  border-top: 0;
+  border-bottom-left-radius: var(--cc-radius-md);
+  border-bottom-right-radius: var(--cc-radius-md);
+}
+
+.cc-disclosure-box {
+  padding: var(--cc-space-4);
+  background: var(--cc-bg-surface);
+  border: 1px solid var(--cc-border-strong);
+  border-radius: var(--cc-radius-md);
+  font-family: var(--cc-font-serif);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--cc-text-primary);
+  white-space: pre-wrap;
+}
+
+.cc-nav-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-2);
+  margin-top: var(--cc-space-5);
+  padding-top: var(--cc-space-4);
+  border-top: 1px solid var(--cc-border-subtle);
+}
+
+@media (max-width: 767px) {
+  .cc-in-text-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+`;
+
+const ICONS = {
+  brand: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="m9 10 2 2 4-4"></path></svg>',
+  bookmark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>',
+  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>',
+  shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+  upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="m9 15 3-3 3 3"></path></svg>',
+  searchCheck: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="m8.5 11 1.8 1.8 3.5-3.5"></path></svg>',
+  chevronDown: '<svg class="cc-faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+  close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+  download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+  globe: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>',
+  info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+};
+
+function slugifyHeading(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/`[^`]+`/g, (m) => m.slice(1, -1))
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'section';
+}
+
+/**
+ * Converts safe inline markdown (`**bold**`, `*italic*`, `` `code` ``, `[label](url)`) to HTML.
+ */
+function renderInlineMarkdown(str) {
+  let out = escapeHtml(str || '');
+  // Links: [label](url)
+  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawHref) => {
+    const href = rawHref.replace(/&amp;/g, '&');
+    const isExternal = /^https?:\/\//i.test(href) && !href.startsWith(SITE_URL);
+    const extra = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+    return `<a href="${escapeHtml(href)}"${extra}>${label}</a>`;
+  });
+  // Inline code
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Bold
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Italic
+  out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  return out;
+}
+
+/**
+ * Converts frozen legal Markdown into semantic HTML (`h2`, `h3`, `p`, `ul`, `ol`, `table`, `hr`) + TOC list.
+ * Strips the leading `# H1` line so each page keeps strictly ONE `<h1>` in the Hero.
+ */
+function convertMarkdownToHtmlAndToc(markdownBody) {
+  const lines = String(markdownBody || '').replace(/\r\n/g, '\n').split('\n');
+  if (lines.length > 0 && /^#\s+/.test(lines[0])) {
+    lines.shift();
+  }
+
+  const toc = [];
+  const blocks = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (/^---+$/.test(trimmed)) {
+      blocks.push('<hr>');
+      i++;
+      continue;
+    }
+
+    const h2Match = trimmed.match(/^##\s+(.+)$/);
+    if (h2Match) {
+      const id = `sec-${slugifyHeading(h2Match[1])}`;
+      toc.push({ id, title: h2Match[1].replace(/\*\*|`|\*/g, '') });
+      blocks.push(`<h2 id="${id}">${renderInlineMarkdown(h2Match[1])}</h2>`);
+      i++;
+      continue;
+    }
+
+    const h3Match = trimmed.match(/^###\s+(.+)$/);
+    if (h3Match) {
+      const id = `sub-${slugifyHeading(h3Match[1])}`;
+      blocks.push(`<h3 id="${id}">${renderInlineMarkdown(h3Match[1])}</h3>`);
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s|:-]+\|$/.test(lines[i + 1].trim())) {
+      const parseRow = (line) =>
+        line
+          .trim()
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim());
+      const headers = parseRow(trimmed);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th scope="col">${renderInlineMarkdown(h)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows
+        .map((r) => `<tr>${r.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`)
+        .join('')}</tbody>`;
+      blocks.push(`<div class="cc-table-scroll"><table class="cc-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Unordered list (supports nested numbered sub-items cleanly)
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length) {
+        const cur = lines[i];
+        const curTrim = cur.trim();
+        if (/^[-*]\s+/.test(curTrim)) {
+          items.push({ html: renderInlineMarkdown(curTrim.replace(/^[-*]\s+/, '')), sub: [] });
+          i++;
+        } else if (/^\s{2,}\d+\.\s+/.test(cur) && items.length > 0) {
+          items[items.length - 1].sub.push(renderInlineMarkdown(curTrim.replace(/^\d+\.\s+/, '')));
+          i++;
+        } else {
+          break;
+        }
+      }
+      const liHtml = items
+        .map((it) => {
+          const subHtml = it.sub.length
+            ? `<ol>${it.sub.map((s) => `<li>${s}</li>`).join('')}</ol>`
+            : '';
+          return `<li>${it.html}${subHtml}</li>`;
+        })
+        .join('');
+      blocks.push(`<ul>${liHtml}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
+        i++;
+      }
+      blocks.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+
+    // Paragraph (join consecutive plain lines; preserve trailing 2-space linebreaks)
+    const pParts = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(##|###|---|\||[-*]\s+|\d+\.\s+)/.test(lines[i].trim())
+    ) {
+      const lineRaw = lines[i];
+      const hasBr = /  $/.test(lineRaw);
+      pParts.push(renderInlineMarkdown(lineRaw.trim()) + (hasBr ? '<br>' : ' '));
+      i++;
+    }
+    blocks.push(`<p>${pParts.join('').trim()}</p>`);
+  }
+
+  return { html: blocks.join('\n'), toc };
+}
+
+function getSkeletonForToolMode(toolMode) {
+  if (toolMode === 'suite' || toolMode === 'checker') return 'SK-1';
+  if (toolMode === 'ai_verify') return 'SK-2';
+  if (toolMode === 'generator_hub' || toolMode === 'ai_source' || toolMode === 'media_source') return 'SK-3';
+  if (toolMode === 'disclosure') return 'SK-4';
+  if (
+    toolMode === 'batch_bibtex' ||
+    toolMode === 'batch_doi' ||
+    toolMode === 'batch_ris' ||
+    toolMode === 'hanging_indent' ||
+    toolMode === 'alphabetizer'
+  ) {
+    return 'SK-5';
+  }
+  return 'SK-6';
+}
+
+function renderJsonLdScripts(route) {
+  const types = Array.isArray(route.schemaTypes) ? route.schemaTypes : [];
+  const scripts = [];
+
+  if (types.includes('WebApplication')) {
+    scripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: `${route.h1} — ${BRAND_NAME}`,
+      url: route.canonicalUrl,
+      description: route.metaDescription,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any (Browser-Local)',
+      browserRequirements: 'Requires JavaScript',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD'
+      }
+    });
+  }
+
+  if (types.includes('Organization')) {
+    scripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: BRAND_NAME,
+      url: SITE_URL,
+      email: ROUTES_MATRIX.contactEmail || 'contact@citationcheckup.com',
+      description: ROUTES_MATRIX.globalUi.brandTagline
+    });
+  }
+
+  if (types.includes('WebPage') || types.includes('AboutPage')) {
+    scripts.push({
+      '@context': 'https://schema.org',
+      '@type': types.includes('AboutPage') ? 'AboutPage' : 'WebPage',
+      name: route.title,
+      description: route.metaDescription,
+      url: route.canonicalUrl
+    });
+  }
+
+  if (types.includes('BreadcrumbList') && route.path !== '/') {
+    const items = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: SITE_URL
+      }
+    ];
+    if (route.group === 'ai_media' && route.path !== '/ai-citation-generator') {
+      items.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: 'AI & Media Citation Tools',
+        item: `${SITE_URL}/ai-citation-generator`
+      });
+      items.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: route.h1,
+        item: route.canonicalUrl
+      });
+    } else {
+      items.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: route.h1,
+        item: route.canonicalUrl
+      });
+    }
+    scripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items
+    });
+  }
+
+  if (types.includes('FAQPage') && Array.isArray(route.faqs) && route.faqs.length > 0) {
+    scripts.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: route.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: stripItalicMarkers(faq.question),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: stripItalicMarkers(faq.answer)
+        }
+      }))
+    });
+  }
+
+  return scripts
+    .map((obj) => `  <script type="application/ld+json">${JSON.stringify(obj)}</script>`)
+    .join('\n');
+}
+
+function renderHeader(activePath) {
+  const navLinks = ROUTES_MATRIX.globalUi.navigation.primaryLinks;
+  const desktopNav = navLinks
+    .map((lnk) => {
+      const current = activePath === lnk.path ? ' aria-current="page"' : '';
+      return `        <a class="cc-nav-link" href="${escapeHtml(lnk.path)}"${current}>${escapeHtml(lnk.label)}</a>`;
+    })
+    .join('\n');
+
+  const mobileNav = navLinks
+    .map((lnk) => `            <a href="${escapeHtml(lnk.path)}">${escapeHtml(lnk.label)}</a>`)
+    .join('\n');
+
+  return `  <a class="cc-skip-link" href="#cc-main">Skip to Citation Workbench</a>
+  <header class="cc-header">
+    <div class="cc-container cc-header-inner">
+      <a class="cc-brand" href="/" aria-label="${BRAND_NAME} Home">
+        <span class="cc-brand-icon" aria-hidden="true">${ICONS.brand}</span>
+        <span>${BRAND_NAME}</span>
+      </a>
+
+      <nav class="cc-nav-desktop" aria-label="Primary Navigation">
+${desktopNav}
+      </nav>
+
+      <div class="cc-header-actions">
+        <button type="button" class="cc-working-pill" id="cc-open-drawer-btn" aria-label="Open saved local Working Reference List drawer" aria-haspopup="dialog" aria-controls="cc-working-drawer">
+          ${ICONS.bookmark}
+          <span>Working List</span>
+          <span class="cc-working-count" id="cc-pill-count">0</span>
+        </button>
+
+        <details class="cc-nav-mobile">
+          <summary aria-label="Toggle navigation menu">${ICONS.menu}</summary>
+          <nav class="cc-nav-mobile-panel" aria-label="Mobile Navigation">
+${mobileNav}
+            <a href="/ai-reference-checker">AI &amp; DOI Verifier</a>
+            <a href="/ai-disclosure-generator">AI Disclosure Builder</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>`;
+}
+
+function renderBreadcrumbs(route) {
+  if (route.path === '/') return '';
+  const middle =
+    route.group === 'ai_media' && route.path !== '/ai-citation-generator'
+      ? ` <span aria-hidden="true">/</span> <a href="/ai-citation-generator">AI &amp; Media</a>`
+      : '';
+  return `        <nav class="cc-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>${middle} <span aria-hidden="true">/</span> <span aria-current="page">${escapeHtml(route.h1)}</span>
+        </nav>`;
+}
+
+function renderHero(route, isOptInPrimary = false) {
+  const pillClass = isOptInPrimary ? 'cc-trust-pill cc-trust-pill--optin' : 'cc-trust-pill';
+  const pillText = isOptInPrimary
+    ? 'Opt-In Registry Lookup Only — sends ONLY extracted DOIs or title strings (never essay body) to Crossref & OpenAlex.'
+    : ROUTES_MATRIX.globalUi.privacyBadges.localAudit;
+
+  return `    <section class="cc-hero-compact">
+      <div class="cc-container">
+${renderBreadcrumbs(route)}
+        <div class="cc-hero-top-row">
+          <span class="cc-hero-badge">${ICONS.shield} ${escapeHtml(route.heroBadge)}</span>
+          <span class="${pillClass}" id="cc-active-privacy-pill">${ICONS.lock} ${escapeHtml(pillText)}</span>
+        </div>
+        <h1>${escapeHtml(route.h1)}</h1>
+        <p class="cc-hero-subtitle">${escapeHtml(route.heroSubtitle)}</p>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-1: Bidirectional Paper Checker & Homepage Suite
+   ========================================================================== */
+function renderSk1Workbench(route) {
+  const isMlaDefault = route.defaultStyle === 'mla9';
+  const sample = isMlaDefault ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
+  const isSuite = route.toolMode === 'suite';
+  const dropLabel = route.workbenchUi?.docxDropLabel || 'Drop your .docx draft here (up to 10 MB — parsed 100% in browser memory) or paste text below';
+  const bodyPlaceholder = route.workbenchUi?.bodyBoxPlaceholder || 'Paste your paper body paragraphs here (up to 20,000 words)...';
+  const refPlaceholder = route.workbenchUi?.refBoxPlaceholder || 'Paste your APA 7 References or MLA 9 Works Cited list here (up to 200 entries)...';
+  const sampleBtnLabel = route.workbenchUi?.sampleButtonLabel || 'Load Sample Draft (With Intentional Mismatches)';
+  const checklistPills = Array.isArray(route.workbenchUi?.checksChecklist)
+    ? `<ul class="cc-pill-list">${route.workbenchUi.checksChecklist
+        .map((c) => `<li class="cc-pill-item">${escapeHtml(c)}</li>`)
+        .join('')}</ul>`
+    : '';
+
+  const topLeftControls = isSuite
+    ? `<div class="cc-mode-tabs" role="tablist" aria-label="Suite Tool Modes">
+            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="audit" aria-selected="true">Check Paper Citations</button>
+            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="quickcite" aria-selected="false">Quick Cite (DOI / ISBN / AI / Media)</button>
+            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="batch" aria-selected="false">Batch Convert &amp; .docx Export</button>
+          </div>`
+    : `<div class="cc-mode-locked-note">${escapeHtml(
+        route.workbenchUi?.lockedStyleNotice || 'Dual APA 7th & MLA 9th Bidirectional Consistency Checker'
+      )}</div>`;
+
+  const quickSampleItem = formatCitationItem({
+    sourceType: 'journal',
+    authors: 'Kowalski, T. R.; Mensah, D. A.',
+    year: '2025',
+    title: 'Sleep regularity and exam recall among commuter undergraduates',
+    containerTitle: 'Journal of Campus Learning Research',
+    volume: '19',
+    issue: '2',
+    page: '142-158',
+    doi: '10.5555/jclr.2025.1902'
+  });
+
+  const suiteQuickCiteHtml = isSuite
+    ? `        <div id="cc-suite-quickcite-panel" hidden>
+          <div class="cc-workbench-grid cc-workbench-grid--even">
+            <div class="cc-pane-input">
+              <div class="cc-lookup-bar">
+                <input id="cc-qc-lookup" class="cc-input" type="text" aria-label="DOI, ISBN, or Paper Title" placeholder="Paste a DOI (10.xxxx/...), ISBN-13, or paper title...">
+                <button type="button" class="cc-btn cc-btn--primary" id="cc-qc-lookup-btn">Autofill DOI / ISBN</button>
+              </div>
+              <div class="cc-field-group">
+                <label class="cc-label" for="cc-qc-author">Author(s) (Last, F. M.; Last2, F. M.)</label>
+                <input id="cc-qc-author" class="cc-input" type="text" value="Kowalski, T. R.; Mensah, D. A.">
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-qc-year">Publication Year</label>
+                  <input id="cc-qc-year" class="cc-input" type="text" value="2025">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-qc-container">Journal / Website / Publisher</label>
+                  <input id="cc-qc-container" class="cc-input" type="text" value="Journal of Campus Learning Research">
+                </div>
+              </div>
+              <div class="cc-field-group">
+                <label class="cc-label" for="cc-qc-title">Title</label>
+                <input id="cc-qc-title" class="cc-input" type="text" value="Sleep regularity and exam recall among commuter undergraduates">
+              </div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-btn cc-btn--primary" id="cc-qc-add-wl">Add to Working List</button>
+                <a class="cc-btn cc-btn--secondary" href="/apa-citation-generator">Full APA 7 Builder</a>
+                <a class="cc-btn cc-btn--secondary" href="/mla-citation-generator">Full MLA 9 Builder</a>
+                <a class="cc-btn cc-btn--secondary" href="/ai-citation-generator">Cite AI &amp; Media</a>
+              </div>
+            </div>
+            <div class="cc-pane-output">
+              <div class="cc-audit-card cc-audit-card--emerald">
+                <div class="cc-audit-card-head"><span class="cc-status-badge cc-status-badge--emerald">APA 7th Edition Reference</span></div>
+                <div id="cc-qc-out-apa" class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(quickSampleItem.apa7.reference)}</div>
+              </div>
+              <div class="cc-audit-card cc-audit-card--slate">
+                <div class="cc-audit-card-head"><span class="cc-status-badge cc-status-badge--slate">MLA 9th Edition Works Cited</span></div>
+                <div id="cc-qc-out-mla" class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(quickSampleItem.mla9.reference)}</div>
+              </div>
+            </div>
+          </div>
+        </div>`
+    : '';
+
+  return `    <section class="cc-container" id="cc-workbench" aria-label="Interactive Citation Audit Workbench">
+      <div class="cc-workbench-shell">
+        <div class="cc-workbench-topbar">
+${topLeftControls}
+          <div class="cc-style-toggle" role="group" aria-label="Citation Style Edition">
+            <button type="button" class="cc-style-btn" id="cc-style-apa" aria-pressed="${isMlaDefault ? 'false' : 'true'}">APA 7th Edition</button>
+            <button type="button" class="cc-style-btn" id="cc-style-mla" aria-pressed="${isMlaDefault ? 'true' : 'false'}">MLA 9th Edition</button>
+          </div>
+        </div>
+
+        <div id="cc-suite-checker-panel">
+          <div class="cc-mobile-pane-tabs" role="tablist" aria-label="Mobile Workspace Panels">
+            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="input" role="tab" aria-selected="false">1. Draft Input</button>
+            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="results" role="tab" aria-selected="true">2. Audit Report</button>
+            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="paper" role="tab" aria-selected="false">3. 0.5&quot; Paper</button>
+          </div>
+
+          <div class="cc-workbench-grid" id="cc-workbench-grid" data-mobile-pane="results">
+            <div class="cc-pane-input">
+              <label class="cc-dropzone" id="cc-docx-dropzone" for="cc-docx-file">
+                <span class="cc-dropzone-icon" aria-hidden="true">${ICONS.upload}</span>
+                <span>
+                  <span class="cc-dropzone-title">${escapeHtml(dropLabel)}</span>
+                  <span class="cc-dropzone-meta">Extracts XML paragraphs &amp; italics locally · Skips embedded images · 0 bytes uploaded</span>
+                </span>
+                <input type="file" id="cc-docx-file" class="cc-sr-only" accept=".docx,.txt">
+              </label>
+
+              <p class="cc-helper-note" id="cc-docx-meta-note" style="margin:0;">Local .docx / .txt files up to 10 MB stay strictly in browser RAM.</p>
+
+              <div id="cc-split-box" class="cc-split-box" hidden>
+                <div id="cc-split-status">Adjust split point between body text and bibliography:</div>
+                <input id="cc-split-slider" type="range" min="1" max="10" value="5" aria-label="Manuscript bibliography split paragraph">
+              </div>
+
+              <div id="cc-checker-guardrail" class="cc-guardrail-notice" hidden></div>
+
+              <div class="cc-field-group">
+                <div class="cc-field-header">
+                  <label class="cc-label" for="cc-body-input">1. Paper Body Paragraphs</label>
+                  <span class="cc-counter" id="cc-word-counter">0 / 20,000 words</span>
+                </div>
+                <textarea id="cc-body-input" class="cc-textarea" rows="6" placeholder="${escapeHtml(bodyPlaceholder)}">${escapeHtml(sample.bodyText)}</textarea>
+              </div>
+
+              <div class="cc-field-group">
+                <div class="cc-field-header">
+                  <label class="cc-label" for="cc-ref-input" id="cc-ref-label">${isMlaDefault ? '2. MLA 9th Works Cited List' : '2. APA 7th References List'}</label>
+                  <span class="cc-counter" id="cc-ref-counter">0 / 200 entries</span>
+                </div>
+                <textarea id="cc-ref-input" class="cc-textarea cc-textarea--refs" rows="6" placeholder="${escapeHtml(refPlaceholder)}">${escapeHtml(sample.referencesText)}</textarea>
+              </div>
+
+              <div class="cc-btn-row">
+                <button type="button" class="cc-btn cc-btn--primary" id="cc-run-audit-btn">${ICONS.searchCheck} ${escapeHtml(route.primaryCta)}</button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-load-sample-btn">${escapeHtml(sampleBtnLabel)}</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-auto-split-btn">Auto-Split Full Paste</button>
+              </div>
+
+              ${checklistPills}
+            </div>
+
+            <div class="cc-pane-output" id="cc-checker-output" aria-live="polite">
+              <div class="cc-audit-card cc-audit-card--slate">
+                <strong>Loading interactive diagnostic workbench...</strong>
+                <p class="cc-helper-note">Pre-loaded sample draft is ready for local bidirectional inspection.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+${suiteQuickCiteHtml}
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-2: AI Reference & DOI Verifier (/ai-reference-checker)
+   ========================================================================== */
+function renderSk2Verifier(route) {
+  const sampleRefs = `Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158.
+
+OpenAI. (2026, February 10). *Study schedule outline prompt* [Generative AI chat]. ChatGPT. https://chatgpt.com
+
+"Fall 2026 Undergraduate Academic Calendar." *State University Registrar*, 15 Aug. 2026, https://registrar.stateu.edu/fall-2026.`;
+
+  return `    <section class="cc-container" id="cc-workbench" aria-label="Registry Reference Verifier">
+      <div class="cc-workbench-shell">
+        <div class="cc-workbench-topbar">
+          <div class="cc-mode-locked-note">Opt-In Crossref Polite Pool + OpenAlex DOI &amp; Title Existence Check (Max 50 Entries / Run)</div>
+          <a class="cc-btn cc-btn--secondary cc-btn--compact" href="/citation-checker">Switch to Full In-Text Audit</a>
+        </div>
+
+        <div class="cc-workbench-grid cc-workbench-grid--even">
+          <div class="cc-pane-input">
+            <div class="cc-field-group">
+              <div class="cc-field-header">
+                <label class="cc-label" for="cc-verify-input">Paste Reference List or DOIs (1–50 entries)</label>
+                <span class="cc-counter" id="cc-verify-counter">3 / 50 entries per batch</span>
+              </div>
+              <textarea id="cc-verify-input" class="cc-textarea cc-textarea--refs" rows="10" placeholder="${escapeHtml(
+                route.workbenchUi?.inputPlaceholder || 'Paste up to 50 APA 7 or MLA 9 reference entries...'
+              )}">${escapeHtml(sampleRefs)}</textarea>
+            </div>
+
+            <div class="cc-advisor-box">
+              <strong>Opt-In Privacy Disclosure:</strong> ${escapeHtml(
+                route.workbenchUi?.optInPrivacyNotice ||
+                  'Clicking Verify References sends ONLY extracted DOIs and title strings directly from your browser to public Crossref and OpenAlex APIs.'
+              )}
+            </div>
+
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--primary" id="cc-run-verify-btn">${ICONS.globe} ${escapeHtml(route.primaryCta)}</button>
+              <button type="button" class="cc-btn cc-btn--secondary" id="cc-verify-sample-btn">Load Sample Entries</button>
+              <button type="button" class="cc-btn cc-btn--danger-outline" id="cc-stop-verify-btn" hidden>Pause Queue</button>
+            </div>
+          </div>
+
+          <div class="cc-pane-output" id="cc-verify-output" aria-live="polite">
+            <div class="cc-audit-card cc-audit-card--slate">
+              <div class="cc-audit-card-head">
+                <span class="cc-status-badge cc-status-badge--slate">${ICONS.info} Ready to Verify Against Crossref &amp; OpenAlex</span>
+                <span class="cc-sub-tag">Zero Auto-Requests on Page Load</span>
+              </div>
+              <p class="cc-helper-note" style="margin-top:0;">
+                Click <strong>${escapeHtml(route.primaryCta)}</strong> on the left to query public scholarly registries using our campus-safe polite queue (&le;3 concurrent DOIs, &le;2 title queries, 7-day local cache).
+              </p>
+              <div class="cc-card-stack" style="margin-top:12px;">
+                <div class="cc-snippet-box"><strong style="color:var(--cc-emerald-text);">Verified Match:</strong> DOI or title/author matches an active Crossref/OpenAlex publication record.</div>
+                <div class="cc-snippet-box"><strong style="color:var(--cc-crimson-text);">DOI Mismatch Warning:</strong> Cited DOI resolves to a different paper title, author, or year (side-by-side comparison shown).</div>
+                <div class="cc-snippet-box"><strong style="color:var(--cc-slate-text);">Not Indexed in Academic DOI Registries:</strong> Neutral notice for websites, news, books without DOIs, social media, and AI chats—verify manually.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-3: Generator Hubs, 6 AI Builders & 4 Media Builders (12 Routes)
+   ========================================================================== */
+function getSk3PresetDefaults(preset) {
+  const base = {
+    activeSourceType: 'journal',
+    authors: 'Kowalski, T. R.; Mensah, D. A.',
+    date: '2025-05-14',
+    year: '2025',
+    title: 'Sleep regularity and exam recall among commuter undergraduates',
+    containerTitle: 'Journal of Campus Learning Research',
+    volume: '19',
+    issue: '2',
+    page: '142-158',
+    publisher: 'Academic Press',
+    edition: '',
+    reportNumber: '',
+    doi: '10.5555/jclr.2025.1902',
+    url: 'https://doi.org/10.5555/jclr.2025.1902',
+    locator: '',
+    aiProvider: 'chatgpt',
+    company: 'OpenAI',
+    platform: 'ChatGPT',
+    model: 'GPT-4o',
+    aiMode: 'specific_chat',
+    prompt: 'Summarize three spaced-repetition study schedules for commuter undergraduates',
+    channelName: 'University Writing Center',
+    timestamp: '4:18',
+    handle: '@campusstudylab',
+    displayName: 'Campus Study Lab',
+    caption: 'Three fast APA 7 reference list checks you should always run before turning in your final paper tonight',
+    podcastScope: 'episode',
+    host: 'Chen, R. K.',
+    episodeNumber: '42',
+    username: 'u/thesis_navigator',
+    redditType: 'post',
+    parentPostTitle: 'Literature review organization tips'
+  };
+
+  if (preset === 'website') {
+    return {
+      ...base,
+      activeSourceType: 'website',
+      authors: 'World Health Organization',
+      date: '2025-10-14',
+      year: '2025',
+      title: 'Campus sleep hygiene and student mental health framework',
+      containerTitle: 'World Health Organization',
+      doi: '',
+      url: 'https://www.who.int/publications/campus-sleep'
+    };
+  }
+  if (preset === 'ai_unified' || preset === 'chatgpt') {
+    return {
+      ...base,
+      activeSourceType: 'ai_chat',
+      aiProvider: 'chatgpt',
+      company: 'OpenAI',
+      platform: 'ChatGPT',
+      model: 'GPT-4o',
+      date: '2026-02-10',
+      year: '2026',
+      prompt: 'Summarize three spaced-repetition study schedules for commuter undergraduates',
+      title: 'Summarize three spaced-repetition study schedules for commuter undergraduates',
+      doi: '',
+      url: 'https://chatgpt.com/share/6798f21a-study-plan'
+    };
+  }
+  if (preset === 'claude') {
+    return {
+      ...base,
+      activeSourceType: 'ai_chat',
+      aiProvider: 'claude',
+      company: 'Anthropic',
+      platform: 'Claude',
+      model: 'Claude 3.7 Sonnet',
+      date: '2026-02-14',
+      year: '2026',
+      prompt: 'Create an annotated reading timeline for a senior history seminar',
+      title: 'Create an annotated reading timeline for a senior history seminar',
+      doi: '',
+      url: 'https://claude.ai/public/artifacts/senior-seminar-timeline'
+    };
+  }
+  if (preset === 'gemini') {
+    return {
+      ...base,
+      activeSourceType: 'ai_chat',
+      aiProvider: 'gemini',
+      company: 'Google',
+      platform: 'Gemini',
+      model: 'Gemini 2.5 Pro',
+      date: '2026-02-18',
+      year: '2026',
+      prompt: 'Compare qualitative coding methods for undergraduate interview transcripts',
+      title: 'Compare qualitative coding methods for undergraduate interview transcripts',
+      doi: '',
+      url: 'https://gemini.google.com'
+    };
+  }
+  if (preset === 'perplexity') {
+    return {
+      ...base,
+      activeSourceType: 'ai_chat',
+      aiProvider: 'perplexity',
+      company: 'Perplexity AI',
+      platform: 'Perplexity',
+      model: 'Perplexity Pro',
+      date: '2026-02-20',
+      year: '2026',
+      prompt: 'Synthesize recent empirical findings on college sleep schedules and GPA',
+      title: 'Synthesize recent empirical findings on college sleep schedules and GPA',
+      doi: '',
+      url: 'https://www.perplexity.ai'
+    };
+  }
+  if (preset === 'youtube') {
+    return {
+      ...base,
+      activeSourceType: 'youtube',
+      authors: '',
+      channelName: 'University Writing Center',
+      date: '2025-09-12',
+      year: '2025',
+      title: 'How to format a 0.5-inch hanging indent in Word and Google Docs',
+      doi: '',
+      url: 'https://www.youtube.com/watch?v=k7xL9mQp2Rs&t=258s',
+      timestamp: '4:18'
+    };
+  }
+  if (preset === 'tiktok') {
+    return {
+      ...base,
+      activeSourceType: 'tiktok',
+      displayName: 'Campus Study Lab',
+      handle: '@campusstudylab',
+      date: '2026-01-19',
+      year: '2026',
+      caption: 'Three fast APA 7 reference list checks you should always run before turning in your final paper tonight',
+      title: 'Three fast APA 7 reference list checks you should always run before turning in your final paper tonight',
+      doi: '',
+      url: 'https://www.tiktok.com/@campusstudylab/video/7461902837123456789'
+    };
+  }
+  if (preset === 'podcast') {
+    return {
+      ...base,
+      activeSourceType: 'podcast',
+      authors: 'Chen, R. K.',
+      host: 'Chen, R. K.',
+      podcastScope: 'episode',
+      date: '2025-11-04',
+      year: '2025',
+      title: 'Designing distraction-free library spaces for night-shift students',
+      episodeNumber: '42',
+      containerTitle: 'Higher Ed Research Weekly',
+      publisher: 'Academic Audio Network',
+      doi: '',
+      url: 'https://higheredweekly.edu/episodes/42'
+    };
+  }
+  if (preset === 'reddit') {
+    return {
+      ...base,
+      activeSourceType: 'reddit',
+      username: 'u/thesis_navigator',
+      redditType: 'post',
+      date: '2026-01-25',
+      year: '2026',
+      title: 'How do you organize 60 journal PDFs without losing page numbers during literature review',
+      doi: '',
+      url: 'https://www.reddit.com/r/GradSchool/comments/1a2b3c4/how_do_you_organize_60_journal_pdfs/'
+    };
+  }
+  return base;
+}
+
+function renderSk3Generator(route) {
+  const isMlaDefault = route.defaultStyle === 'mla9';
+  const activeStyle = isMlaDefault ? 'mla9' : 'apa7';
+  const preset = route.sourcePreset || 'journal';
+  const d = getSk3PresetDefaults(preset);
+  const initialFormatted = formatCitationItem(d);
+  const primary = initialFormatted[activeStyle];
+  const secondaryStyle = activeStyle === 'apa7' ? 'mla9' : 'apa7';
+  const secondary = initialFormatted[secondaryStyle];
+
+  const isHub = route.toolMode === 'generator_hub';
+  const isAi = route.toolMode === 'ai_source';
+  const isMedia = route.toolMode === 'media_source';
+
+  let sourceTabsHtml = '';
+  if (isHub) {
+    const hubTabs = [
+      { id: 'journal', label: 'Journal Article' },
+      { id: 'book', label: 'Book / Anthology' },
+      { id: 'website', label: 'Website' },
+      { id: 'ai_chat', label: 'Generative AI' },
+      { id: 'youtube', label: 'YouTube / Video' },
+      { id: 'report', label: 'Report / Gov' }
+    ];
+    sourceTabsHtml = `<div class="cc-source-tabs" role="group" aria-label="Source Type Presets">
+            ${hubTabs
+              .map(
+                (t) =>
+                  `<button type="button" class="cc-source-tab" data-source-tab="${t.id}" aria-pressed="${
+                    d.activeSourceType === t.id ? 'true' : 'false'
+                  }">${t.label}</button>`
+              )
+              .join('')}
+          </div>`;
+  } else if (isMedia) {
+    const mediaTabs = [
+      { id: 'youtube', label: 'YouTube Video' },
+      { id: 'tiktok', label: 'TikTok Video' },
+      { id: 'podcast', label: 'Podcast' },
+      { id: 'reddit', label: 'Reddit Post' }
+    ];
+    sourceTabsHtml = `<div class="cc-source-tabs" role="group" aria-label="Digital Media Source Type">
+            ${mediaTabs
+              .map(
+                (t) =>
+                  `<button type="button" class="cc-source-tab" data-source-tab="${t.id}" aria-pressed="${
+                    d.activeSourceType === t.id ? 'true' : 'false'
+                  }">${t.label}</button>`
+              )
+              .join('')}
+          </div>`;
+  } else {
+    sourceTabsHtml = `<div class="cc-source-tabs" role="group" aria-label="AI Citation Mode">
+            <button type="button" class="cc-source-tab" data-source-tab="ai_chat" aria-pressed="true">Generative AI Source</button>
+            <a class="cc-source-tab" style="display:inline-flex;align-items:center;text-decoration:none;" href="/ai-disclosure-generator">AI Disclosure Builder &rarr;</a>
+          </div>`;
+  }
+
+  const aiProviderOptions = Object.values(AI_PROVIDERS)
+    .map(
+      (p) =>
+        `<option value="${escapeHtml(p.id)}"${d.aiProvider === p.id ? ' selected' : ''}>${escapeHtml(p.label)}</option>`
+    )
+    .join('');
+
+  const aiPresetButtons =
+    preset === 'claude'
+      ? `<div class="cc-ai-preset-row" data-field-for="ai_chat">
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="specific_chat" aria-pressed="true">Standard Claude Chat</button>
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="artifact" aria-pressed="false">Claude Public Artifact</button>
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="code" aria-pressed="false">Claude Code / Coding Assistance</button>
+                </div>`
+      : preset === 'gemini'
+        ? `<div class="cc-ai-preset-row" data-field-for="ai_chat">
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="specific_chat" aria-pressed="true">Text Chat ([Generative AI chat])</button>
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="image" aria-pressed="false">AI-Generated Image ([AI-generated image])</button>
+                </div>`
+        : `<div class="cc-ai-preset-row" data-field-for="ai_chat">
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="specific_chat" aria-pressed="true">Specific Chat ([Generative AI chat])</button>
+                  <button type="button" class="cc-source-tab" data-ai-preset-mode="general_model" aria-pressed="false">General Model ([Large language model])</button>
+                </div>`;
+
+  const advisorCallout =
+    preset === 'perplexity' && route.workbenchUi?.primarySourceAdvisor
+      ? `<div class="cc-advisor-box">${escapeHtml(route.workbenchUi.primarySourceAdvisor)}</div>`
+      : '';
+
+  const hideIf = (allowedTypes) => (allowedTypes.includes(d.activeSourceType) ? '' : ' hidden');
+
+  return `    <section class="cc-container" id="cc-workbench" aria-label="Interactive Citation Generator Workbench">
+      <div class="cc-workbench-shell">
+        <div class="cc-workbench-topbar">
+          ${sourceTabsHtml}
+          <div class="cc-style-toggle" role="group" aria-label="Citation Style Edition">
+            <button type="button" class="cc-style-btn" id="cc-gen-style-apa" aria-pressed="${isMlaDefault ? 'false' : 'true'}">APA 7th Edition</button>
+            <button type="button" class="cc-style-btn" id="cc-gen-style-mla" aria-pressed="${isMlaDefault ? 'true' : 'false'}">MLA 9th Edition</button>
+          </div>
+        </div>
+
+        <div class="cc-workbench-grid cc-workbench-grid--even">
+          <div class="cc-pane-input">
+            <div data-field-for="journal,book,website,report"${hideIf(['journal', 'book', 'website', 'report'])}>
+              <div class="cc-lookup-bar">
+                <input id="cc-gen-lookup-input" class="cc-input" type="text" aria-label="DOI, ISBN, or Title Autofill" placeholder="${escapeHtml(
+                  route.workbenchUi?.lookupPlaceholder || 'Paste a DOI (10.xxxx/...), ISBN-13, or paper title to autofill...'
+                )}">
+                <button type="button" class="cc-btn cc-btn--primary" id="cc-gen-lookup-btn">Autofill</button>
+              </div>
+              <p id="cc-gen-lookup-status" class="cc-helper-note" hidden></p>
+            </div>
+
+            ${advisorCallout}
+
+            <div id="cc-mla-noauthor-banner" class="cc-advisor-box" ${
+              d.activeSourceType === 'ai_chat' && activeStyle === 'mla9' ? '' : 'hidden'
+            }>
+              <strong>MLA 9th No-Author Rule Enforced:</strong> Author slot is intentionally omitted for AI prompts—entries begin directly with your prompt in quotation marks followed by <code>prompt.</code>
+            </div>
+
+            <form id="cc-gen-form" class="cc-card-stack" style="gap:10px;" onsubmit="return false;">
+              ${aiPresetButtons}
+
+              <div class="cc-form-grid" data-field-for="ai_chat"${hideIf(['ai_chat'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-aiprovider">AI Tool</label>
+                  <select id="cc-f-aiprovider" class="cc-select">${aiProviderOptions}</select>
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-aimode">Format Mode</label>
+                  <select id="cc-f-aimode" class="cc-select">
+                    <option value="specific_chat" selected>Specific Chat ([Generative AI chat])</option>
+                    <option value="general_model">General Model ([Large language model])</option>
+                    <option value="artifact">Public Artifact ([AI-generated artifact])</option>
+                    <option value="image">AI-Generated Image ([AI-generated image])</option>
+                    <option value="code">Coding Assistant ([AI coding assistant])</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="ai_chat"${hideIf(['ai_chat'])}>
+                <div class="cc-field-group" id="cc-field-ai-company-wrap">
+                  <label class="cc-label" for="cc-f-aicompany">${
+                    isMlaDefault ? 'Publisher Organization (MLA 9 omits Author slot)' : 'Corporate Author (APA 7th Creator Organization)'
+                  }</label>
+                  <input id="cc-f-aicompany" class="cc-input" type="text" value="${escapeHtml(d.company)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-aiplatform">Platform Name</label>
+                  <input id="cc-f-aiplatform" class="cc-input" type="text" value="${escapeHtml(d.platform)}">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="ai_chat"${hideIf(['ai_chat'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-aimodel">Model Version</label>
+                  <input id="cc-f-aimodel" class="cc-input" type="text" value="${escapeHtml(d.model)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-date">Date (YYYY-MM-DD)</label>
+                  <input id="cc-f-date" class="cc-input" type="text" value="${escapeHtml(d.date)}">
+                </div>
+              </div>
+
+              <div class="cc-field-group" data-field-for="ai_chat"${hideIf(['ai_chat'])}>
+                <label class="cc-label" for="cc-f-prompt">Prompt or Topic Description</label>
+                <input id="cc-f-prompt" class="cc-input" type="text" value="${escapeHtml(d.prompt)}" placeholder="${escapeHtml(
+                  route.workbenchUi?.promptPlaceholder || 'Describe your exact prompt or chat topic...'
+                )}">
+              </div>
+
+              <div class="cc-field-group" data-field-for="journal,book,website,report,youtube"${hideIf(['journal', 'book', 'website', 'report', 'youtube'])}>
+                <label class="cc-label" for="cc-f-authors">Author(s) / Organization (separate multiple with <code>;</code>)</label>
+                <input id="cc-f-authors" class="cc-input" type="text" value="${escapeHtml(d.authors)}" placeholder="Last, F. M.; Last2, F. M. (optional for YouTube)">
+              </div>
+
+              <div class="cc-form-grid" data-field-for="journal,book,website,report"${hideIf(['journal', 'book', 'website', 'report'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-year">Year (or <code>n.d.</code>)</label>
+                  <input id="cc-f-year" class="cc-input" type="text" value="${escapeHtml(d.year)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-locator">In-Text Page / Section (Optional)</label>
+                  <input id="cc-f-locator" class="cc-input" type="text" value="${escapeHtml(d.locator)}" placeholder="e.g. 147">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="youtube"${hideIf(['youtube'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-channel">YouTube Channel Name</label>
+                  <input id="cc-f-channel" class="cc-input" type="text" value="${escapeHtml(d.channelName)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-timestamp">Timestamp Anchor (Optional)</label>
+                  <input id="cc-f-timestamp" class="cc-input" type="text" value="${escapeHtml(d.timestamp)}" placeholder="e.g. 4:18">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="tiktok"${hideIf(['tiktok'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-displayname">Creator Display Name</label>
+                  <input id="cc-f-displayname" class="cc-input" type="text" value="${escapeHtml(d.displayName)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-handle">TikTok @Handle</label>
+                  <input id="cc-f-handle" class="cc-input" type="text" value="${escapeHtml(d.handle)}">
+                </div>
+              </div>
+
+              <div class="cc-field-group" data-field-for="tiktok"${hideIf(['tiktok'])}>
+                <div class="cc-field-header">
+                  <label class="cc-label" for="cc-f-caption">Video Caption (APA 7 uses first 20 words)</label>
+                  <span class="cc-counter" id="cc-20word-counter">0 / 20 words</span>
+                </div>
+                <textarea id="cc-f-caption" class="cc-textarea" rows="3">${escapeHtml(d.caption)}</textarea>
+                <div class="cc-btn-row">
+                  <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-truncate-20-btn">Truncate to First 20 Words</button>
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="podcast"${hideIf(['podcast'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-podcastscope">Podcast Scope</label>
+                  <select id="cc-f-podcastscope" class="cc-select">
+                    <option value="episode" selected>Single Podcast Episode</option>
+                    <option value="series">Whole Podcast Series</option>
+                  </select>
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-host">Host(s) (Last, F. M.)</label>
+                  <input id="cc-f-host" class="cc-input" type="text" value="${escapeHtml(d.host)}">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="podcast"${hideIf(['podcast'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-episodeno">Episode Number (Optional)</label>
+                  <input id="cc-f-episodeno" class="cc-input" type="text" value="${escapeHtml(d.episodeNumber)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-publisher">Production Company / Publisher</label>
+                  <input id="cc-f-publisher" class="cc-input" type="text" value="${escapeHtml(d.publisher)}">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="reddit"${hideIf(['reddit'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-reddittype">Entry Type</label>
+                  <select id="cc-f-reddittype" class="cc-select">
+                    <option value="post" selected>Original Forum Post</option>
+                    <option value="comment">Comment / Reply on Post</option>
+                  </select>
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-username">Reddit Username (u/...)</label>
+                  <input id="cc-f-username" class="cc-input" type="text" value="${escapeHtml(d.username)}">
+                </div>
+              </div>
+
+              <div class="cc-field-group" data-field-for="reddit"${hideIf(['reddit'])}>
+                <label class="cc-label" for="cc-f-parentpost">Parent Thread Title (for comments)</label>
+                <input id="cc-f-parentpost" class="cc-input" type="text" value="${escapeHtml(d.parentPostTitle)}">
+              </div>
+
+              <div class="cc-field-group" data-field-for="journal,book,website,report,youtube,podcast,reddit"${hideIf(['journal', 'book', 'website', 'report', 'youtube', 'podcast', 'reddit'])}>
+                <label class="cc-label" for="cc-f-title">Title (Article / Book / Video / Episode / Post)</label>
+                <input id="cc-f-title" class="cc-input" type="text" value="${escapeHtml(d.title)}">
+              </div>
+
+              <div class="cc-form-grid" data-field-for="journal,website,podcast"${hideIf(['journal', 'website', 'podcast'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-container">Journal / Site / Podcast Name</label>
+                  <input id="cc-f-container" class="cc-input" type="text" value="${escapeHtml(d.containerTitle)}">
+                </div>
+                <div class="cc-field-group" data-field-for="journal"${hideIf(['journal'])}>
+                  <label class="cc-label" for="cc-f-doi">DOI (e.g. 10.xxxx/...)</label>
+                  <input id="cc-f-doi" class="cc-input" type="text" value="${escapeHtml(d.doi)}">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="journal"${hideIf(['journal'])}>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-volume">Volume</label>
+                  <input id="cc-f-volume" class="cc-input" type="text" value="${escapeHtml(d.volume)}">
+                </div>
+                <div class="cc-field-group">
+                  <label class="cc-label" for="cc-f-issue">Issue</label>
+                  <input id="cc-f-issue" class="cc-input" type="text" value="${escapeHtml(d.issue)}">
+                </div>
+              </div>
+
+              <div class="cc-form-grid" data-field-for="journal,book"${hideIf(['journal', 'book'])}>
+                <div class="cc-field-group" data-field-for="journal"${hideIf(['journal'])}>
+                  <label class="cc-label" for="cc-f-page">Page Range (e.g. 142-158)</label>
+                  <input id="cc-f-page" class="cc-input" type="text" value="${escapeHtml(d.page)}">
+                </div>
+                <div class="cc-field-group" data-field-for="book"${hideIf(['book'])}>
+                  <label class="cc-label" for="cc-f-edition">Edition (Optional)</label>
+                  <input id="cc-f-edition" class="cc-input" type="text" value="${escapeHtml(d.edition)}">
+                </div>
+              </div>
+
+              <div class="cc-field-group" data-field-for="report"${hideIf(['report'])}>
+                <label class="cc-label" for="cc-f-reportno">Report / Document Number</label>
+                <input id="cc-f-reportno" class="cc-input" type="text" value="${escapeHtml(d.reportNumber)}">
+              </div>
+
+              <div class="cc-field-group" data-field-for="all">
+                <label class="cc-label" for="cc-f-url">URL or Share Link (Parsed 100% Locally)</label>
+                <input id="cc-f-url" class="cc-input" type="url" value="${escapeHtml(d.url)}" placeholder="${escapeHtml(
+                  route.workbenchUi?.urlPlaceholder || 'https://...'
+                )}">
+                <p id="cc-local-url-parsed-badge" class="cc-helper-note" hidden></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="cc-pane-output" aria-live="polite">
+            <div class="cc-paper-preview">
+              <p id="cc-gen-paper-heading" class="cc-paper-heading ${
+                isMlaDefault ? 'cc-paper-heading--mla' : 'cc-paper-heading--apa'
+              }">${isMlaDefault ? 'Works Cited' : 'References'}</p>
+              <p id="cc-gen-out-ref" class="cc-hanging-entry">${renderCitationHtml(primary.reference)}</p>
+            </div>
+
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--primary" id="cc-gen-copy-btn">Copy Citation (Preserve Italics)</button>
+              <button type="button" class="cc-btn cc-btn--secondary" id="cc-gen-add-wl-btn">+ Add to Working List</button>
+              <button type="button" class="cc-btn cc-btn--secondary" id="cc-gen-docx-btn">${ICONS.download} Export .docx</button>
+            </div>
+
+            <div class="cc-in-text-grid">
+              <div class="cc-in-text-card">
+                <div class="cc-in-text-head">
+                  <strong>Parenthetical In-Text</strong>
+                  <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-gen-copy-paren">Copy</button>
+                </div>
+                <code id="cc-gen-out-paren">${escapeHtml(primary.parenthetical)}</code>
+              </div>
+              <div class="cc-in-text-card">
+                <div class="cc-in-text-head">
+                  <strong>Narrative In-Text</strong>
+                  <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-gen-copy-narr">Copy</button>
+                </div>
+                <span id="cc-gen-out-narr" style="font-size:0.875rem;">${renderCitationHtml(primary.narrative)}</span>
+              </div>
+            </div>
+
+            <div id="cc-gen-out-secondary-box" class="cc-gen-secondary-box">
+              <span id="cc-gen-secondary-style-label" class="cc-secondary-heading">${
+                secondaryStyle === 'mla9' ? 'Simultaneous MLA 9th Works Cited' : 'Simultaneous APA 7th Reference'
+              }</span>
+              <div id="cc-gen-out-secondary-ref" class="cc-hanging-entry" style="font-size:0.9375rem;line-height:1.65;">${renderCitationHtml(
+                secondary.reference
+              )}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-4: Academic AI Disclosure Statement Builder (/ai-disclosure-generator)
+   ========================================================================== */
+function renderSk4Disclosure(route) {
+  const ui = route.workbenchUi || {};
+  const tools = ui.toolCheckboxes || ['ChatGPT (OpenAI)', 'Claude (Anthropic)', 'Google Gemini', 'Perplexity AI'];
+  const purposes = ui.purposeCheckboxes || [
+    'Topic brainstorming & research question scoping',
+    'Grammar, clarity & conciseness editing on author-written prose'
+  ];
+
+  return `    <section class="cc-container" id="cc-workbench" aria-label="AI Disclosure Statement Builder">
+      <div class="cc-workbench-shell">
+        <div class="cc-workbench-topbar">
+          <div class="cc-mode-locked-note">Transparent Academic AI Acknowledgement Builder (APA 7 Method Note · MLA 9 Prose · Course Syllabus)</div>
+          <a class="cc-btn cc-btn--secondary cc-btn--compact" href="/ai-citation-generator">Cite Specific AI Output &rarr;</a>
+        </div>
+
+        <div class="cc-workbench-grid cc-workbench-grid--even">
+          <div class="cc-pane-input">
+            <form id="cc-disclosure-form" class="cc-card-stack" onsubmit="return false;">
+              <div class="cc-field-group">
+                <span class="cc-label">1. Select AI Tool(s) Consulted</span>
+                <div class="cc-checkbox-grid">
+                  ${tools
+                    .map(
+                      (t, idx) => `<label class="cc-checkbox-row">
+                    <input type="checkbox" name="ai_tool" value="${escapeHtml(t)}"${idx === 0 ? ' checked' : ''}>
+                    <span>${escapeHtml(t)}</span>
+                  </label>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="cc-field-group">
+                <span class="cc-label">2. Permitted Assistance Scope</span>
+                <div class="cc-checkbox-list">
+                  ${purposes
+                    .map(
+                      (p, idx) => `<label class="cc-checkbox-row">
+                    <input type="checkbox" name="ai_purpose" value="${escapeHtml(p)}"${idx < 2 ? ' checked' : ''}>
+                    <span>${escapeHtml(p)}</span>
+                  </label>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="cc-field-group">
+                <span class="cc-label">3. Disclosure Tone &amp; Placement</span>
+                <div class="cc-checkbox-list">
+                  <label class="cc-checkbox-row"><input type="radio" name="ai_tone" value="apa_method" checked><span>APA 7th Method / Author Note</span></label>
+                  <label class="cc-checkbox-row"><input type="radio" name="ai_tone" value="mla_prose"><span>MLA 9th Prose / Endnote Acknowledgement</span></label>
+                  <label class="cc-checkbox-row"><input type="radio" name="ai_tone" value="syllabus_general"><span>Course Syllabus Submission Declaration</span></label>
+                </div>
+              </div>
+
+              <div class="cc-field-group">
+                <label class="cc-label" for="cc-disc-date">Term or Date Used</label>
+                <input id="cc-disc-date" class="cc-input" type="text" value="Spring 2026">
+              </div>
+
+              <label class="cc-checkbox-row">
+                <input type="checkbox" id="cc-disc-human-verify" checked>
+                <span>${escapeHtml(
+                  ui.humanVerificationCheckbox ||
+                    'Include confirmation that the human author reviewed, edited, and verified all factual claims and bibliographic citations.'
+                )}</span>
+              </label>
+            </form>
+          </div>
+
+          <div class="cc-pane-output" aria-live="polite">
+            <div class="cc-output-header">
+              <span class="cc-status-badge cc-status-badge--emerald" id="cc-disclosure-tone-label">APA 7th Method / Author Note</span>
+              <span class="cc-counter" id="cc-disclosure-wordcount">0 words</span>
+            </div>
+            <div id="cc-disclosure-output" class="cc-disclosure-box"></div>
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--primary" id="cc-disclosure-copy-btn">${escapeHtml(route.primaryCta)}</button>
+              <a class="cc-btn cc-btn--secondary" href="/ai-reference-checker">Verify References via Crossref</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-5: Batch Converters, 0.5" Hanging Indent & Alphabetizer (5 Routes)
+   ========================================================================== */
+function getSk5SampleInput(preset) {
+  if (preset === 'bibtex') {
+    return `@article{kowalski2025sleep,
+  author = {Kowalski, Thomas R. and Mensah, David A.},
+  title = {Sleep Regularity and {APA} Exam Recall among Commuter Undergraduates},
+  journal = {Journal of Campus Learning Research},
+  year = {2025},
+  volume = {19},
+  number = {2},
+  pages = {142--158},
+  doi = {10.5555/jclr.2025.1902}
+}
+
+@book{alvarez2024writing,
+  author = {Alvarez, Maria J.},
+  title = {Academic Writing in the Digital Era},
+  publisher = {University Press of New England},
+  year = {2024},
+  edition = {2nd ed.}
+}`;
+  }
+  if (preset === 'doi_batch') {
+    return `10.1038/s41586-020-2649-2
+https://doi.org/10.1126/science.abf1046`;
+  }
+  if (preset === 'ris') {
+    return `TY  - JOUR
+AU  - Kowalski, Thomas R.
+AU  - Mensah, David A.
+TI  - Sleep regularity and exam recall among commuter undergraduates
+JO  - Journal of Campus Learning Research
+PY  - 2025
+VL  - 19
+IS  - 2
+SP  - 142
+EP  - 158
+DO  - 10.5555/jclr.2025.1902
+ER  -
+
+TY  - BOOK
+AU  - Alvarez, Maria J.
+TI  - Academic writing in the digital era
+PB  - University Press of New England
+PY  - 2024
+ER  -`;
+  }
+  // hanging_indent or alphabetizer (intentionally unsorted + leading "The")
+  return `Vance, H. L. (2022). Library quiet zones and finals week retention. *Academic Space Quarterly*, *11*(4), 88–102. https://doi.org/10.5555/asq.2022.1104
+
+The Atlantic Writing Collective. (2024). *Collaborative peer review in commuter seminars*. Beacon Press.
+
+Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902`;
+}
+
+function renderSk5Batch(route) {
+  const preset = route.sourcePreset || 'bibtex';
+  const isMlaDefault = route.defaultStyle === 'mla9';
+  const sampleInput = getSk5SampleInput(preset);
+  const badges = route.workbenchUi?.cleanupBadges || route.workbenchUi?.rulePills || [];
+
+  const fileDropHtml =
+    preset === 'bibtex' || preset === 'ris'
+      ? `<label class="cc-dropzone" for="cc-batch-file">
+                <span class="cc-dropzone-icon" aria-hidden="true">${ICONS.upload}</span>
+                <span>
+                  <span class="cc-dropzone-title">${escapeHtml(
+                    route.workbenchUi?.dropzoneLabel || 'Drop local .bib / .ris file (up to 10 MB) or paste below'
+                  )}</span>
+                  <span class="cc-dropzone-meta">Parsed 100% locally in browser memory · 0 bytes uploaded</span>
+                </span>
+                <input type="file" id="cc-batch-file" class="cc-sr-only" accept=".bib,.ris,.txt">
+              </label>`
+      : '';
+
+  const optInNotice =
+    preset === 'doi_batch' && route.workbenchUi?.optInNotice
+      ? `<div class="cc-advisor-box">${escapeHtml(route.workbenchUi.optInNotice)}</div>`
+      : '';
+
+  const specBadge = route.workbenchUi?.fontSpecBadge
+    ? `<div class="cc-advisor-box">${escapeHtml(route.workbenchUi.fontSpecBadge)}</div>`
+    : '';
+
+  return `    <section class="cc-container" id="cc-workbench" aria-label="Batch Citation Workbench">
+      <div class="cc-workbench-shell">
+        <div class="cc-workbench-topbar">
+          <label class="cc-checkbox-row" style="min-height:38px;padding:4px 12px;">
+            <input type="checkbox" id="cc-batch-sort-toggle" checked>
+            <span>Auto-Alphabetize A–Z (Ignores A / An / The)</span>
+          </label>
+          <div class="cc-style-toggle" role="group" aria-label="Output Citation Style">
+            <button type="button" class="cc-style-btn" id="cc-batch-style-apa" aria-pressed="${isMlaDefault ? 'false' : 'true'}">APA 7th Edition</button>
+            <button type="button" class="cc-style-btn" id="cc-batch-style-mla" aria-pressed="${isMlaDefault ? 'true' : 'false'}">MLA 9th Edition</button>
+          </div>
+        </div>
+
+        <div class="cc-workbench-grid">
+          <div class="cc-pane-input">
+            ${fileDropHtml}
+            ${optInNotice}
+            ${specBadge}
+
+            <div class="cc-field-group">
+              <div class="cc-field-header">
+                <label class="cc-label" for="cc-batch-input">Paste Input Entries</label>
+                <span class="cc-counter" id="cc-batch-counter">0 / 200 entries</span>
+              </div>
+              <textarea id="cc-batch-input" class="cc-textarea cc-textarea--refs" rows="10" placeholder="${escapeHtml(
+                route.workbenchUi?.inputPlaceholder || 'Paste entries here...'
+              )}">${escapeHtml(sampleInput)}</textarea>
+            </div>
+
+            <div id="cc-batch-status" class="cc-guardrail-notice" hidden></div>
+
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--primary" id="cc-batch-run-btn">${escapeHtml(route.primaryCta)}</button>
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-batch-load-wl-btn">Load Working List</button>
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-batch-export-docx">${ICONS.download} Export .docx</button>
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-batch-copy-btn">Copy Rich Text</button>
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-batch-add-wl-btn">+ Working List</button>
+            </div>
+
+            ${
+              badges.length
+                ? `<ul class="cc-pill-list">${badges.map((b) => `<li class="cc-pill-item">${escapeHtml(b)}</li>`).join('')}</ul>`
+                : ''
+            }
+          </div>
+
+          <div class="cc-pane-output" aria-live="polite">
+            <div class="cc-paper-toolbar">
+              <span>US Letter Preview &middot; Times New Roman 12pt &middot; Double-Spaced &middot; True 0.5&quot; Hanging Indent</span>
+            </div>
+            <div id="cc-batch-paper-slot"></div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   SK-6: Trust, Methodology, About & Frozen Legal Pages (5 Routes)
+   ========================================================================== */
+function renderSk6Reading(route) {
+  let proseHtml = '';
+  let toc = [];
+  let extraCookiesBox = '';
+
+  if (route.toolMode === 'legal') {
+    const key = route.sourcePreset; // 'privacy' | 'terms' | 'cookies'
+    const legalPage = LEGAL_DATA.pages[key];
+    const converted = convertMarkdownToHtmlAndToc(legalPage.markdownBody);
+    proseHtml = converted.html;
+    toc = converted.toc;
+
+    if (key === 'cookies') {
+      extraCookiesBox = `<div class="cc-storage-manager" role="region" aria-label="Browser Local Storage Manager">
+              <div>
+                <strong style="display:block;color:var(--cc-brand-hover);margin-bottom:4px;">Interactive Browser Storage Controls</strong>
+                <div class="cc-helper-note" style="margin:0;">
+                  Working List: <strong id="cc-cookies-wl-count">0 / 250 saved entries</strong> &middot;
+                  Lookup Cache: <strong id="cc-cookies-cache-count">0 records</strong>
+                </div>
+                <p id="cc-cookies-clear-status" class="cc-helper-note" style="color:var(--cc-emerald-text);font-weight:600;" hidden></p>
+              </div>
+              <button type="button" class="cc-btn cc-btn--primary" data-clear-local-storage="true">
+                ${ICONS.trash} Clear Working List &amp; Local Data
+              </button>
+            </div>`;
+    }
+  } else {
+    const sections = Array.isArray(route.trustSections) ? route.trustSections : [];
+    toc = sections.map((sec) => ({
+      id: `sec-${slugifyHeading(sec.heading)}`,
+      title: sec.heading
+    }));
+    proseHtml = sections
+      .map(
+        (sec) =>
+          `<h2 id="sec-${slugifyHeading(sec.heading)}">${escapeHtml(sec.heading)}</h2>\n<p>${renderInlineMarkdown(
+            sec.body
+          )}</p>`
+      )
+      .join('\n');
+  }
+
+  const tocLinksHtml = toc
+    .map((item) => `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.title)}</a></li>`)
+    .join('');
+
+  const ctaPrimaryHref = route.toolMode === 'legal' ? '/' : '/citation-checker';
+  const ctaPrimaryLabel = route.toolMode === 'legal' ? 'Back to Citation Suite' : route.primaryCta;
+
+  return `    <section class="cc-reading-shell">
+      <div class="cc-container">
+        <div class="cc-reading-grid">
+          <aside class="cc-toc-sticky" aria-label="On This Page">
+            <span class="cc-toc-title">On This Page</span>
+            <ul class="cc-toc-list">${tocLinksHtml}</ul>
+          </aside>
+
+          <article class="cc-legal-card cc-legal-prose">
+            <details class="cc-toc-mobile">
+              <summary>On This Page ${ICONS.chevronDown}</summary>
+              <div class="cc-toc-mobile-list">
+                <ul class="cc-toc-list">${tocLinksHtml}</ul>
+              </div>
+            </details>
+
+            ${extraCookiesBox}
+            ${proseHtml}
+
+            <div class="cc-nav-cta-row">
+              <a class="cc-btn cc-btn--primary" href="${ctaPrimaryHref}">${escapeHtml(ctaPrimaryLabel)}</a>
+              <a class="cc-btn cc-btn--secondary" href="/methodology">Verification Methodology</a>
+              <a class="cc-btn cc-btn--secondary" href="/privacy">Privacy Policy</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
+   Zone 3: Below-the-Fold Frozen SEO / GEO Content Sections
+   ========================================================================== */
+function renderBelowTheFoldSections(route) {
+  const parts = [];
+
+  if (route.quickAnswer) {
+    parts.push(`    <section class="cc-section">
+      <div class="cc-container">
+        <div class="cc-formula-card">
+          <div class="cc-section-head" style="margin-bottom:10px;">
+            <h2>${escapeHtml(route.quickAnswer.heading)}</h2>
+          </div>
+          <p style="margin:0;color:var(--cc-text-secondary);">${renderInlineMarkdown(route.quickAnswer.summary)}</p>
+          <div class="cc-formula-grid">
+            <div class="cc-formula-box">
+              <strong>APA 7th Edition Formula</strong>
+              ${renderInlineMarkdown(route.quickAnswer.apa7Formula)}
+            </div>
+            <div class="cc-formula-box">
+              <strong>MLA 9th Edition Formula</strong>
+              ${renderInlineMarkdown(route.quickAnswer.mla9Formula)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`);
+  }
+
+  if (route.workedExamples) {
+    const ex = route.workedExamples;
+    const apaRef = ex.apa7?.referenceEntry || '';
+    const mlaRef = ex.mla9?.worksCitedEntry || ex.mla9?.referenceEntry || '';
+    parts.push(`    <section class="cc-section" id="cc-examples">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>Worked Examples: APA 7th vs. MLA 9th</h2>
+          <p>${renderInlineMarkdown(ex.scenario)}</p>
+        </div>
+        <div class="cc-examples-grid">
+          <article class="cc-example-card">
+            <span class="cc-status-badge cc-status-badge--emerald" style="margin-bottom:10px;">APA 7th Edition</span>
+            <div class="cc-snippet-box cc-snippet-box--serif" style="padding-left:2rem;text-indent:-2rem;line-height:1.85;">${renderCitationHtml(apaRef)}</div>
+            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> <code>${escapeHtml(ex.apa7?.parentheticalInText || '')}</code></p>
+            <p class="cc-helper-note"><strong>Narrative In-Text:</strong> ${renderInlineMarkdown(ex.apa7?.narrativeInText || '')}</p>
+          </article>
+          <article class="cc-example-card">
+            <span class="cc-status-badge cc-status-badge--slate" style="margin-bottom:10px;">MLA 9th Edition</span>
+            <div class="cc-snippet-box cc-snippet-box--serif" style="padding-left:2rem;text-indent:-2rem;line-height:1.85;">${renderCitationHtml(mlaRef)}</div>
+            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> <code>${escapeHtml(ex.mla9?.parentheticalInText || '')}</code></p>
+            <p class="cc-helper-note"><strong>Narrative In-Text:</strong> ${renderInlineMarkdown(ex.mla9?.narrativeInText || '')}</p>
+          </article>
+        </div>
+        ${
+          ex.ruleNote
+            ? `<p class="cc-helper-note" style="margin-top:10px;"><strong>Style Rule Note:</strong> ${renderInlineMarkdown(ex.ruleNote)}</p>`
+            : ''
+        }
+      </div>
+    </section>`);
+  }
+
+  if (Array.isArray(route.howItWorks) && route.howItWorks.length > 0) {
+    parts.push(`    <section class="cc-section">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>How It Works in Three Steps</h2>
+        </div>
+        <div class="cc-steps-grid">
+          ${route.howItWorks
+            .map(
+              (st) => `<article class="cc-step-card">
+            <span class="cc-step-num">${escapeHtml(st.step)}</span>
+            <h3 style="margin:0 0 6px;font-size:1rem;">${escapeHtml(st.title)}</h3>
+            <p style="margin:0;color:var(--cc-text-secondary);font-size:0.875rem;">${renderInlineMarkdown(st.description)}</p>
+          </article>`
+            )
+            .join('\n          ')}
+        </div>
+      </div>
+    </section>`);
+  }
+
+  if (route.path === '/' && ROUTES_MATRIX.globalUi.workflowComparisonSection) {
+    const cmp = ROUTES_MATRIX.globalUi.workflowComparisonSection;
+    parts.push(`    <section class="cc-section">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>${escapeHtml(cmp.heading)}</h2>
+          <p>${escapeHtml(cmp.subtitle)}</p>
+        </div>
+        <div class="cc-table-scroll">
+          <table class="cc-table">
+            <thead>
+              <tr>${cmp.columns.map((c) => `<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${cmp.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+                .join('\n              ')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>`);
+  }
+
+  if (Array.isArray(route.faqs) && route.faqs.length > 0) {
+    parts.push(`    <section class="cc-section">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="cc-faq-list">
+          ${route.faqs
+            .map(
+              (faq, idx) => `<details class="cc-faq-item"${idx === 0 ? ' open' : ''}>
+            <summary>
+              <span>${escapeHtml(faq.question)}</span>
+              ${ICONS.chevronDown}
+            </summary>
+            <div class="cc-faq-answer">${renderInlineMarkdown(faq.answer)}</div>
+          </details>`
+            )
+            .join('\n          ')}
+        </div>
+      </div>
+    </section>`);
+  }
+
+  if (Array.isArray(route.relatedRoutes) && route.relatedRoutes.length > 0) {
+    parts.push(`    <section class="cc-section">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>Related Citation &amp; Verification Tools</h2>
+        </div>
+        <nav class="cc-related-grid" aria-label="Related Citation Tools">
+          ${route.relatedRoutes
+            .map(
+              (rel) =>
+                `<a class="cc-related-card" href="${escapeHtml(rel.path)}"><span>${escapeHtml(
+                  rel.anchorText
+                )}</span><span aria-hidden="true">&rarr;</span></a>`
+            )
+            .join('\n          ')}
+        </nav>
+      </div>
+    </section>`);
+  }
+
+  return parts.join('\n\n');
+}
+
+function renderGlobalDrawerAndToast() {
+  const drawerCopy = ROUTES_MATRIX.globalUi.workingListDrawer;
+  return `  <div class="cc-drawer-backdrop" id="cc-drawer-backdrop" hidden></div>
+  <aside class="cc-drawer" id="cc-working-drawer" role="dialog" aria-modal="true" aria-labelledby="cc-drawer-title" hidden>
+    <div class="cc-drawer-head">
+      <h2 id="cc-drawer-title">${escapeHtml(drawerCopy.heading)}</h2>
+      <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-close-drawer-btn" aria-label="Close Working Reference List drawer">${ICONS.close}</button>
+    </div>
+
+    <div class="cc-drawer-body">
+      <div class="cc-style-toggle" role="group" aria-label="Working List Style" style="width:100%;">
+        <button type="button" class="cc-style-btn" id="cc-drawer-style-apa" style="flex:1;" aria-pressed="true">${escapeHtml(
+          drawerCopy.styleToggleLabels.apa7
+        )}</button>
+        <button type="button" class="cc-style-btn" id="cc-drawer-style-mla" style="flex:1;" aria-pressed="false">${escapeHtml(
+          drawerCopy.styleToggleLabels.mla9
+        )}</button>
+      </div>
+
+      <div class="cc-trust-pill" style="border-radius:6px;padding:8px 10px;">
+        ${escapeHtml(drawerCopy.storageBadge)}
+      </div>
+
+      <div id="cc-drawer-cap-notice" class="cc-guardrail-notice" hidden></div>
+      <div id="cc-drawer-items" class="cc-card-stack" hidden></div>
+
+      <div id="cc-drawer-empty" class="cc-audit-card cc-audit-card--slate" style="text-align:center;padding:24px 16px;">
+        <strong style="display:block;margin-bottom:6px;">${escapeHtml(drawerCopy.emptyStateTitle)}</strong>
+        <p class="cc-helper-note" style="margin:0;">${escapeHtml(drawerCopy.emptyStateBody)}</p>
+      </div>
+    </div>
+
+    <div class="cc-drawer-foot">
+      <button type="button" class="cc-btn cc-btn--primary" id="cc-drawer-export-docx" style="width:100%;">
+        ${ICONS.download} ${escapeHtml(drawerCopy.actions.exportDocx)}
+      </button>
+      <div class="cc-btn-row">
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-drawer-sort" style="flex:1;">${escapeHtml(
+          drawerCopy.actions.alphabetize
+        )}</button>
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-drawer-copy-all" style="flex:1;">${escapeHtml(
+          drawerCopy.actions.copyRichText
+        )}</button>
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-drawer-export-bib" style="flex:1;">${escapeHtml(
+          drawerCopy.actions.exportBibtex
+        )}</button>
+      </div>
+      <button type="button" class="cc-btn cc-btn--danger-outline" data-clear-local-storage="true" style="width:100%;">
+        ${ICONS.trash} ${escapeHtml(drawerCopy.actions.clearAll)}
+      </button>
+    </div>
+  </aside>
+
+  <div class="cc-toast" id="cc-global-toast" role="status" aria-live="polite" hidden></div>`;
+}
+
+function renderFooter() {
+  const f = ROUTES_MATRIX.globalUi.footer;
+  const linksHtml = f.trustAndLegalLinks
+    .map((lnk) => `<a href="${escapeHtml(lnk.path)}">${escapeHtml(lnk.label)}</a>`)
+    .join('\n          ');
+
+  return `  <footer class="cc-footer">
+    <div class="cc-container">
+      <div class="cc-footer-top">
+        <div>
+          <strong style="color:var(--cc-text-primary);font-size:0.9rem;">${BRAND_NAME}</strong>
+          <span style="margin-left:8px;">${escapeHtml(ROUTES_MATRIX.globalUi.brandTagline)}</span>
+        </div>
+        <nav class="cc-footer-links" aria-label="Trust and Legal Navigation">
+          ${linksHtml}
+        </nav>
+      </div>
+
+      <div class="cc-footer-disclaimers">
+        <p style="margin:0;"><strong>Non-Affiliation Notice:</strong> ${escapeHtml(f.nonAffiliationDisclaimer)}</p>
+        <p style="margin:0;"><strong>Academic Verification Reminder:</strong> ${escapeHtml(
+          f.rubricReminder
+        )} Contact: <a href="mailto:${escapeHtml(f.contactEmail)}">${escapeHtml(f.contactEmail)}</a></p>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function renderRouteHtml(route) {
+  const skeleton = getSkeletonForToolMode(route.toolMode);
+  const defaultStyle = route.defaultStyle || 'dual';
+  const sourcePreset = route.sourcePreset || 'paper_audit';
+  const isOptInPrimary = route.toolMode === 'ai_verify';
+
+  let workbenchHtml = '';
+  if (skeleton === 'SK-1') workbenchHtml = renderSk1Workbench(route);
+  else if (skeleton === 'SK-2') workbenchHtml = renderSk2Verifier(route);
+  else if (skeleton === 'SK-3') workbenchHtml = renderSk3Generator(route);
+  else if (skeleton === 'SK-4') workbenchHtml = renderSk4Disclosure(route);
+  else if (skeleton === 'SK-5') workbenchHtml = renderSk5Batch(route);
+  else workbenchHtml = renderSk6Reading(route);
+
+  const belowFoldHtml = renderBelowTheFoldSections(route);
+  const jsonLdHtml = renderJsonLdScripts(route);
+
+  return `<!-- Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(route.title)}</title>
+  <meta name="description" content="${escapeHtml(route.metaDescription)}">
+  <meta name="robots" content="${escapeHtml(route.indexability || 'index, follow')}">
+  <link rel="canonical" href="${escapeHtml(route.canonicalUrl)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${BRAND_NAME}">
+  <meta property="og:title" content="${escapeHtml(route.title)}">
+  <meta property="og:description" content="${escapeHtml(route.metaDescription)}">
+  <meta property="og:url" content="${escapeHtml(route.canonicalUrl)}">
+  <link rel="stylesheet" href="/assets/styles.css">
+${jsonLdHtml}
+</head>
+<body>
+${renderHeader(route.path)}
+
+  <main id="cc-main" data-skeleton="${skeleton}" data-default-style="${escapeHtml(defaultStyle)}" data-source-preset="${escapeHtml(
+    sourcePreset
+  )}">
+${renderHero(route, isOptInPrimary)}
+
+${workbenchHtml}
+
+${belowFoldHtml}
+  </main>
+
+${renderGlobalDrawerAndToast()}
+
+${renderFooter()}
+
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>
+`;
+}
+
+function render404Html() {
+  const nf = ROUTES_MATRIX.globalUi.notFound404;
+  return `<!-- Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(nf.title)}</title>
+  <meta name="description" content="${escapeHtml(nf.body)}">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+${renderHeader('/404')}
+
+  <main id="cc-main" data-skeleton="SK-6" data-default-style="dual" data-source-preset="not_found">
+    <section class="cc-hero-compact">
+      <div class="cc-container">
+        <div class="cc-hero-top-row">
+          <span class="cc-hero-badge">${ICONS.shield} 404 Recovery Page</span>
+        </div>
+        <h1>${escapeHtml(nf.h1)}</h1>
+        <p class="cc-hero-subtitle">${escapeHtml(nf.body)}</p>
+      </div>
+    </section>
+
+    <section class="cc-section">
+      <div class="cc-container">
+        <nav class="cc-related-grid" aria-label="Active Citation Tools">
+          ${nf.recoveryLinks
+            .map(
+              (lnk) =>
+                `<a class="cc-related-card" href="${escapeHtml(lnk.path)}"><span>${escapeHtml(
+                  lnk.label
+                )}</span><span aria-hidden="true">&rarr;</span></a>`
+            )
+            .join('\n          ')}
+        </nav>
+      </div>
+    </section>
+  </main>
+
+${renderGlobalDrawerAndToast()}
+
+${renderFooter()}
+
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>
+`;
+}
+
+function writeDistFile(relPath, content) {
+  const fullPath = path.join(DIST_DIR, relPath);
+  fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+  fs.writeFileSync(fullPath, content, 'utf8');
+}
+
+function build() {
+  const t0 = performance.now();
+
+  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  fs.mkdirSync(path.join(DIST_DIR, 'assets', 'js'), { recursive: true });
+
+  // 1. Compile CSS & JS assets
+  const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles', 'design-tokens.css'), 'utf8');
+  writeDistFile('assets/styles.css', `${tokensCss}\n${SUPPLEMENTARY_CSS}`);
+
+  const jsFiles = fs.readdirSync(path.join(SRC_DIR, 'client')).filter((f) => f.endsWith('.js'));
+  for (const file of jsFiles) {
+    const srcJs = fs.readFileSync(path.join(SRC_DIR, 'client', file), 'utf8');
+    writeDistFile(path.join('assets', 'js', file), srcJs);
+  }
+
+  // 2. Pre-render all 28 canonical routes
+  for (const route of ROUTES_MATRIX.routes) {
+    const html = renderRouteHtml(route);
+    const outRel = route.path === '/' ? 'index.html' : path.join(route.path.replace(/^\/+/, ''), 'index.html');
+    writeDistFile(outRel, html);
+  }
+
+  // 3. Render 404 recovery page
+  writeDistFile('404.html', render404Html());
+
+  // 4. Generate sitemap.xml (strictly 25 index, follow routes)
+  const indexableRoutes = ROUTES_MATRIX.routes.filter(
+    (r) => r.inSitemap === true && r.indexability === 'index, follow'
+  );
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexableRoutes
+  .map(
+    (r) => `  <url>
+    <loc>${escapeHtml(r.canonicalUrl)}</loc>
+    <lastmod>${BUILD_DATE}</lastmod>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+  writeDistFile('sitemap.xml', sitemapXml);
+
+  // 5. Generate robots.txt
+  writeDistFile(
+    'robots.txt',
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  );
+
+  // 6. Generate Cloudflare Pages _redirects (13 canonical 308 rules)
+  const redirectsTxt = `# Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend)
+/privacy-policy                /privacy                         308
+/terms-of-service              /terms                           308
+/terms-and-conditions          /terms                           308
+/tos                           /terms                           308
+/cookie-policy                 /cookies                         308
+/apa-generator                 /apa-citation-generator          308
+/mla-generator                 /mla-citation-generator          308
+/in-text-citation-checker      /citation-checker                308
+/mla-works-cited-checker       /mla-citation-checker            308
+/apa-reference-checker         /apa-citation-checker            308
+/hanging-indent                /apa-hanging-indent-generator    308
+/alphabetizer                  /apa-citation-alphabetizer       308
+/ai-disclosure                 /ai-disclosure-generator         308
+`;
+  writeDistFile('_redirects', redirectsTxt);
+
+  // 7. Generate Cloudflare Pages _headers
+  const headersTxt = `# Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+  writeDistFile('_headers', headersTxt);
+
+  const elapsedMs = (performance.now() - t0).toFixed(1);
+  console.log(
+    `[Made by Gemini] Built ${ROUTES_MATRIX.routes.length} canonical routes + 404.html + ${indexableRoutes.length}-URL sitemap.xml + ${jsFiles.length} JS modules in ${elapsedMs}ms -> dist/`
+  );
+}
+
+build();

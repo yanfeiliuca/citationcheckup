@@ -1,0 +1,15 @@
+{
+  "name": "citationcheckup-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CitationCheckup (https://citationcheckup.com) — Zero-dependency pure client-side APA 7 & MLA 9 Pre-Submission Citation Checker & Formatting Suite on Cloudflare Pages. Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend).",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-suite.mjs"
+  },
+  "dependencies": {}
+}

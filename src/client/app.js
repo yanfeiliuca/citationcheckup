@@ -1,0 +1,1738 @@
+/**
+ * Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup)
+ * Unified Client-Side Interactive Studio Workbench Controller (SK-1 .. SK-6).
+ *
+ * CSP & Privacy Guarantees:
+ * - Zero external scripts or CDNs (`script-src 'self'`).
+ * - Zero manuscript uploads: all auditing, .docx reading/writing, BibTeX/RIS parsing, and media URL parsing run in RAM.
+ * - Network calls fire strictly on explicit user opt-in clicks for DOI/ISBN/Crossref/OpenAlex lookups.
+ */
+
+import { LIMITS, countWords } from './limits.js';
+import {
+  readDocxFile,
+  splitManuscriptParagraphs,
+  downloadDocx
+} from './docx-io.js';
+import {
+  AI_PROVIDERS,
+  escapeHtml,
+  renderCitationHtml,
+  stripItalicMarkers,
+  truncateWords,
+  parseYouTubeUrlLocal,
+  parseTikTokUrlLocal,
+  parseRedditUrlLocal,
+  formatCitationItem,
+  generateAiDisclosure,
+  mergeWrappedBibliographyLines,
+  alphabetizeCitations,
+  copyRichCitations
+} from './citation-engine.js';
+import {
+  SAMPLE_PAPERS,
+  parseBibliographyEntries,
+  runCitationAudit
+} from './audit-engine.js';
+import {
+  parseBibtexBatch,
+  parseRisBatch,
+  extractDoisFromDirtyText
+} from './batch-engine.js';
+import {
+  resolveDoiMetadata,
+  smartLookupIdentifier,
+  verifySingleReference,
+  verifyReferenceBatch
+} from './registry-verifier.js';
+import {
+  initWorkingListUi,
+  addWorkingListItem,
+  addWorkingListBatch,
+  loadWorkingListState,
+  getFormattedWorkingListEntries,
+  showToast
+} from './working-list.js';
+
+const SVG_ICONS = {
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+  xCircle: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+  alert: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+  info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+  retry: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>'
+};
+
+function renderPaperPreviewHtml(entries, style) {
+  const isMla = style === 'mla9';
+  const headingClass = isMla ? 'cc-paper-heading cc-paper-heading--mla' : 'cc-paper-heading cc-paper-heading--apa';
+  const headingText = isMla ? 'Works Cited' : 'References';
+
+  if (!entries || entries.length === 0) {
+    return `<div class="cc-paper-preview">
+      <p class="${headingClass}">${headingText}</p>
+      <p class="cc-helper-note" style="text-align:center;font-family:var(--cc-font-sans);margin-top:12px;">
+        Add or paste references on the left to preview your 0.5&quot; hanging-indent ${headingText} page.
+      </p>
+    </div>`;
+  }
+
+  const rows = entries
+    .map((entry) => `<p class="cc-hanging-entry">${renderCitationHtml(entry)}</p>`)
+    .join('\n');
+
+  return `<div class="cc-paper-preview">
+    <p class="${headingClass}">${headingText}</p>
+    ${rows}
+  </div>`;
+}
+
+function renderRegistryCardHtml(row, rowIdx) {
+  if (row.status === 'verified') {
+    const reg = row.registeredWork;
+    const regAuthor = reg?.authors?.[0]?.family || reg?.authors?.[0]?.literal || 'Author';
+    const regYear = reg?.issued?.year || '';
+    const failoverBadge = row.failoverUsed
+      ? `<span class="cc-sub-tag">Source: ${escapeHtml(row.provider)}</span>`
+      : `<span class="cc-sub-tag">${row.fromCache ? 'Instant Local Cache Hit' : escapeHtml(row.provider || 'Crossref Polite Pool')}</span>`;
+
+    return `<article class="cc-audit-card cc-audit-card--emerald" data-reg-row="${rowIdx}">
+      <div class="cc-audit-card-head">
+        <span class="cc-status-badge cc-status-badge--emerald">${SVG_ICONS.check} Verified in Crossref/OpenAlex (Metadata Match)</span>
+        ${failoverBadge}
+      </div>
+      <div class="cc-compare-split">
+        <div class="cc-compare-col">
+          <strong>Cited in Your Bibliography</strong>
+          <span style="font-family:var(--cc-font-serif);">${renderCitationHtml(row.citedRaw)}</span>
+        </div>
+        <div class="cc-compare-col">
+          <strong>Registered Catalog Record</strong>
+          <span>${escapeHtml(regAuthor)} (${escapeHtml(regYear)}) &middot; &ldquo;${escapeHtml(reg?.title || '')}&rdquo;${reg?.containerTitle ? ` &middot; <em>${escapeHtml(reg.containerTitle)}</em>` : ''}${reg?.doi ? ` &middot; <a href="https://doi.org/${encodeURIComponent(reg.doi)}" target="_blank" rel="noopener noreferrer">https://doi.org/${escapeHtml(reg.doi)}</a>` : ''}</span>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  if (row.status === 'mismatch') {
+    const reg = row.registeredWork;
+    const regSummary = reg
+      ? `${escapeHtml(reg.authors?.[0]?.family || 'Unknown')} (${escapeHtml(reg.issued?.year || 'n.d.')}) — &ldquo;${escapeHtml(reg.title)}&rdquo;${reg.containerTitle ? ` (<em>${escapeHtml(reg.containerTitle)}</em>)` : ''}`
+      : escapeHtml(row.note || 'Cited DOI did not resolve to an active Crossref or OpenAlex record.');
+
+    return `<article class="cc-audit-card cc-audit-card--crimson" data-reg-row="${rowIdx}">
+      <div class="cc-audit-card-head">
+        <span class="cc-status-badge cc-status-badge--crimson">${SVG_ICONS.xCircle} DOI Mismatch Warning — Cited details differ from the Crossref/OpenAlex record. Verify source manually.</span>
+      </div>
+      <div class="cc-compare-split">
+        <div class="cc-compare-col">
+          <strong>Cited in Your Draft</strong>
+          <span style="font-family:var(--cc-font-serif);">${renderCitationHtml(row.citedRaw)}</span>
+        </div>
+        <div class="cc-compare-col">
+          <strong>Registered Metadata for ${escapeHtml(row.citedDoi || 'DOI')}</strong>
+          <span>${regSummary}</span>
+        </div>
+      </div>
+      <p class="cc-helper-note">The cited DOI resolves to a different paper title, author, or year in Crossref/OpenAlex—a common sign of AI-hallucinated references or a neighbor-DOI copy typo.</p>
+    </article>`;
+  }
+
+  if (row.status === 'unavailable') {
+    return `<article class="cc-audit-card cc-audit-card--amber" data-reg-row="${rowIdx}">
+      <div class="cc-audit-card-head">
+        <span class="cc-status-badge cc-status-badge--amber">${SVG_ICONS.alert} Lookup Unavailable / Rate Limited</span>
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-retry-reg-idx="${rowIdx}">
+          ${SVG_ICONS.retry} <span>Retry Row</span>
+        </button>
+      </div>
+      <div class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(row.citedRaw)}</div>
+      <p class="cc-helper-note">Request timed out (8s) or encountered temporary campus network rate limiting (HTTP 429). Click Retry Row after 15 seconds or edit manually below:</p>
+      <div class="cc-manual-fallback-form">
+        <div>
+          <label class="cc-label">Pre-Filled DOI / Identifier</label>
+          <input class="cc-input" type="text" value="${escapeHtml(row.citedDoi || '')}" placeholder="10.xxxx/...">
+        </div>
+        <div>
+          <label class="cc-label">Manual Verification Entry</label>
+          <input class="cc-input" type="text" value="${escapeHtml(stripItalicMarkers(row.citedRaw))}">
+        </div>
+      </div>
+    </article>`;
+  }
+
+  // Neutral non-accusatory `not_indexed`
+  return `<article class="cc-audit-card cc-audit-card--slate" data-reg-row="${rowIdx}">
+    <div class="cc-audit-card-head">
+      <span class="cc-status-badge cc-status-badge--slate">${SVG_ICONS.info} Not indexed in academic DOI registries — verify source manually</span>
+      <span class="cc-sub-tag">Non-DOI / Unindexed Source</span>
+    </div>
+    <div class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(row.citedRaw)}</div>
+    <p class="cc-helper-note">Normal for websites, news articles, books without DOIs, government reports, social media, and AI chats. Absence from Crossref/OpenAlex does not mean a source is invalid.</p>
+  </article>`;
+}
+
+/* ==========================================================================
+   1. SK-1 Controller: Full Manuscript Bidirectional Checker (/, /citation-checker, /apa-citation-checker, /mla-citation-checker)
+   ========================================================================== */
+function initSk1Checker(mainEl) {
+  const defaultStyleAttr = mainEl.getAttribute('data-default-style') || 'apa7';
+  let activeStyle = defaultStyleAttr === 'mla9' ? 'mla9' : 'apa7';
+  let activeFilter = 'all';
+  let activeRightView = 'audit'; // 'audit' | 'paper' | 'registry'
+  let loadedDocxParagraphs = null;
+  let lastAuditReport = null;
+  let lastRegistryRows = [];
+  let activeVerifyAbort = null;
+  const manualReviewDecisions = new Map(); // id -> 'confirmed' | 'flagged'
+
+  const grid = document.getElementById('cc-workbench-grid');
+  const styleApaBtn = document.getElementById('cc-style-apa');
+  const styleMlaBtn = document.getElementById('cc-style-mla');
+  const bodyInput = document.getElementById('cc-body-input');
+  const refInput = document.getElementById('cc-ref-input');
+  const refLabel = document.getElementById('cc-ref-label');
+  const wordCounter = document.getElementById('cc-word-counter');
+  const refCounter = document.getElementById('cc-ref-counter');
+  const docxFileInput = document.getElementById('cc-docx-file');
+  const dropzone = document.getElementById('cc-docx-dropzone');
+  const docxMetaNote = document.getElementById('cc-docx-meta-note');
+  const splitBox = document.getElementById('cc-split-box');
+  const splitSlider = document.getElementById('cc-split-slider');
+  const splitStatus = document.getElementById('cc-split-status');
+  const autoSplitBtn = document.getElementById('cc-auto-split-btn');
+  const guardrailBox = document.getElementById('cc-checker-guardrail');
+  const runAuditBtn = document.getElementById('cc-run-audit-btn');
+  const loadSampleBtn = document.getElementById('cc-load-sample-btn');
+  const resultsContainer = document.getElementById('cc-checker-output');
+  const privacyPill = document.getElementById('cc-active-privacy-pill');
+
+  // Homepage Suite Mode Tabs (`Check Paper Citations` | `Quick Cite` | `Batch Convert & .docx`)
+  const suiteModeTabs = document.querySelectorAll('[data-suite-mode]');
+  const quickCiteDrawerInline = document.getElementById('cc-suite-quickcite-panel');
+  const checkerPaneWrap = document.getElementById('cc-suite-checker-panel');
+
+  suiteModeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.getAttribute('data-suite-mode');
+      suiteModeTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+      if (mode === 'quickcite' && quickCiteDrawerInline && checkerPaneWrap) {
+        checkerPaneWrap.hidden = true;
+        quickCiteDrawerInline.hidden = false;
+      } else {
+        if (quickCiteDrawerInline) quickCiteDrawerInline.hidden = true;
+        if (checkerPaneWrap) checkerPaneWrap.hidden = false;
+        if (mode === 'batch') {
+          activeRightView = 'paper';
+          executeAudit(false);
+          setMobilePane('paper');
+        } else {
+          activeRightView = 'audit';
+          renderCheckerRightPane();
+        }
+      }
+    });
+  });
+
+  if (quickCiteDrawerInline) {
+    initInlineQuickCite(quickCiteDrawerInline);
+  }
+
+  function setMobilePane(pane) {
+    if (!grid) return;
+    grid.setAttribute('data-mobile-pane', pane);
+    document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-mobile-tab') === pane ? 'true' : 'false');
+    });
+  }
+
+  document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-mobile-tab');
+      if (target === 'paper') {
+        activeRightView = 'paper';
+      } else if (target === 'results' && activeRightView === 'paper') {
+        activeRightView = 'audit';
+      }
+      renderCheckerRightPane();
+      setMobilePane(target);
+    });
+  });
+
+  function updateCountersAndGuardrails() {
+    const wc = countWords(bodyInput?.value || '');
+    const rc = mergeWrappedBibliographyLines(refInput?.value || '').length;
+    if (wordCounter) wordCounter.textContent = `${wc.toLocaleString('en-US')} / 20,000 words`;
+    if (refCounter) refCounter.textContent = `${rc} / 200 entries`;
+
+    if (!guardrailBox) return;
+    if (wc > LIMITS.maxAuditWords) {
+      guardrailBox.hidden = false;
+      guardrailBox.className = 'cc-guardrail-notice';
+      guardrailBox.innerHTML = `${SVG_ICONS.alert}<div>To keep browser-local auditing fast and prevent tab memory crashes, each check supports up to <strong>20,000 words</strong> (your text has ${wc.toLocaleString('en-US')} words). <strong>Quick workaround:</strong> Paste 1–2 chapters of body text at a time alongside your full References / Works Cited list.</div>`;
+    } else if (rc > LIMITS.maxAuditRefs) {
+      guardrailBox.hidden = false;
+      guardrailBox.className = 'cc-guardrail-notice';
+      guardrailBox.innerHTML = `${SVG_ICONS.alert}<div>Each local run supports up to <strong>200 reference entries</strong> (detected ${rc}). For book-length bibliographies, split entries into batches of up to 200, then merge the exported .docx sections.</div>`;
+    } else if (wc >= LIMITS.softAuditWords) {
+      guardrailBox.hidden = false;
+      guardrailBox.className = 'cc-guardrail-notice cc-guardrail-notice--soft';
+      guardrailBox.innerHTML = `${SVG_ICONS.info}<div>Large draft detected (${wc.toLocaleString('en-US')} words) — browser-local audit may take 2–3 seconds.</div>`;
+    } else if (rc >= LIMITS.softAuditRefs) {
+      guardrailBox.hidden = false;
+      guardrailBox.className = 'cc-guardrail-notice cc-guardrail-notice--soft';
+      guardrailBox.innerHTML = `${SVG_ICONS.info}<div>Large bibliography detected (${rc} entries) — running surname tolerance checks in local memory.</div>`;
+    } else {
+      guardrailBox.hidden = true;
+    }
+  }
+
+  function applyStyleSelection(nextStyle, rerunIfPopulated = true) {
+    activeStyle = nextStyle === 'mla9' ? 'mla9' : 'apa7';
+    styleApaBtn?.setAttribute('aria-pressed', activeStyle === 'apa7' ? 'true' : 'false');
+    styleMlaBtn?.setAttribute('aria-pressed', activeStyle === 'mla9' ? 'true' : 'false');
+    if (refLabel) {
+      refLabel.textContent = activeStyle === 'mla9' ? '2. MLA 9th Works Cited List' : '2. APA 7th References List';
+    }
+    if (rerunIfPopulated && ((bodyInput?.value || '').trim() || (refInput?.value || '').trim())) {
+      executeAudit(false);
+    } else {
+      renderCheckerRightPane();
+    }
+  }
+
+  styleApaBtn?.addEventListener('click', () => applyStyleSelection('apa7'));
+  styleMlaBtn?.addEventListener('click', () => applyStyleSelection('mla9'));
+
+  bodyInput?.addEventListener('input', updateCountersAndGuardrails);
+  refInput?.addEventListener('input', updateCountersAndGuardrails);
+
+  autoSplitBtn?.addEventListener('click', () => {
+    const raw = (bodyInput?.value || '').trim();
+    if (!raw) {
+      showToast('Paste your full paper into Box 1 first to auto-split the bibliography.');
+      return;
+    }
+    const paras = raw.split(/\n\s*\n+/).map((p) => ({ plain: stripItalicMarkers(p).trim(), formatted: p.trim() }));
+    const split = splitManuscriptParagraphs(paras);
+    if (split.splitIndex >= 0 && split.referencesText) {
+      bodyInput.value = split.bodyText;
+      refInput.value = split.referencesText;
+      if (split.detectedStyleHint) applyStyleSelection(split.detectedStyleHint, false);
+      updateCountersAndGuardrails();
+      executeAudit(true);
+      showToast(`Detected "${split.detectedHeading}" heading and split bibliography cleanly.`);
+    } else {
+      showToast('No standalone "References" or "Works Cited" heading found — paste your bibliography into Box 2.');
+    }
+  });
+
+  async function handleFileSelection(file) {
+    if (!file) return;
+    if (file.size > LIMITS.maxDocxBytes) {
+      if (guardrailBox) {
+        guardrailBox.hidden = false;
+        guardrailBox.className = 'cc-guardrail-notice';
+        guardrailBox.innerHTML = `${SVG_ICONS.alert}<div>This file is larger than the <strong>10 MB</strong> browser-local safety limit (often caused by high-resolution images embedded in Word). Copy and paste your text directly into the boxes below—no file upload needed.</div>`;
+      }
+      return;
+    }
+
+    try {
+      if (file.name.toLowerCase().endsWith('.txt')) {
+        const txt = await file.text();
+        const paras = txt.split(/\n\s*\n+/).map((p) => ({ plain: p.trim(), formatted: p.trim() })).filter((p) => p.plain);
+        loadedDocxParagraphs = paras;
+        const split = splitManuscriptParagraphs(paras);
+        bodyInput.value = split.bodyText;
+        refInput.value = split.referencesText;
+        updateCountersAndGuardrails();
+        executeAudit(true);
+        return;
+      }
+
+      const parsed = await readDocxFile(file);
+      loadedDocxParagraphs = parsed.paragraphs;
+      bodyInput.value = parsed.bodyText;
+      refInput.value = parsed.referencesText;
+
+      if (parsed.detectedStyleHint && defaultStyleAttr === 'dual') {
+        applyStyleSelection(parsed.detectedStyleHint, false);
+      }
+      if (docxMetaNote) {
+        const mediaNote = parsed.skippedMediaCount > 0 ? ` · Skipped ${parsed.skippedMediaCount} embedded image(s)` : '';
+        const splitNote = parsed.detectedHeading ? ` · Split at "${parsed.detectedHeading}"` : ' · No bibliography heading auto-detected (adjust slider or paste in Box 2)';
+        docxMetaNote.textContent = `Parsed "${file.name}" in browser RAM (${parsed.paragraphs.length} paragraphs${mediaNote}${splitNote}). 0 bytes uploaded.`;
+      }
+
+      if (splitBox && splitSlider && parsed.paragraphs.length > 2) {
+        splitBox.hidden = false;
+        splitSlider.min = '1';
+        splitSlider.max = String(parsed.paragraphs.length - 1);
+        splitSlider.value = String(parsed.splitIndex >= 1 ? parsed.splitIndex : Math.max(1, parsed.paragraphs.length - 4));
+        if (splitStatus) {
+          const idx = parseInt(splitSlider.value, 10);
+          splitStatus.textContent = `Split at paragraph #${idx + 1}: "${parsed.paragraphs[idx]?.plain.slice(0, 48) || ''}..."`;
+        }
+      }
+
+      updateCountersAndGuardrails();
+      executeAudit(true);
+    } catch (err) {
+      if (guardrailBox) {
+        guardrailBox.hidden = false;
+        guardrailBox.className = 'cc-guardrail-notice';
+        guardrailBox.innerHTML = `${SVG_ICONS.alert}<div>${escapeHtml(err.message || 'Could not parse local .docx file.')}</div>`;
+      }
+    }
+  }
+
+  docxFileInput?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleFileSelection(file);
+  });
+
+  if (dropzone) {
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = 'var(--cc-brand-primary)';
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.style.borderColor = '';
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '';
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileSelection(file);
+    });
+  }
+
+  splitSlider?.addEventListener('input', () => {
+    if (!loadedDocxParagraphs) return;
+    const idx = parseInt(splitSlider.value, 10);
+    const resplit = splitManuscriptParagraphs(loadedDocxParagraphs, idx);
+    bodyInput.value = resplit.bodyText;
+    refInput.value = resplit.referencesText;
+    if (splitStatus) {
+      splitStatus.textContent = `Split at paragraph #${idx + 1}: "${loadedDocxParagraphs[idx]?.plain.slice(0, 48) || ''}..."`;
+    }
+    updateCountersAndGuardrails();
+    executeAudit(false);
+  });
+
+  function executeAudit(switchMobileToResults = true) {
+    manualReviewDecisions.clear();
+    if (privacyPill) {
+      privacyPill.className = 'cc-trust-pill';
+      privacyPill.textContent = '100% Browser-Local Check — 0 bytes of your essay text or .docx file ever leave your device.';
+    }
+    lastAuditReport = runCitationAudit({
+      bodyText: bodyInput?.value || '',
+      referencesText: refInput?.value || '',
+      style: activeStyle
+    });
+    if (activeRightView === 'registry') activeRightView = 'audit';
+    renderCheckerRightPane();
+    const mobileTabBtn = document.querySelector('[data-mobile-tab="results"]');
+    if (mobileTabBtn && lastAuditReport) {
+      const issueTotal =
+        lastAuditReport.orphanInText.length +
+        lastAuditReport.uncitedReferences.length +
+        lastAuditReport.needsReview.length +
+        lastAuditReport.formatWarnings.length;
+      mobileTabBtn.textContent = `2. Audit Report (${issueTotal})`;
+    }
+    if (switchMobileToResults) setMobilePane('results');
+  }
+
+  runAuditBtn?.addEventListener('click', () => executeAudit(true));
+
+  loadSampleBtn?.addEventListener('click', () => {
+    const sample = activeStyle === 'mla9' ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
+    if (bodyInput) bodyInput.value = sample.bodyText;
+    if (refInput) refInput.value = sample.referencesText;
+    updateCountersAndGuardrails();
+    activeRightView = 'audit';
+    activeFilter = 'all';
+    executeAudit(true);
+    showToast(`Loaded ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} sample manuscript with intentional mismatches.`);
+  });
+
+  async function runOptInRegistryVerify() {
+    const rawRefs = (refInput?.value || '').trim();
+    if (!rawRefs) {
+      showToast('Paste your References or Works Cited entries first before verifying against Crossref.');
+      return;
+    }
+    if (activeVerifyAbort) activeVerifyAbort.abort();
+    activeVerifyAbort = new AbortController();
+    activeRightView = 'registry';
+
+    if (privacyPill) {
+      privacyPill.className = 'cc-trust-pill cc-trust-pill--optin';
+      privacyPill.textContent =
+        'Opt-In Registry Lookup Only — sends ONLY extracted DOIs or title strings (never your essay body) directly to Crossref & OpenAlex.';
+    }
+
+    const lines = mergeWrappedBibliographyLines(rawRefs);
+    const total = Math.min(lines.length, LIMITS.maxApiBatch);
+    resultsContainer.innerHTML = `<div class="cc-queue-card">
+      <div class="cc-queue-top">
+        <span id="cc-reg-progress-label">Checking 0 / ${total} &middot; Local 7-day Cache Hit (0 instant)</span>
+        <span>Polite Queue: DOI &le;3&times;220ms &middot; Title &le;2&times;380ms</span>
+      </div>
+      <div class="cc-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0">
+        <div class="cc-progress-fill" id="cc-reg-progress-fill" style="width:4%;"></div>
+      </div>
+    </div>`;
+
+    try {
+      const batch = await verifyReferenceBatch(lines, {
+        style: activeStyle,
+        signal: activeVerifyAbort.signal,
+        onProgress({ completed, total: tot, cacheHits }) {
+          const lbl = document.getElementById('cc-reg-progress-label');
+          const fill = document.getElementById('cc-reg-progress-fill');
+          if (lbl) lbl.textContent = `Checking ${completed} / ${tot} · Local 7-day Cache Hit (${cacheHits} instant)`;
+          if (fill) fill.style.width = `${Math.round((completed / Math.max(1, tot)) * 100)}%`;
+        }
+      });
+      lastRegistryRows = batch.results;
+      renderRegistryView(batch);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        showToast('Registry lookup interrupted — you can retry individual rows anytime.');
+      }
+    }
+  }
+
+  function renderRegistryView(batchInfo) {
+    const rows = lastRegistryRows;
+    const capBanner = batchInfo?.wasCapped
+      ? `<div class="cc-guardrail-notice cc-guardrail-notice--soft" style="margin-bottom:12px;">${SVG_ICONS.info}<div>To respect public Crossref and OpenAlex rate limits for everyone on shared campus networks, batch verification processes up to <strong>50 references per run</strong>. Your first 50 items were checked—run remaining items in a second batch.</div></div>`
+      : '';
+    const rateBanner = batchInfo?.sawRateLimit
+      ? `<div class="cc-guardrail-notice" style="margin-bottom:12px;">${SVG_ICONS.alert}<div>Public registry lookup is temporarily rate-limited on your network (HTTP 429). Cached and completed results are preserved—wait 15 seconds and click <strong>Retry Row</strong>, or edit the pre-filled citation fields manually.</div></div>`
+      : '';
+
+    resultsContainer.innerHTML = `
+      <div class="cc-output-header" style="margin-bottom:12px;">
+        <strong>Crossref + OpenAlex Registry Check (${rows.length} checked &middot; ${batchInfo?.cacheHits || 0} cache hits)</strong>
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-view-switch="audit">Back to In-Text Audit</button>
+      </div>
+      ${capBanner}
+      ${rateBanner}
+      <div class="cc-card-stack">
+        ${rows.map((r, i) => renderRegistryCardHtml(r, i)).join('')}
+      </div>
+    `;
+  }
+
+  function renderCheckerRightPane() {
+    if (!resultsContainer) return;
+    const bodyVal = (bodyInput?.value || '').trim();
+    const refVal = (refInput?.value || '').trim();
+
+    if (activeRightView === 'paper') {
+      const sorted = alphabetizeCitations(refVal, activeStyle);
+      const disambigHtml = sorted.disambiguationNotes.length
+        ? `<div class="cc-guardrail-notice cc-guardrail-notice--soft" style="margin-bottom:10px;">${SVG_ICONS.info}<div>${escapeHtml(sorted.disambiguationNotes.join(' '))}</div></div>`
+        : '';
+
+      resultsContainer.innerHTML = `
+        <div class="cc-paper-toolbar" style="margin-bottom:12px;">
+          <span>US Letter Preview &middot; Times New Roman 12pt &middot; Double-Spaced &middot; True 0.5&quot; Hanging Indent</span>
+          <div class="cc-btn-row">
+            <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-view-switch="audit">Back to Audit Cards</button>
+            <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" data-paper-export-docx="true">Export .docx</button>
+            <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-paper-copy="true">Copy Rich Text</button>
+            <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-paper-save-wl="true">+ Working List</button>
+          </div>
+        </div>
+        ${disambigHtml}
+        ${renderPaperPreviewHtml(sorted.entries, activeStyle)}
+      `;
+      return;
+    }
+
+    if (!lastAuditReport && !bodyVal && !refVal) {
+      resultsContainer.innerHTML = `
+        <div class="cc-audit-card cc-audit-card--slate" style="padding:28px 24px;text-align:center;">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">Ready for Your Local Pre-Submission Check (${activeStyle === 'mla9' ? 'MLA 9th Edition' : 'APA 7th Edition'})</h2>
+          <p style="margin:0 auto 16px;max-width:490px;color:var(--cc-text-muted);font-size:0.875rem;">
+            Drop a local <code>.docx</code> draft (up to 10 MB — embedded images skipped in O(1)) or paste your body paragraphs and ${activeStyle === 'mla9' ? 'Works Cited' : 'References'} list on the left. Everything runs in browser RAM with 0 bytes uploaded.
+          </p>
+          <div class="cc-btn-row" style="justify-content:center;">
+            <button type="button" class="cc-btn cc-btn--primary" data-empty-load-sample="true">
+              Load ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} Sample Paper (4-State Demo)
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const report = lastAuditReport || runCitationAudit({ bodyText: bodyVal, referencesText: refVal, style: activeStyle });
+    lastAuditReport = report;
+
+    if (report.blockedByHardCap) {
+      resultsContainer.innerHTML = `<div class="cc-guardrail-notice">${SVG_ICONS.alert}<div>Draft exceeds single-run local memory safety limits (20,000 words / 200 references). Split body text into 1–2 chapters per check.</div></div>`;
+      return;
+    }
+
+    // Tally interactive manual review overrides
+    let confirmedDelta = 0;
+    let flaggedDelta = 0;
+    report.needsReview.forEach((nr) => {
+      const dec = manualReviewDecisions.get(nr.id);
+      if (dec === 'confirmed') confirmedDelta++;
+      else if (dec === 'flagged') flaggedDelta++;
+    });
+
+    const matchedCount = report.matchedPairs.length + confirmedDelta;
+    const missingCount = report.orphanInText.length + report.uncitedReferences.length + flaggedDelta;
+    const pendingReviewCount = Math.max(0, report.needsReview.length - confirmedDelta - flaggedDelta);
+    const formatCount = report.formatWarnings.length;
+
+    const cards = [];
+
+    // 1. Missing (Orphan In-Text & Uncited References)
+    if (activeFilter === 'all' || activeFilter === 'missing') {
+      report.orphanInText.forEach((orph) => {
+        cards.push(`<article class="cc-audit-card cc-audit-card--crimson">
+          <div class="cc-audit-card-head">
+            <span class="cc-status-badge cc-status-badge--crimson">${SVG_ICONS.xCircle} Action Needed: Missing</span>
+            <span class="cc-sub-tag">Orphan In-Text Citation (Missing from List)</span>
+          </div>
+          <div class="cc-snippet-box"><strong>Paragraph ${orph.paragraph}:</strong> &ldquo;${escapeHtml(orph.sentence)}&rdquo;</div>
+          <p class="cc-helper-note">${escapeHtml(orph.reason)}</p>
+        </article>`);
+      });
+
+      report.uncitedReferences.forEach((unc) => {
+        const subNote = unc.hasNeedsReviewCandidate
+          ? 'Has a possible ambiguous match in Needs Review below — confirm or remove leftover entry.'
+          : 'Listed in your bibliography, but never cited in the body paragraphs.';
+        cards.push(`<article class="cc-audit-card cc-audit-card--crimson">
+          <div class="cc-audit-card-head">
+            <span class="cc-status-badge cc-status-badge--crimson">${SVG_ICONS.xCircle} Action Needed: Missing</span>
+            <span class="cc-sub-tag">Uncited Reference Entry (Never Cited in Body)</span>
+          </div>
+          <div class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(unc.refEntry)}</div>
+          <p class="cc-helper-note">${escapeHtml(subNote)}</p>
+        </article>`);
+      });
+    }
+
+    // 2. Needs Review (Amber — Zero Silent Edits + Confirm Match / Flag as Missing toggles)
+    if (activeFilter === 'all' || activeFilter === 'review') {
+      report.needsReview.forEach((nr) => {
+        const decision = manualReviewDecisions.get(nr.id) || '';
+        const feedbackText =
+          decision === 'confirmed'
+            ? 'Confirmed as intentional match by author (original manuscript text untouched).'
+            : decision === 'flagged'
+              ? 'Flagged as missing source to fix before submission (original manuscript text untouched).'
+              : 'Awaiting your manual confirmation (0 silent edits).';
+
+        cards.push(`<article class="cc-audit-card cc-audit-card--amber" data-nr-id="${nr.id}">
+          <div class="cc-audit-card-head">
+            <span class="cc-status-badge cc-status-badge--amber">${SVG_ICONS.alert} Needs Review — Possible match found; confirm manually</span>
+            <span class="cc-sub-tag">${escapeHtml(nr.subTag)}</span>
+          </div>
+          <div class="cc-snippet-box"><strong>Highlighted Sentence (Paragraph ${nr.paragraph}):</strong> &ldquo;${nr.highlightedHtml}&rdquo;</div>
+          ${nr.candidateRef ? `<div class="cc-snippet-box cc-snippet-box--serif"><strong>Closest Bibliography Candidate:</strong> ${renderCitationHtml(nr.candidateRef)}</div>` : ''}
+          <p class="cc-helper-note">${escapeHtml(nr.reason)}</p>
+          <div class="cc-review-actions">
+            <button type="button" class="cc-toggle-btn cc-toggle-btn--confirm" data-nr-action="confirm" data-nr-target="${nr.id}" aria-pressed="${decision === 'confirmed' ? 'true' : 'false'}">
+              ${SVG_ICONS.check} Confirm Match
+            </button>
+            <button type="button" class="cc-toggle-btn cc-toggle-btn--flag" data-nr-action="flag" data-nr-target="${nr.id}" aria-pressed="${decision === 'flagged' ? 'true' : 'false'}">
+              ${SVG_ICONS.xCircle} Flag as Missing
+            </button>
+            <span class="cc-helper-note" style="margin:0;">${escapeHtml(feedbackText)}</span>
+          </div>
+        </article>`);
+      });
+    }
+
+    // 3. Format Check (Slate)
+    if (activeFilter === 'all' || activeFilter === 'format') {
+      report.formatWarnings.forEach((fw) => {
+        cards.push(`<article class="cc-audit-card cc-audit-card--slate">
+          <div class="cc-audit-card-head">
+            <span class="cc-status-badge cc-status-badge--slate">${SVG_ICONS.info} Format Check</span>
+            <span class="cc-sub-tag">${escapeHtml(fw.subTag)} &middot; ${escapeHtml(fw.location)}</span>
+          </div>
+          <div class="cc-snippet-box">
+            <strong>Detected:</strong> <code>${escapeHtml(fw.original)}</code> &rarr; <strong>Recommended:</strong> <code>${escapeHtml(fw.suggestion)}</code>
+          </div>
+          <p class="cc-helper-note">${escapeHtml(fw.ruleExplanation)}</p>
+        </article>`);
+      });
+    }
+
+    // 4. Matched Pairs (Emerald)
+    if (activeFilter === 'all' || activeFilter === 'matched') {
+      report.matchedPairs.forEach((mp) => {
+        cards.push(`<article class="cc-audit-card cc-audit-card--emerald">
+          <div class="cc-audit-card-head">
+            <span class="cc-status-badge cc-status-badge--emerald">${SVG_ICONS.check} Matched</span>
+            <span class="cc-sub-tag">Paragraph ${mp.paragraph} &harr; Entry #${mp.refIndex + 1}</span>
+          </div>
+          <div class="cc-snippet-box cc-snippet-box--serif">
+            <code>${escapeHtml(mp.inText)}</code> &harr; ${renderCitationHtml(mp.refEntry)}
+          </div>
+        </article>`);
+      });
+    }
+
+    if (cards.length === 0) {
+      cards.push(`<div class="cc-audit-card cc-audit-card--emerald">
+        <strong>No items in this filter view.</strong> Switch filter tabs above or inspect your 0.5&quot; Hanging-Indent Paper Preview.
+      </div>`);
+    }
+
+    resultsContainer.innerHTML = `
+      <div class="cc-output-header" style="margin-bottom:10px;">
+        <strong style="font-size:0.95rem;">Bidirectional Audit Summary (${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'})</strong>
+        <div class="cc-btn-row">
+          <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-view-switch="paper">
+            Preview 0.5&quot; Hanging-Indent Page &amp; .docx
+          </button>
+        </div>
+      </div>
+
+      <div class="cc-summary-strip" style="margin-bottom:10px;">
+        <div class="cc-summary-pill cc-summary-pill--emerald">
+          <span class="cc-summary-count">${matchedCount}</span>
+          <span class="cc-summary-label">Matched</span>
+        </div>
+        <div class="cc-summary-pill cc-summary-pill--crimson">
+          <span class="cc-summary-count">${missingCount}</span>
+          <span class="cc-summary-label">Action Needed: Missing</span>
+        </div>
+        <div class="cc-summary-pill cc-summary-pill--amber">
+          <span class="cc-summary-count">${pendingReviewCount}</span>
+          <span class="cc-summary-label">Needs Review</span>
+        </div>
+        <div class="cc-summary-pill cc-summary-pill--slate">
+          <span class="cc-summary-count">${formatCount}</span>
+          <span class="cc-summary-label">Format Check</span>
+        </div>
+      </div>
+
+      <div class="cc-filter-bar" role="group" aria-label="Filter Audit Diagnostic Cards">
+        <button type="button" class="cc-filter-chip" data-audit-filter="all" aria-pressed="${activeFilter === 'all'}">All (${cards.length})</button>
+        <button type="button" class="cc-filter-chip" data-audit-filter="missing" aria-pressed="${activeFilter === 'missing'}">Missing (${report.orphanInText.length + report.uncitedReferences.length})</button>
+        <button type="button" class="cc-filter-chip" data-audit-filter="review" aria-pressed="${activeFilter === 'review'}">Needs Review (${report.needsReview.length})</button>
+        <button type="button" class="cc-filter-chip" data-audit-filter="format" aria-pressed="${activeFilter === 'format'}">Format Check (${report.formatWarnings.length})</button>
+        <button type="button" class="cc-filter-chip" data-audit-filter="matched" aria-pressed="${activeFilter === 'matched'}">Matched (${report.matchedPairs.length})</button>
+      </div>
+
+      <div class="cc-card-stack">
+        ${cards.join('')}
+      </div>
+
+      <div class="cc-optin-strip" style="margin-top:14px;">
+        <div class="cc-optin-copy">
+          <strong style="color:var(--cc-brand-hover);">Opt-In Registry Lookup Only:</strong> Clicking &ldquo;Verify DOIs via Crossref&rdquo; sends ONLY extracted DOIs or citation titles (never your essay body) directly from your browser to public Crossref and OpenAlex APIs (max 50/run).
+        </div>
+        <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-run-optin-verify="true">
+          Verify DOIs via Crossref
+        </button>
+      </div>
+    `;
+  }
+
+  resultsContainer?.addEventListener('click', async (e) => {
+    const sampleTrigger = e.target.closest('[data-empty-load-sample]');
+    if (sampleTrigger) {
+      loadSampleBtn?.click();
+      return;
+    }
+
+    const filterBtn = e.target.closest('[data-audit-filter]');
+    if (filterBtn) {
+      activeFilter = filterBtn.getAttribute('data-audit-filter');
+      renderCheckerRightPane();
+      return;
+    }
+
+    const viewBtn = e.target.closest('[data-view-switch]');
+    if (viewBtn) {
+      activeRightView = viewBtn.getAttribute('data-view-switch');
+      renderCheckerRightPane();
+      return;
+    }
+
+    const nrBtn = e.target.closest('[data-nr-action]');
+    if (nrBtn) {
+      const action = nrBtn.getAttribute('data-nr-action');
+      const targetId = nrBtn.getAttribute('data-nr-target');
+      const current = manualReviewDecisions.get(targetId);
+      if (action === 'confirm') {
+        manualReviewDecisions.set(targetId, current === 'confirmed' ? '' : 'confirmed');
+      } else {
+        manualReviewDecisions.set(targetId, current === 'flagged' ? '' : 'flagged');
+      }
+      renderCheckerRightPane();
+      return;
+    }
+
+    if (e.target.closest('[data-run-optin-verify]')) {
+      runOptInRegistryVerify();
+      return;
+    }
+
+    const retryBtn = e.target.closest('[data-retry-reg-idx]');
+    if (retryBtn) {
+      const idx = parseInt(retryBtn.getAttribute('data-retry-reg-idx'), 10);
+      const parsed = parseBibliographyEntries(refInput?.value || '', activeStyle);
+      if (parsed[idx]) {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Retrying...';
+        const updated = await verifySingleReference(parsed[idx]);
+        lastRegistryRows[idx] = updated;
+        renderRegistryView({ wasCapped: false, cacheHits: 0, sawRateLimit: updated.status === 'unavailable' });
+      }
+      return;
+    }
+
+    if (e.target.closest('[data-paper-export-docx]')) {
+      const sorted = alphabetizeCitations(refInput?.value || '', activeStyle);
+      if (sorted.entries.length === 0) {
+        showToast('Paste or load references first before exporting .docx.');
+        return;
+      }
+      downloadDocx(sorted.entries, { style: activeStyle });
+      showToast(`Downloaded ${sorted.entries.length}-entry ${activeStyle === 'mla9' ? 'Works Cited' : 'References'} .docx with 0.5" hanging indents.`);
+      return;
+    }
+
+    if (e.target.closest('[data-paper-copy]')) {
+      const sorted = alphabetizeCitations(refInput?.value || '', activeStyle);
+      if (sorted.entries.length > 0) {
+        await copyRichCitations(sorted.entries, activeStyle);
+        showToast('Copied sorted bibliography with 0.5" hanging indent and preserved italics.');
+      }
+      return;
+    }
+
+    if (e.target.closest('[data-paper-save-wl]')) {
+      const sorted = alphabetizeCitations(refInput?.value || '', activeStyle);
+      if (sorted.entries.length > 0) {
+        const res = addWorkingListBatch(sorted.entries);
+        showToast(`Added ${res.added} entries to your local Working List.`);
+      }
+    }
+  });
+
+  // Load initial pre-populated sample audit so workbench is immediately rich and inspectable above the fold
+  updateCountersAndGuardrails();
+  if ((bodyInput?.value || '').trim()) {
+    executeAudit(false);
+  } else {
+    renderCheckerRightPane();
+  }
+}
+
+function initInlineQuickCite(panelEl) {
+  const doiInput = panelEl.querySelector('#cc-qc-lookup');
+  const lookupBtn = panelEl.querySelector('#cc-qc-lookup-btn');
+  const titleInput = panelEl.querySelector('#cc-qc-title');
+  const authorInput = panelEl.querySelector('#cc-qc-author');
+  const yearInput = panelEl.querySelector('#cc-qc-year');
+  const containerInput = panelEl.querySelector('#cc-qc-container');
+  const previewApa = panelEl.querySelector('#cc-qc-out-apa');
+  const previewMla = panelEl.querySelector('#cc-qc-out-mla');
+  const addBtn = panelEl.querySelector('#cc-qc-add-wl');
+
+  let currentFormatted = null;
+
+  function recompute() {
+    currentFormatted = formatCitationItem({
+      sourceType: 'journal',
+      authors: authorInput?.value || 'Kowalski, T. R.; Mensah, D. A.',
+      year: yearInput?.value || '2025',
+      title: titleInput?.value || 'Sleep regularity and exam recall among commuter undergraduates',
+      containerTitle: containerInput?.value || 'Journal of Campus Learning Research',
+      doi: doiInput?.value || ''
+    });
+    if (previewApa) previewApa.innerHTML = renderCitationHtml(currentFormatted.apa7.reference);
+    if (previewMla) previewMla.innerHTML = renderCitationHtml(currentFormatted.mla9.reference);
+  }
+
+  [titleInput, authorInput, yearInput, containerInput, doiInput].forEach((el) => {
+    el?.addEventListener('input', recompute);
+  });
+
+  lookupBtn?.addEventListener('click', async () => {
+    const q = (doiInput?.value || '').trim();
+    if (!q) {
+      showToast('Enter a DOI, ISBN, or paper title to autofill.');
+      return;
+    }
+    lookupBtn.disabled = true;
+    lookupBtn.textContent = 'Looking up...';
+    try {
+      const res = await smartLookupIdentifier(q);
+      if (res.ok && res.work) {
+        if (titleInput) titleInput.value = res.work.title || '';
+        if (authorInput) {
+          authorInput.value = (res.work.authors || [])
+            .map((a) => (a.literal || (a.given ? `${a.family}, ${a.given}` : a.family)))
+            .join('; ');
+        }
+        if (yearInput) yearInput.value = res.work.issued?.year || '';
+        if (containerInput) containerInput.value = res.work.containerTitle || res.work.publisher || '';
+        recompute();
+        showToast(`Autofilled from ${res.work.provider}${res.fromCache ? ' (7-day cache hit)' : ''}.`);
+      } else {
+        showToast('Not indexed or rate-limited — complete the fields manually below.');
+      }
+    } finally {
+      lookupBtn.disabled = false;
+      lookupBtn.textContent = 'Autofill DOI / ISBN';
+    }
+  });
+
+  addBtn?.addEventListener('click', () => {
+    if (!currentFormatted) recompute();
+    const res = addWorkingListItem({
+      rawApa7: currentFormatted.apa7.reference,
+      rawMla9: currentFormatted.mla9.reference,
+      title: titleInput?.value || 'Quick Citation'
+    });
+    if (res.ok) showToast('Added citation to your local Working Reference List.');
+  });
+
+  recompute();
+}
+
+/* ==========================================================================
+   2. SK-2 Controller: Registry DOI & Hallucination Verifier (/ai-reference-checker)
+   ========================================================================== */
+function initSk2Verifier() {
+  const input = document.getElementById('cc-verify-input');
+  const counter = document.getElementById('cc-verify-counter');
+  const runBtn = document.getElementById('cc-run-verify-btn');
+  const sampleBtn = document.getElementById('cc-verify-sample-btn');
+  const stopBtn = document.getElementById('cc-stop-verify-btn');
+  const output = document.getElementById('cc-verify-output');
+
+  let abortCtrl = null;
+  let lastRows = [];
+
+  function updateCount() {
+    const count = mergeWrappedBibliographyLines(input?.value || '').length;
+    if (counter) counter.textContent = `${count} / 50 entries per batch`;
+  }
+
+  input?.addEventListener('input', updateCount);
+
+  sampleBtn?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = `Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158.
+
+OpenAI. (2026, February 10). *Study schedule outline prompt* [Generative AI chat]. ChatGPT. https://chatgpt.com
+
+"Fall 2026 Undergraduate Academic Calendar." *State University Registrar*, 15 Aug. 2026, https://registrar.stateu.edu/fall-2026.`;
+    updateCount();
+    showToast('Loaded sample bibliography entries. Click "Verify References Against Crossref" to query live registries.');
+  });
+
+  async function executeBatch() {
+    const lines = mergeWrappedBibliographyLines(input?.value || '');
+    if (lines.length === 0) {
+      showToast('Paste 1 to 50 bibliography entries or DOIs first.');
+      return;
+    }
+    if (abortCtrl) abortCtrl.abort();
+    abortCtrl = new AbortController();
+    if (stopBtn) stopBtn.hidden = false;
+
+    const total = Math.min(lines.length, LIMITS.maxApiBatch);
+    output.innerHTML = `<div class="cc-queue-card">
+      <div class="cc-queue-top">
+        <span id="cc-sk2-prog-text">Checking 0 / ${total} &middot; Local 7-day Cache Hit (0 instant)</span>
+        <span>Polite Queue: DOI &le;3&times;220ms &middot; Title &le;2&times;380ms</span>
+      </div>
+      <div class="cc-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0">
+        <div class="cc-progress-fill" id="cc-sk2-prog-fill" style="width:5%;"></div>
+      </div>
+    </div>`;
+
+    try {
+      const batch = await verifyReferenceBatch(lines, {
+        signal: abortCtrl.signal,
+        onProgress({ completed, total: tot, cacheHits }) {
+          const txt = document.getElementById('cc-sk2-prog-text');
+          const fill = document.getElementById('cc-sk2-prog-fill');
+          if (txt) txt.textContent = `Checking ${completed} / ${tot} · Local 7-day Cache Hit (${cacheHits} instant)`;
+          if (fill) fill.style.width = `${Math.round((completed / Math.max(1, tot)) * 100)}%`;
+        }
+      });
+      lastRows = batch.results;
+      renderSk2Results(batch);
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        showToast('Verification queue paused.');
+      }
+    } finally {
+      if (stopBtn) stopBtn.hidden = true;
+    }
+  }
+
+  function renderSk2Results(batch) {
+    const capHtml = batch.wasCapped
+      ? `<div class="cc-guardrail-notice cc-guardrail-notice--soft" style="margin-bottom:12px;">${SVG_ICONS.info}<div>To respect public Crossref and OpenAlex rate limits for everyone on shared campus networks, batch verification processes up to <strong>50 references per run</strong>. Your first 50 items were checked—run the remaining items in a second batch.</div></div>`
+      : '';
+    const rateHtml = batch.sawRateLimit
+      ? `<div class="cc-guardrail-notice" style="margin-bottom:12px;">${SVG_ICONS.alert}<div>Public registry lookup is temporarily rate-limited on your network (HTTP 429). Cached and completed results are preserved—wait 15 seconds and click <strong>Retry Row</strong>, or edit the pre-filled citation fields manually.</div></div>`
+      : '';
+
+    const vCount = lastRows.filter((r) => r.status === 'verified').length;
+    const mCount = lastRows.filter((r) => r.status === 'mismatch').length;
+    const nCount = lastRows.filter((r) => r.status === 'not_indexed').length;
+    const uCount = lastRows.filter((r) => r.status === 'unavailable').length;
+
+    output.innerHTML = `
+      <div class="cc-summary-strip" style="margin-bottom:12px;">
+        <div class="cc-summary-pill cc-summary-pill--emerald"><span class="cc-summary-count">${vCount}</span><span class="cc-summary-label">Verified Match</span></div>
+        <div class="cc-summary-pill cc-summary-pill--crimson"><span class="cc-summary-count">${mCount}</span><span class="cc-summary-label">DOI Mismatch</span></div>
+        <div class="cc-summary-pill cc-summary-pill--slate"><span class="cc-summary-count">${nCount}</span><span class="cc-summary-label">Not Indexed</span></div>
+        <div class="cc-summary-pill cc-summary-pill--amber"><span class="cc-summary-count">${uCount}</span><span class="cc-summary-label">Rate Limited</span></div>
+      </div>
+      <p class="cc-helper-note" style="margin:0 0 12px;">Checked ${lastRows.length} entries (${batch.cacheHits || 0} served from local 7-day metadata cache).</p>
+      ${capHtml}
+      ${rateHtml}
+      <div class="cc-card-stack">
+        ${lastRows.map((r, i) => renderRegistryCardHtml(r, i)).join('')}
+      </div>
+    `;
+  }
+
+  runBtn?.addEventListener('click', executeBatch);
+  stopBtn?.addEventListener('click', () => abortCtrl?.abort());
+
+  output?.addEventListener('click', async (e) => {
+    const retryBtn = e.target.closest('[data-retry-reg-idx]');
+    if (!retryBtn) return;
+    const idx = parseInt(retryBtn.getAttribute('data-retry-reg-idx'), 10);
+    const parsed = parseBibliographyEntries(input?.value || '', 'apa7');
+    if (parsed[idx]) {
+      retryBtn.disabled = true;
+      retryBtn.textContent = 'Retrying...';
+      lastRows[idx] = await verifySingleReference(parsed[idx]);
+      renderSk2Results({ wasCapped: false, cacheHits: 0, sawRateLimit: lastRows[idx].status === 'unavailable' });
+    }
+  });
+
+  updateCount();
+}
+
+/* ==========================================================================
+   3. SK-3 Controller: Generator Hubs, 6 AI Builders & 4 Digital Media Builders (12 Routes)
+   ========================================================================== */
+function initSk3Generator(mainEl) {
+  const defaultStyleAttr = mainEl.getAttribute('data-default-style') || 'apa7';
+  const preset = mainEl.getAttribute('data-source-preset') || 'journal';
+  let activeStyle = defaultStyleAttr === 'mla9' ? 'mla9' : 'apa7';
+
+  // Determine initial sourceType from route preset
+  const presetToSourceType = {
+    journal: 'journal',
+    website: 'website',
+    book: 'book',
+    report: 'report',
+    ai_unified: 'ai_chat',
+    chatgpt: 'ai_chat',
+    claude: 'ai_chat',
+    gemini: 'ai_chat',
+    perplexity: 'ai_chat',
+    youtube: 'youtube',
+    tiktok: 'tiktok',
+    podcast: 'podcast',
+    reddit: 'reddit'
+  };
+  let activeSourceType = presetToSourceType[preset] || 'journal';
+
+  const form = document.getElementById('cc-gen-form');
+  const styleApaBtn = document.getElementById('cc-gen-style-apa');
+  const styleMlaBtn = document.getElementById('cc-gen-style-mla');
+  const lookupInput = document.getElementById('cc-gen-lookup-input');
+  const lookupBtn = document.getElementById('cc-gen-lookup-btn');
+  const lookupStatus = document.getElementById('cc-gen-lookup-status');
+
+  const outReference = document.getElementById('cc-gen-out-ref');
+  const outSecondaryRefBox = document.getElementById('cc-gen-out-secondary-box');
+  const outSecondaryRef = document.getElementById('cc-gen-out-secondary-ref');
+  const outParen = document.getElementById('cc-gen-out-paren');
+  const outNarr = document.getElementById('cc-gen-out-narr');
+  const outHeading = document.getElementById('cc-gen-paper-heading');
+
+  const copyMainBtn = document.getElementById('cc-gen-copy-btn');
+  const copyParenBtn = document.getElementById('cc-gen-copy-paren');
+  const copyNarrBtn = document.getElementById('cc-gen-copy-narr');
+  const addWlBtn = document.getElementById('cc-gen-add-wl-btn');
+  const exportDocxBtn = document.getElementById('cc-gen-docx-btn');
+
+  let currentItem = null;
+  let currentFormatted = null;
+
+  function syncVisibleFieldGroups() {
+    document.querySelectorAll('[data-source-tab]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-source-tab') === activeSourceType ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-field-for]').forEach((group) => {
+      const allowed = group.getAttribute('data-field-for').split(',');
+      group.hidden = !allowed.includes(activeSourceType) && !allowed.includes('all');
+    });
+
+    // Hide Author field when MLA 9 + AI Chat is active (Strict MLA 9 No-Author Rule!)
+    const mlaNoAuthorNote = document.getElementById('cc-mla-noauthor-banner');
+    const aiCompanyGroup = document.getElementById('cc-field-ai-company-wrap');
+    if (mlaNoAuthorNote) {
+      mlaNoAuthorNote.hidden = !(activeSourceType === 'ai_chat' && activeStyle === 'mla9');
+    }
+    if (aiCompanyGroup) {
+      const lbl = aiCompanyGroup.querySelector('label');
+      if (lbl) {
+        lbl.textContent = activeStyle === 'mla9'
+          ? 'Publisher Organization (MLA 9 omits Author slot)'
+          : 'Corporate Author (APA 7th Creator Organization)';
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-source-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeSourceType = btn.getAttribute('data-source-tab');
+      syncVisibleFieldGroups();
+      recomputePreview();
+    });
+  });
+
+  // Claude Preset Mode Pills (`Standard Chat` | `Public Artifact` | `Claude Code`)
+  document.querySelectorAll('[data-ai-preset-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-ai-preset-mode]').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      const modeVal = btn.getAttribute('data-ai-preset-mode');
+      const aiModeSelect = document.getElementById('cc-f-aimode');
+      if (aiModeSelect) aiModeSelect.value = modeVal;
+      recomputePreview();
+    });
+  });
+
+  // AI Provider selector updates Company, Platform, Model, and Default URL automatically
+  const aiProviderSelect = document.getElementById('cc-f-aiprovider');
+  aiProviderSelect?.addEventListener('change', () => {
+    const info = AI_PROVIDERS[aiProviderSelect.value];
+    if (info) {
+      const compEl = document.getElementById('cc-f-aicompany');
+      const platEl = document.getElementById('cc-f-aiplatform');
+      const modEl = document.getElementById('cc-f-aimodel');
+      const urlEl = document.getElementById('cc-f-url');
+      if (compEl) compEl.value = info.company;
+      if (platEl) platEl.value = info.platform;
+      if (modEl) modEl.value = info.defaultModel;
+      if (urlEl && (!urlEl.value || /chatgpt\.com|claude\.ai|gemini\.google|perplexity\.ai|copilot\.microsoft|notebooklm/i.test(urlEl.value))) {
+        urlEl.value = info.defaultUrl;
+      }
+      recomputePreview();
+    }
+  });
+
+  // Option A Local Media URL Auto-Parsers (ZERO third-party oEmbed requests!)
+  const urlField = document.getElementById('cc-f-url');
+  const urlParseHelper = document.getElementById('cc-local-url-parsed-badge');
+  urlField?.addEventListener('input', () => {
+    const val = urlField.value.trim();
+    if (activeSourceType === 'youtube' && val) {
+      const yt = parseYouTubeUrlLocal(val);
+      const tsInput = document.getElementById('cc-f-timestamp');
+      if (yt.apaTimestamp && tsInput) tsInput.value = yt.apaTimestamp;
+      if (urlParseHelper) {
+        urlParseHelper.hidden = !yt.videoId;
+        urlParseHelper.textContent = yt.videoId
+          ? `Local Regex Parsed: Video ID "${yt.videoId}"${yt.apaTimestamp ? ` · Timestamp ${yt.apaTimestamp} (MLA ${yt.mlaTimestamp})` : ''} · 0 external requests sent.`
+          : '';
+      }
+    } else if (activeSourceType === 'tiktok' && val) {
+      const tk = parseTikTokUrlLocal(val);
+      const handleInput = document.getElementById('cc-f-handle');
+      if (tk.handle && handleInput) handleInput.value = tk.handle;
+      if (urlParseHelper) {
+        urlParseHelper.hidden = !tk.handle;
+        urlParseHelper.textContent = tk.handle
+          ? `Local Regex Parsed: Creator handle "${tk.handle}"${tk.videoId ? ` · Video #${tk.videoId}` : ''} · 0 external requests.`
+          : '';
+      }
+    } else if (activeSourceType === 'reddit' && val) {
+      const rd = parseRedditUrlLocal(val);
+      const titleInput = document.getElementById('cc-f-title');
+      if (rd.titleHint && titleInput && !titleInput.dataset.userEdited) {
+        titleInput.value = rd.titleHint;
+      }
+      if (urlParseHelper) {
+        urlParseHelper.hidden = !rd.subreddit;
+        urlParseHelper.textContent = rd.subreddit
+          ? `Local Regex Parsed: Subreddit "${rd.subreddit}"${rd.postId ? ` · Thread ${rd.postId}` : ''} · 0 external requests.`
+          : '';
+      }
+    }
+    recomputePreview();
+  });
+
+  document.getElementById('cc-f-title')?.addEventListener('input', (e) => {
+    e.target.dataset.userEdited = 'true';
+  });
+
+  // Live 20-Word Counter & 1-Click Truncate Helper for TikTok & Reddit
+  const truncate20Btn = document.getElementById('cc-truncate-20-btn');
+  const word20Badge = document.getElementById('cc-20word-counter');
+
+  function update20WordCounter() {
+    if (!word20Badge) return;
+    const targetInput = activeSourceType === 'tiktok'
+      ? document.getElementById('cc-f-caption')
+      : document.getElementById('cc-f-title');
+    const info = truncateWords(targetInput?.value || '', 20);
+    word20Badge.textContent = `${info.wordCount} / 20 words${info.wasTruncated ? ' (auto-truncated to first 20 words in preview)' : ''}`;
+  }
+
+  truncate20Btn?.addEventListener('click', () => {
+    const targetInput = activeSourceType === 'tiktok'
+      ? document.getElementById('cc-f-caption')
+      : document.getElementById('cc-f-title');
+    if (!targetInput) return;
+    const info = truncateWords(targetInput.value, 20);
+    targetInput.value = info.truncated;
+    recomputePreview();
+    showToast('Truncated caption cleanly to the first 20 words per APA 7 social media rules.');
+  });
+
+  function readFormItem() {
+    const val = (id) => (document.getElementById(id)?.value || '').trim();
+    return {
+      sourceType: activeSourceType,
+      authors: val('cc-f-authors'),
+      date: val('cc-f-date'),
+      year: val('cc-f-year'),
+      title: val('cc-f-title'),
+      containerTitle: val('cc-f-container'),
+      volume: val('cc-f-volume'),
+      issue: val('cc-f-issue'),
+      page: val('cc-f-page'),
+      publisher: val('cc-f-publisher'),
+      edition: val('cc-f-edition'),
+      reportNumber: val('cc-f-reportno'),
+      doi: val('cc-f-doi'),
+      url: val('cc-f-url'),
+      locator: val('cc-f-locator'),
+      // AI specific
+      aiProvider: val('cc-f-aiprovider') || (preset in AI_PROVIDERS ? preset : 'chatgpt'),
+      company: val('cc-f-aicompany'),
+      platform: val('cc-f-aiplatform'),
+      model: val('cc-f-aimodel'),
+      aiMode: val('cc-f-aimode') || 'specific_chat',
+      prompt: val('cc-f-prompt') || val('cc-f-title'),
+      // Media specific
+      channelName: val('cc-f-channel'),
+      timestamp: val('cc-f-timestamp'),
+      handle: val('cc-f-handle'),
+      displayName: val('cc-f-displayname'),
+      caption: val('cc-f-caption'),
+      podcastScope: val('cc-f-podcastscope') || 'episode',
+      host: val('cc-f-host'),
+      episodeNumber: val('cc-f-episodeno'),
+      username: val('cc-f-username'),
+      redditType: val('cc-f-reddittype') || 'post',
+      parentPostTitle: val('cc-f-parentpost')
+    };
+  }
+
+  function recomputePreview() {
+    update20WordCounter();
+    currentItem = readFormItem();
+    currentFormatted = formatCitationItem(currentItem);
+
+    const primary = currentFormatted[activeStyle];
+    const secondaryStyle = activeStyle === 'apa7' ? 'mla9' : 'apa7';
+    const secondary = currentFormatted[secondaryStyle];
+
+    if (outHeading) {
+      outHeading.textContent = activeStyle === 'mla9' ? 'Works Cited' : 'References';
+      outHeading.className = activeStyle === 'mla9'
+        ? 'cc-paper-heading cc-paper-heading--mla'
+        : 'cc-paper-heading cc-paper-heading--apa';
+    }
+    if (outReference) outReference.innerHTML = renderCitationHtml(primary.reference);
+    if (outParen) outParen.textContent = primary.parenthetical;
+    if (outNarr) outNarr.innerHTML = renderCitationHtml(primary.narrative);
+
+    if (outSecondaryRefBox && outSecondaryRef) {
+      outSecondaryRef.innerHTML = renderCitationHtml(secondary.reference);
+      const secLabel = document.getElementById('cc-gen-secondary-style-label');
+      if (secLabel) secLabel.textContent = secondaryStyle === 'mla9' ? 'Simultaneous MLA 9th Works Cited' : 'Simultaneous APA 7th Reference';
+    }
+  }
+
+  styleApaBtn?.addEventListener('click', () => {
+    activeStyle = 'apa7';
+    styleApaBtn.setAttribute('aria-pressed', 'true');
+    styleMlaBtn?.setAttribute('aria-pressed', 'false');
+    syncVisibleFieldGroups();
+    recomputePreview();
+  });
+
+  styleMlaBtn?.addEventListener('click', () => {
+    activeStyle = 'mla9';
+    styleMlaBtn.setAttribute('aria-pressed', 'true');
+    styleApaBtn?.setAttribute('aria-pressed', 'false');
+    syncVisibleFieldGroups();
+    recomputePreview();
+  });
+
+  form?.addEventListener('input', recomputePreview);
+  form?.addEventListener('change', recomputePreview);
+
+  // Smart Opt-In DOI / ISBN / Title Lookup with <=3s Manual Fallback Guarantee
+  lookupBtn?.addEventListener('click', async () => {
+    const q = (lookupInput?.value || '').trim();
+    if (!q) {
+      showToast('Paste a DOI (10.xxxx/...), ISBN-13, or paper title first.');
+      return;
+    }
+
+    lookupBtn.disabled = true;
+    lookupBtn.textContent = 'Searching...';
+    if (lookupStatus) {
+      lookupStatus.hidden = false;
+      lookupStatus.className = 'cc-helper-note';
+      lookupStatus.textContent = 'Querying public Crossref / OpenAlex / Google Books catalog...';
+    }
+
+    // <=3s non-blocking fallback notice timer
+    const slowTimer = setTimeout(() => {
+      const doiEl = document.getElementById('cc-f-doi');
+      if (/10\.\d{4,9}\//.test(q) && doiEl && !doiEl.value) doiEl.value = q;
+      if (lookupStatus) {
+        lookupStatus.textContent =
+          'Campus network lookup is taking >3s — identifier pre-filled below so you can edit manually immediately while lookup finishes.';
+      }
+    }, LIMITS.manualFallbackMs);
+
+    try {
+      const res = await smartLookupIdentifier(q);
+      clearTimeout(slowTimer);
+      if (res.ok && res.work) {
+        const w = res.work;
+        activeSourceType = w.sourceType === 'book' ? 'book' : 'journal';
+        syncVisibleFieldGroups();
+
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined && v !== null) el.value = String(v);
+        };
+        setVal('cc-f-title', w.title);
+        setVal(
+          'cc-f-authors',
+          (w.authors || [])
+            .map((a) => (a.literal || (a.given ? `${a.family}, ${a.given}` : a.family)))
+            .join('; ')
+        );
+        setVal('cc-f-year', w.issued?.year && w.issued.year !== 'n.d.' ? w.issued.year : '');
+        setVal('cc-f-container', w.containerTitle || '');
+        setVal('cc-f-volume', w.volume || '');
+        setVal('cc-f-issue', w.issue || '');
+        setVal('cc-f-page', w.page || '');
+        setVal('cc-f-publisher', w.publisher || '');
+        setVal('cc-f-doi', w.doi || '');
+        setVal('cc-f-url', w.url || '');
+
+        recomputePreview();
+        if (lookupStatus) {
+          lookupStatus.textContent = `Autofilled from ${w.provider}${res.fromCache ? ' (instant 7-day local cache hit)' : ''}. Please glance over proper-noun capitalization.`;
+        }
+      } else {
+        // Pre-fill DOI/title into manual fields cleanly
+        if (res.detectedType === 'doi') {
+          const doiEl = document.getElementById('cc-f-doi');
+          if (doiEl) doiEl.value = res.identifier;
+        } else if (res.detectedType === 'isbn') {
+          activeSourceType = 'book';
+          syncVisibleFieldGroups();
+        } else {
+          const titleEl = document.getElementById('cc-f-title');
+          if (titleEl) titleEl.value = res.identifier;
+        }
+        recomputePreview();
+        if (lookupStatus) {
+          lookupStatus.textContent = res.rateLimited
+            ? 'Public registry lookup is temporarily rate-limited on your network (HTTP 429). Your identifier is pre-filled in the manual form below so you can finish formatting without delay.'
+            : 'Source not indexed in public DOI/ISBN registries — identifier pre-filled in the manual form below.';
+        }
+      }
+    } finally {
+      clearTimeout(slowTimer);
+      lookupBtn.disabled = false;
+      lookupBtn.textContent = 'Autofill';
+    }
+  });
+
+  copyMainBtn?.addEventListener('click', async () => {
+    if (!currentFormatted) recomputePreview();
+    await copyRichCitations([currentFormatted[activeStyle].reference], activeStyle);
+    showToast(`Copied ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} citation with 0.5" hanging indent and italics.`);
+  });
+
+  copyParenBtn?.addEventListener('click', async () => {
+    if (!currentFormatted) recomputePreview();
+    await navigator.clipboard?.writeText(currentFormatted[activeStyle].parenthetical);
+    showToast(`Copied parenthetical citation: ${currentFormatted[activeStyle].parenthetical}`);
+  });
+
+  copyNarrBtn?.addEventListener('click', async () => {
+    if (!currentFormatted) recomputePreview();
+    await navigator.clipboard?.writeText(stripItalicMarkers(currentFormatted[activeStyle].narrative));
+    showToast('Copied narrative in-text citation.');
+  });
+
+  addWlBtn?.addEventListener('click', () => {
+    if (!currentFormatted) recomputePreview();
+    const res = addWorkingListItem({
+      ...currentItem,
+      rawApa7: currentFormatted.apa7.reference,
+      rawMla9: currentFormatted.mla9.reference
+    });
+    if (res.ok) {
+      showToast(`Saved to Working Reference List (${res.state.items.length} / 250).`);
+    } else {
+      showToast('Working List has reached its 250-item local cap — export a .docx backup first.');
+    }
+  });
+
+  exportDocxBtn?.addEventListener('click', () => {
+    if (!currentFormatted) recomputePreview();
+    downloadDocx([currentFormatted[activeStyle].reference], { style: activeStyle });
+    showToast(`Downloaded formatted ${activeStyle === 'mla9' ? 'MLA 9 Works Cited' : 'APA 7 References'} .docx.`);
+  });
+
+  syncVisibleFieldGroups();
+  recomputePreview();
+}
+
+/* ==========================================================================
+   4. SK-4 Controller: Academic AI Disclosure Statement Builder (/ai-disclosure-generator)
+   ========================================================================== */
+function initSk4Disclosure() {
+  const form = document.getElementById('cc-disclosure-form');
+  const outBox = document.getElementById('cc-disclosure-output');
+  const toneBadge = document.getElementById('cc-disclosure-tone-label');
+  const wordBadge = document.getElementById('cc-disclosure-wordcount');
+  const copyBtn = document.getElementById('cc-disclosure-copy-btn');
+
+  let latestText = '';
+
+  function updateDisclosure() {
+    if (!form) return;
+    const tools = Array.from(form.querySelectorAll('input[name="ai_tool"]:checked')).map((el) => el.value);
+    const purposes = Array.from(form.querySelectorAll('input[name="ai_purpose"]:checked')).map((el) => el.value);
+    const tone = form.querySelector('input[name="ai_tone"]:checked')?.value || 'apa_method';
+    const verifiedByHuman = form.querySelector('#cc-disc-human-verify')?.checked !== false;
+    const dateUsed = form.querySelector('#cc-disc-date')?.value || 'Spring 2026';
+
+    const result = generateAiDisclosure({ tools, purposes, tone, verifiedByHuman, dateUsed });
+    latestText = result.text;
+    if (outBox) outBox.textContent = result.text;
+    if (toneBadge) toneBadge.textContent = result.toneLabel;
+    if (wordBadge) wordBadge.textContent = `${result.wordCount} words`;
+  }
+
+  form?.addEventListener('change', updateDisclosure);
+  form?.addEventListener('input', updateDisclosure);
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!latestText) updateDisclosure();
+    await navigator.clipboard?.writeText(latestText);
+    showToast('Copied Academic AI Disclosure Statement to clipboard.');
+  });
+
+  updateDisclosure();
+}
+
+/* ==========================================================================
+   5. SK-5 Controller: Batch BibTeX / DOI / RIS / Hanging Indent / Alphabetizer (5 Routes)
+   ========================================================================== */
+function initSk5Batch(mainEl) {
+  const preset = mainEl.getAttribute('data-source-preset') || 'bibtex';
+  let activeStyle = (mainEl.getAttribute('data-default-style') || 'apa7') === 'mla9' ? 'mla9' : 'apa7';
+
+  const input = document.getElementById('cc-batch-input');
+  const fileInput = document.getElementById('cc-batch-file');
+  const counter = document.getElementById('cc-batch-counter');
+  const styleApaBtn = document.getElementById('cc-batch-style-apa');
+  const styleMlaBtn = document.getElementById('cc-batch-style-mla');
+  const sortCheck = document.getElementById('cc-batch-sort-toggle');
+  const runBtn = document.getElementById('cc-batch-run-btn');
+  const loadWlBtn = document.getElementById('cc-batch-load-wl-btn');
+  const exportDocxBtn = document.getElementById('cc-batch-export-docx');
+  const copyBtn = document.getElementById('cc-batch-copy-btn');
+  const addWlBtn = document.getElementById('cc-batch-add-wl-btn');
+  const paperSlot = document.getElementById('cc-batch-paper-slot');
+  const statusBanner = document.getElementById('cc-batch-status');
+
+  let resolvedDoiItems = [];
+  let currentEntries = [];
+
+  function setStatus(msg, isAlert = false) {
+    if (!statusBanner) return;
+    if (!msg) {
+      statusBanner.hidden = true;
+      return;
+    }
+    statusBanner.hidden = false;
+    statusBanner.className = isAlert ? 'cc-guardrail-notice' : 'cc-guardrail-notice cc-guardrail-notice--soft';
+    statusBanner.innerHTML = `${isAlert ? SVG_ICONS.alert : SVG_ICONS.info}<div>${escapeHtml(msg)}</div>`;
+  }
+
+  function processLocalBatch() {
+    const raw = (input?.value || '').trim();
+    const shouldSort = sortCheck ? sortCheck.checked : true;
+
+    if (preset === 'doi_batch') {
+      const ext = extractDoisFromDirtyText(raw);
+      if (counter) counter.textContent = `${ext.totalDetected} / 50 DOIs detected`;
+      if (resolvedDoiItems.length > 0) {
+        const rawFormatted = resolvedDoiItems.map((w) => formatCitationItem(w)[activeStyle].reference);
+        currentEntries = shouldSort ? alphabetizeCitations(rawFormatted, activeStyle).entries : rawFormatted;
+      } else {
+        currentEntries = [];
+      }
+      if (paperSlot) paperSlot.innerHTML = renderPaperPreviewHtml(currentEntries, activeStyle);
+      return;
+    }
+
+    if (preset === 'bibtex') {
+      const parsed = parseBibtexBatch(raw, { style: activeStyle, alphabetize: shouldSort });
+      currentEntries = parsed.entries;
+      if (counter) counter.textContent = `${parsed.totalDetected} / 200 BibTeX records`;
+      if (parsed.wasCapped) {
+        setStatus(`Each local run supports up to 200 reference entries (detected ${parsed.totalDetected}). Split larger .bib files into batches of 200.`, true);
+      } else if (parsed.disambiguationNotes.length) {
+        setStatus(parsed.disambiguationNotes.join(' '), false);
+      } else {
+        setStatus('', false);
+      }
+    } else if (preset === 'ris') {
+      const parsed = parseRisBatch(raw, { style: activeStyle, alphabetize: shouldSort });
+      currentEntries = parsed.entries;
+      if (counter) counter.textContent = `${parsed.totalDetected} / 200 RIS records`;
+      if (parsed.wasCapped) {
+        setStatus(`Each local run supports up to 200 reference entries (detected ${parsed.totalDetected}).`, true);
+      } else {
+        setStatus('', false);
+      }
+    } else {
+      // `hanging_indent` or `alphabetizer`
+      const lines = mergeWrappedBibliographyLines(raw);
+      if (counter) counter.textContent = `${lines.length} / 200 entries`;
+      if (lines.length > LIMITS.maxAuditRefs) {
+        setStatus(`Each local run supports up to 200 reference entries (detected ${lines.length}). Showing first 200 entries.`, true);
+      } else {
+        setStatus('', false);
+      }
+      const sliced = lines.slice(0, LIMITS.maxAuditRefs);
+      if (shouldSort || preset === 'alphabetizer') {
+        const sorted = alphabetizeCitations(sliced, activeStyle);
+        currentEntries = sorted.entries;
+        if (sorted.disambiguationNotes.length) setStatus(sorted.disambiguationNotes.join(' '), false);
+      } else {
+        currentEntries = sliced;
+      }
+    }
+
+    if (paperSlot) {
+      paperSlot.innerHTML = renderPaperPreviewHtml(currentEntries, activeStyle);
+    }
+  }
+
+  async function resolveBatchDois() {
+    const ext = extractDoisFromDirtyText(input?.value || '');
+    if (ext.dois.length === 0) {
+      showToast('Paste at least one valid DOI (10.xxxx/...) first.');
+      return;
+    }
+
+    if (ext.wasCapped) {
+      setStatus(
+        'To respect public Crossref and OpenAlex rate limits for everyone on shared campus networks, batch verification processes up to 50 references per run. Resolving your first 50 DOIs now.',
+        true
+      );
+    }
+
+    runBtn.disabled = true;
+    resolvedDoiItems = [];
+    let completed = 0;
+    let cacheHits = 0;
+    let failedCount = 0;
+
+    if (paperSlot) {
+      paperSlot.innerHTML = `<div class="cc-queue-card">
+        <div class="cc-queue-top">
+          <span id="cc-doi-prog-txt">Resolving 0 / ${ext.dois.length} DOIs &middot; Cache Hits: 0</span>
+          <span>Polite Queue: &le;3 concurrent &times; 220ms</span>
+        </div>
+        <div class="cc-progress-track"><div class="cc-progress-fill" id="cc-doi-prog-fill" style="width:5%;"></div></div>
+      </div>`;
+    }
+
+    try {
+      const results = await Promise.all(
+        ext.dois.map(async (doi) => {
+          const res = await resolveDoiMetadata(doi);
+          completed++;
+          if (res.fromCache) cacheHits++;
+          if (!res.ok) failedCount++;
+          const txt = document.getElementById('cc-doi-prog-txt');
+          const fill = document.getElementById('cc-doi-prog-fill');
+          if (txt) txt.textContent = `Resolving ${completed} / ${ext.dois.length} DOIs · Cache Hits: ${cacheHits}`;
+          if (fill) fill.style.width = `${Math.round((completed / ext.dois.length) * 100)}%`;
+          return res;
+        })
+      );
+
+      resolvedDoiItems = results.filter((r) => r.ok && r.work).map((r) => r.work);
+      processLocalBatch();
+      if (failedCount > 0) {
+        setStatus(`Resolved ${resolvedDoiItems.length} of ${ext.dois.length} DOIs (${cacheHits} instant cache hits; ${failedCount} unindexed or rate-limited).`, true);
+      } else {
+        setStatus(`Resolved ${resolvedDoiItems.length} DOIs via Crossref Polite Pool / OpenAlex (${cacheHits} instant 7-day cache hits).`, false);
+      }
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  input?.addEventListener('input', () => {
+    if (preset !== 'doi_batch') processLocalBatch();
+    else {
+      const ext = extractDoisFromDirtyText(input.value);
+      if (counter) counter.textContent = `${ext.totalDetected} / 50 DOIs detected`;
+    }
+  });
+
+  sortCheck?.addEventListener('change', processLocalBatch);
+
+  styleApaBtn?.addEventListener('click', () => {
+    activeStyle = 'apa7';
+    styleApaBtn.setAttribute('aria-pressed', 'true');
+    styleMlaBtn?.setAttribute('aria-pressed', 'false');
+    processLocalBatch();
+  });
+
+  styleMlaBtn?.addEventListener('click', () => {
+    activeStyle = 'mla9';
+    styleMlaBtn.setAttribute('aria-pressed', 'true');
+    styleApaBtn?.setAttribute('aria-pressed', 'false');
+    processLocalBatch();
+  });
+
+  fileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > LIMITS.maxDocxBytes) {
+      setStatus('This file is larger than the 10 MB browser-local safety limit. Paste your entries directly below.', true);
+      return;
+    }
+    const text = await file.text();
+    if (input) input.value = text;
+    processLocalBatch();
+    showToast(`Loaded "${file.name}" locally in browser memory (0 bytes uploaded).`);
+  });
+
+  loadWlBtn?.addEventListener('click', () => {
+    const wl = loadWorkingListState();
+    const entries = getFormattedWorkingListEntries({ ...wl, activeStyle });
+    if (entries.length === 0) {
+      showToast('Your Working List is empty — add citations on any builder or paste entries directly.');
+      return;
+    }
+    if (input) input.value = entries.join('\n\n');
+    processLocalBatch();
+    showToast(`Loaded ${entries.length} entries from your Working Reference List.`);
+  });
+
+  runBtn?.addEventListener('click', () => {
+    if (preset === 'doi_batch') {
+      resolveBatchDois();
+    } else {
+      processLocalBatch();
+      if (preset !== 'alphabetizer' && currentEntries.length > 0) {
+        downloadDocx(currentEntries, { style: activeStyle });
+        showToast(`Exported ${currentEntries.length} formatted entries to .docx.`);
+      } else if (currentEntries.length > 0) {
+        showToast(`Alphabetized ${currentEntries.length} entries by ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} rules.`);
+      }
+    }
+  });
+
+  exportDocxBtn?.addEventListener('click', () => {
+    if (currentEntries.length === 0) processLocalBatch();
+    if (currentEntries.length === 0) {
+      showToast('No formatted entries available to export yet.');
+      return;
+    }
+    downloadDocx(currentEntries, { style: activeStyle });
+    showToast(`Downloaded ${currentEntries.length}-entry 0.5" hanging-indent .docx.`);
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (currentEntries.length === 0) processLocalBatch();
+    if (currentEntries.length === 0) {
+      showToast('No formatted entries available to copy yet.');
+      return;
+    }
+    await copyRichCitations(currentEntries, activeStyle);
+    showToast(`Copied ${currentEntries.length} formatted entries with 0.5" hanging indent and italics.`);
+  });
+
+  addWlBtn?.addEventListener('click', () => {
+    if (currentEntries.length === 0) processLocalBatch();
+    if (currentEntries.length === 0) {
+      showToast('No formatted entries to add yet.');
+      return;
+    }
+    const res = addWorkingListBatch(currentEntries);
+    showToast(`Added ${res.added} entries to your local Working Reference List.`);
+  });
+
+  processLocalBatch();
+}
+
+/* ==========================================================================
+   Bootstrap All Active Page Modules
+   ========================================================================== */
+function bootstrapApp() {
+  initWorkingListUi();
+
+  const mainEl = document.getElementById('cc-main');
+  if (!mainEl) return;
+  const skeleton = mainEl.getAttribute('data-skeleton');
+
+  if (skeleton === 'SK-1') initSk1Checker(mainEl);
+  else if (skeleton === 'SK-2') initSk2Verifier(mainEl);
+  else if (skeleton === 'SK-3') initSk3Generator(mainEl);
+  else if (skeleton === 'SK-4') initSk4Disclosure(mainEl);
+  else if (skeleton === 'SK-5') initSk5Batch(mainEl);
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
+  } else {
+    bootstrapApp();
+  }
+}

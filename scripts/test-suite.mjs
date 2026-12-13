@@ -1,0 +1,416 @@
+/**
+ * Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup)
+ * Comprehensive Unit, Integration, Static HTML/SEO/Link Integrity, and P0 Compliance Test Suite.
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  buildDocxBytes,
+  createStoredZip,
+  extractDocumentXmlFromZip,
+  readDocxBuffer
+} from '../src/client/docx-io.js';
+import {
+  SAMPLE_PAPERS,
+  runCitationAudit
+} from '../src/client/audit-engine.js';
+import {
+  alphabetizeCitations,
+  formatCitationItem,
+  truncateWords
+} from '../src/client/citation-engine.js';
+import {
+  extractDoisFromDirtyText,
+  parseBibtexBatch,
+  parseRisBatch
+} from '../src/client/batch-engine.js';
+import { LIMITS } from '../src/client/limits.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const SRC_DIR = path.join(ROOT_DIR, 'src');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+
+const ROUTES_MATRIX = JSON.parse(
+  fs.readFileSync(path.join(SRC_DIR, 'data', 'routes-copy-matrix.json'), 'utf8')
+);
+
+let passed = 0;
+let failed = 0;
+
+async function runTest(name, fn) {
+  try {
+    await fn();
+    passed++;
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    failed++;
+    console.error(`  FAIL  ${name}\n        ${err.stack || err.message}`);
+  }
+}
+
+console.log('[Made by Gemini] Running CitationCheckup 07-frontend Test Suite...\n');
+
+/* ==========================================================================
+   1. OOXML .docx Reader & Writer Tests (docx-io.js)
+   ========================================================================== */
+await runTest('docx-io: buildDocxBytes generates valid OOXML with w:hanging="720" and <w:i/> italics', async () => {
+  const entries = [
+    'Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall. *Journal of Campus Learning*, *19*(2), 142–158.'
+  ];
+  const bytes = buildDocxBytes(entries, { style: 'apa7' });
+  assert.ok(bytes instanceof Uint8Array && bytes.byteLength > 500, 'Expected non-empty .docx bytes');
+
+  const extracted = await extractDocumentXmlFromZip(bytes);
+  assert.ok(extracted.entryNames.includes('word/document.xml'), 'Missing word/document.xml');
+  assert.ok(extracted.entryNames.includes('word/styles.xml'), 'Missing word/styles.xml');
+  assert.ok(extracted.xml.includes('w:hanging="720"'), 'Missing true 0.5" hanging indent w:hanging="720"');
+  assert.ok(extracted.xml.includes('w:left="720"'), 'Missing w:left="720"');
+  assert.ok(extracted.xml.includes('w:line="480"'), 'Missing double spacing w:line="480"');
+  assert.ok(extracted.xml.includes('<w:i/>'), 'Missing italic <w:i/> run');
+  assert.ok(extracted.xml.includes('<w:b/>'), 'APA 7 heading "References" should be bold');
+});
+
+await runTest('docx-io: readDocxBuffer skips word/media/* in O(1) and preserves paragraphs + italics losslessly', async () => {
+  const bodyPara = 'Students should format titles accurately (Kowalski & Mensah, 2025).';
+  const refEntry = 'Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity. *Journal of Campus Learning*, *19*(2), 142–158.';
+
+  const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>${bodyPara}</w:t></w:r></w:p>
+    <w:p><w:r><w:t>References</w:t></w:r></w:p>
+    <w:p>
+      <w:r><w:t xml:space="preserve">Kowalski, T. R., &amp; Mensah, D. A. (2025). Sleep regularity. </w:t></w:r>
+      <w:r><w:rPr><w:i/></w:rPr><w:t>Journal of Campus Learning</w:t></w:r>
+      <w:r><w:t xml:space="preserve">, </w:t></w:r>
+      <w:r><w:rPr><w:i/></w:rPr><w:t>19</w:t></w:r>
+      <w:r><w:t xml:space="preserve">(2), 142–158.</w:t></w:r>
+    </w:p>
+  </w:body>
+</w:document>`;
+
+  const hugeFakeImage = new Uint8Array(64 * 1024).fill(0x89);
+  const zipWithMedia = createStoredZip([
+    { name: 'word/media/huge.png', content: hugeFakeImage },
+    { name: 'word/document.xml', content: docXml }
+  ]);
+
+  const parsed = await readDocxBuffer(zipWithMedia);
+  assert.equal(parsed.skippedMediaCount, 1, 'Expected skippedMediaCount === 1');
+  assert.equal(parsed.detectedHeading, 'References');
+  assert.equal(parsed.detectedStyleHint, 'apa7');
+  assert.equal(parsed.bodyText, bodyPara);
+  assert.equal(parsed.referencesText, refEntry);
+});
+
+await runTest('docx-io: rejects archives exceeding 10 MB safety limit', async () => {
+  const oversized = new Uint8Array(LIMITS.maxDocxBytes + 16);
+  await assert.rejects(() => readDocxBuffer(oversized), (err) => err.code === 'DOCX_SIZE_CAP');
+});
+
+/* ==========================================================================
+   2. Bidirectional Citation Audit Tests (audit-engine.js)
+   ========================================================================== */
+await runTest('audit-engine: APA 7 sample detects Matched, Orphan In-Text, Uncited, Needs Review, and Format Warnings', () => {
+  const report = runCitationAudit(SAMPLE_PAPERS.apa7);
+  assert.equal(report.blockedByHardCap, false);
+  assert.ok(report.matchedPairs.length >= 2, `Expected >=2 matchedPairs, got ${report.matchedPairs.length}`);
+  assert.ok(
+    report.orphanInText.some((o) => /Patel/i.test(o.inText || o.sentence)),
+    'Expected orphan in-text citation (Patel, 2023)'
+  );
+  assert.ok(
+    report.uncitedReferences.some((u) => /Vance/i.test(u.refEntry)),
+    'Expected uncited reference (Vance, 2022)'
+  );
+  assert.ok(
+    report.needsReview.some((nr) => /Kowalsky/i.test(nr.highlightedHtml || nr.reason)),
+    'Expected Needs Review 1-char typo (Kowalsky)'
+  );
+  assert.ok(
+    report.formatWarnings.length >= 2,
+    `Expected >=2 format warnings (& vs and, et al., bare doi), got ${report.formatWarnings.length}`
+  );
+});
+
+await runTest('audit-engine: MLA 9 sample detects Matched, Orphan In-Text, Uncited, Needs Review, and Format Warnings', () => {
+  const report = runCitationAudit(SAMPLE_PAPERS.mla9);
+  assert.equal(report.blockedByHardCap, false);
+  assert.ok(report.matchedPairs.length >= 2, `Expected >=2 MLA matchedPairs, got ${report.matchedPairs.length}`);
+  assert.ok(
+    report.orphanInText.some((o) => /Patel/i.test(o.inText || o.sentence)),
+    'Expected MLA orphan in-text (Patel 34)'
+  );
+  assert.ok(
+    report.uncitedReferences.some((u) => /Vance/i.test(u.refEntry)),
+    'Expected MLA uncited reference (Vance)'
+  );
+  assert.ok(report.needsReview.length >= 1, 'Expected MLA Needs Review card');
+  assert.ok(
+    report.formatWarnings.some((fw) => /Kowalski, p\. 149/i.test(fw.original)),
+    'Expected MLA format warning for (Kowalski, p. 149)'
+  );
+});
+
+/* ==========================================================================
+   3. Citation Formatting & Batch Conversion Tests (citation-engine.js, batch-engine.js)
+   ========================================================================== */
+await runTest('citation-engine: enforces MLA 9 no-author ChatGPT prompt-first & APA 7 [Generative AI chat]', () => {
+  const out = formatCitationItem({
+    sourceType: 'ai_chat',
+    aiProvider: 'chatgpt',
+    company: 'OpenAI',
+    platform: 'ChatGPT',
+    model: 'GPT-4o',
+    date: '2026-02-10',
+    prompt: 'Trace three examples of dramatic irony',
+    url: 'https://chatgpt.com'
+  });
+
+  assert.ok(
+    out.apa7.reference.startsWith('OpenAI. (2026, February 10).') &&
+      out.apa7.reference.includes('[Generative AI chat]'),
+    `Unexpected APA 7 AI format: ${out.apa7.reference}`
+  );
+  assert.ok(
+    out.mla9.reference.startsWith('"Trace three examples of dramatic irony" prompt.') &&
+      out.mla9.reference.includes('*ChatGPT*, model GPT-4o, OpenAI, 10 Feb. 2026'),
+    `Unexpected MLA 9 AI format: ${out.mla9.reference}`
+  );
+});
+
+await runTest('citation-engine: truncates TikTok captions cleanly at 20 words', () => {
+  const longCaption =
+    'One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo';
+  const trunc = truncateWords(longCaption, 20);
+  assert.equal(trunc.wordCount, 22);
+  assert.equal(trunc.wasTruncated, true);
+  assert.equal(trunc.truncated.split(/\s+/).length, 20);
+
+  const tk = formatCitationItem({
+    sourceType: 'tiktok',
+    displayName: 'Study Lab',
+    handle: '@studylab',
+    date: '2026-01-19',
+    caption: longCaption,
+    url: 'https://www.tiktok.com/@studylab/video/123456'
+  });
+  assert.ok(!tk.apa7.reference.includes('twentyone'), 'TikTok APA 7 title should truncate after 20 words');
+});
+
+await runTest('batch-engine: BibTeX parser strips {DNA} braces, decodes TeX accents, and normalizes DOIs', () => {
+  const bib = `@article{muller2025,
+  author = {M{\\"u}ller, Ren{\\'e} and {World Health Organization}},
+  title = {Protection of {DNA} Sequencing in {APA} Labs--A Review},
+  journal = {Journal of Campus Science},
+  year = {2025},
+  volume = {8},
+  pages = {10--22},
+  doi = {10.5555/jcs.2025.8}
+}`;
+  const res = parseBibtexBatch(bib, { style: 'apa7' });
+  assert.equal(res.totalDetected, 1);
+  const entry = res.entries[0];
+  assert.ok(!entry.includes('{') && !entry.includes('}'), `Braces leaked into BibTeX output: ${entry}`);
+  assert.ok(entry.includes('Müller') && entry.includes('René') || entry.includes('R.'), `TeX accent failed: ${entry}`);
+  assert.ok(entry.includes('https://doi.org/10.5555/jcs.2025.8'), `DOI normalization failed: ${entry}`);
+});
+
+await runTest('batch-engine: RIS parser & dirty DOI extractor work locally', () => {
+  const ris = `TY  - JOUR\nAU  - Alvarez, Maria J.\nTI  - Academic writing in digital seminars\nJO  - Writing Review\nPY  - 2024\nDO  - 10.5555/wr.2024.1\nER  -`;
+  const risRes = parseRisBatch(ris, { style: 'apa7' });
+  assert.equal(risRes.totalDetected, 1);
+  assert.ok(risRes.entries[0].includes('Alvarez, M. J. (2024).'));
+
+  const dirty = extractDoisFromDirtyText(
+    'See https://doi.org/10.1038/s41586-020-2649-2, also 10.1126/science.abf1046 and duplicate 10.1038/s41586-020-2649-2.'
+  );
+  assert.equal(dirty.totalDetected, 2);
+});
+
+await runTest('citation-engine: alphabetizeCitations ignores A/An/The & adds 2025a/2025b disambiguation', () => {
+  const sorted = alphabetizeCitations(
+    [
+      'Zeller, A. (2024). *Zebra notes*. Press.',
+      'The Atlantic Group. (2025). *Beta report*. Press.',
+      'Alvarez, M. (2025). *Second study*. Press.',
+      'Alvarez, M. (2025). *First study*. Press.'
+    ],
+    'apa7'
+  );
+  assert.ok(sorted.entries[0].startsWith('Alvarez, M. (2025a).'), `Expected 2025a first, got ${sorted.entries[0]}`);
+  assert.ok(sorted.entries[1].startsWith('Alvarez, M. (2025b).'), `Expected 2025b second, got ${sorted.entries[1]}`);
+  assert.ok(sorted.entries[2].startsWith('The Atlantic Group.'), `Expected "The Atlantic" before Zeller, got ${sorted.entries[2]}`);
+  assert.ok(sorted.entries[3].startsWith('Zeller, A.'), `Expected Zeller last, got ${sorted.entries[3]}`);
+});
+
+/* ==========================================================================
+   4. Compiled dist/ Artifact Verification (28 Routes + 404 + SEO + Links + Compliance)
+   ========================================================================== */
+await runTest('dist/: CSS, 8 JS modules, 28 canonical routes, 404.html, sitemap.xml, robots.txt, _redirects, _headers exist', () => {
+  assert.ok(fs.existsSync(path.join(DIST_DIR, 'assets', 'styles.css')), 'Missing dist/assets/styles.css');
+  const jsDir = path.join(DIST_DIR, 'assets', 'js');
+  const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
+  assert.equal(jsFiles.length, 8, `Expected 8 JS modules in dist/assets/js, found ${jsFiles.length}`);
+
+  for (const r of ROUTES_MATRIX.routes) {
+    const htmlFile = r.path === '/' ? path.join(DIST_DIR, 'index.html') : path.join(DIST_DIR, r.path.slice(1), 'index.html');
+    assert.ok(fs.existsSync(htmlFile), `Missing compiled route HTML: ${htmlFile}`);
+  }
+  assert.ok(fs.existsSync(path.join(DIST_DIR, '404.html')), 'Missing dist/404.html');
+  assert.ok(fs.existsSync(path.join(DIST_DIR, 'sitemap.xml')), 'Missing dist/sitemap.xml');
+  assert.ok(fs.existsSync(path.join(DIST_DIR, 'robots.txt')), 'Missing dist/robots.txt');
+  assert.ok(fs.existsSync(path.join(DIST_DIR, '_redirects')), 'Missing dist/_redirects');
+  assert.ok(fs.existsSync(path.join(DIST_DIR, '_headers')), 'Missing dist/_headers');
+});
+
+await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, internal link integrity, and footer/drawer checks', () => {
+  const validRoutes = new Set(ROUTES_MATRIX.routes.map((r) => r.path));
+  const seenTitles = new Set();
+
+  const filesToCheck = ROUTES_MATRIX.routes.map((r) => ({
+    route: r,
+    file: r.path === '/' ? path.join(DIST_DIR, 'index.html') : path.join(DIST_DIR, r.path.slice(1), 'index.html')
+  }));
+  filesToCheck.push({
+    route: { path: '/404', indexability: 'noindex, nofollow', canonicalUrl: null, toolMode: '404' },
+    file: path.join(DIST_DIR, '404.html')
+  });
+
+  for (const { route, file } of filesToCheck) {
+    const html = fs.readFileSync(file, 'utf8');
+
+    // 1. Strictly 1 <h1>
+    const h1Matches = html.match(/<h1\b[^>]*>/gi) || [];
+    assert.equal(h1Matches.length, 1, `Route ${route.path} has ${h1Matches.length} <h1> elements (expected 1)`);
+
+    // 2. Unique <title>
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    assert.ok(titleMatch && titleMatch[1].trim().length > 0, `Missing <title> on ${route.path}`);
+    assert.ok(!seenTitles.has(titleMatch[1]), `Duplicate <title> "${titleMatch[1]}" on ${route.path}`);
+    seenTitles.add(titleMatch[1]);
+
+    // 3. Robots meta & canonical
+    assert.ok(
+      html.includes(`<meta name="robots" content="${route.indexability}">`),
+      `Robots meta mismatch on ${route.path}`
+    );
+    if (route.canonicalUrl) {
+      assert.ok(
+        html.includes(`<link rel="canonical" href="${route.canonicalUrl}">`),
+        `Canonical URL mismatch on ${route.path}`
+      );
+    }
+
+    // 4. Valid JSON-LD
+    const ldRegex = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi;
+    let ldMatch;
+    while ((ldMatch = ldRegex.exec(html)) !== null) {
+      const parsed = JSON.parse(ldMatch[1]);
+      assert.ok(parsed['@context'] === 'https://schema.org', `Invalid @context in JSON-LD on ${route.path}`);
+      if (parsed['@type'] === 'WebApplication') {
+        assert.equal(parsed.offers?.price, '0', `WebApplication price must be "0" on ${route.path}`);
+        assert.equal(parsed.offers?.priceCurrency, 'USD');
+      }
+    }
+
+    // 5. Internal link integrity (every href="/..." must exist in 28 canonical routes)
+    const hrefRegex = /href="(\/[^"#?]*)(?:[#?][^"]*)?"/g;
+    let hrefMatch;
+    while ((hrefMatch = hrefRegex.exec(html)) !== null) {
+      const target = hrefMatch[1];
+      if (target.startsWith('/assets/')) {
+        const assetPath = path.join(DIST_DIR, target.slice(1));
+        assert.ok(fs.existsSync(assetPath), `Dead asset link ${target} on ${route.path}`);
+      } else {
+        assert.ok(validRoutes.has(target), `Dead internal route link "${target}" found on ${route.path}`);
+      }
+    }
+
+    // 6. Global Drawer, Toast, and 5 Footer Links
+    assert.ok(html.includes('id="cc-working-drawer"'), `Missing Working List drawer on ${route.path}`);
+    assert.ok(html.includes('id="cc-open-drawer-btn"'), `Missing drawer button on ${route.path}`);
+    assert.ok(html.includes('id="cc-global-toast"'), `Missing global toast on ${route.path}`);
+    assert.ok(html.includes('mailto:contact@citationcheckup.com'), `Missing contact mailto on ${route.path}`);
+    for (const reqFooter of ['/methodology', '/about', '/privacy', '/terms', '/cookies']) {
+      assert.ok(html.includes(`href="${reqFooter}"`), `Missing footer link ${reqFooter} on ${route.path}`);
+    }
+
+    // 7. Route-specific interactive hooks
+    if (route.path === '/cookies') {
+      assert.ok(html.includes('data-clear-local-storage="true"'), 'Missing 1-click clear button on /cookies');
+      assert.ok(html.includes('id="cc-cookies-wl-count"'), 'Missing #cc-cookies-wl-count on /cookies');
+      assert.ok(html.includes('id="cc-cookies-clear-status"'), 'Missing #cc-cookies-clear-status on /cookies');
+    }
+    if (route.toolMode === 'ai_verify') {
+      assert.ok(html.includes('id="cc-verify-input"') && html.includes('id="cc-run-verify-btn"'));
+    }
+    if (route.toolMode === 'disclosure') {
+      assert.ok(html.includes('id="cc-disclosure-form"') && html.includes('id="cc-disclosure-output"'));
+    }
+  }
+});
+
+await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-contract.md', () => {
+  const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, 25, `sitemap.xml must contain strictly 25 URLs, got ${locs.length}`);
+  for (const excluded of ['/privacy', '/terms', '/cookies', '/404']) {
+    assert.ok(!locs.some((u) => u.endsWith(excluded)), `sitemap.xml must NOT include ${excluded}`);
+  }
+
+  const redirects = fs.readFileSync(path.join(DIST_DIR, '_redirects'), 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+  assert.equal(redirects.length, 13, `Expected 13 308 redirect rules in _redirects, got ${redirects.length}`);
+  for (const line of redirects) {
+    assert.ok(/\s308$/.test(line), `Redirect rule must end with 308: ${line}`);
+  }
+
+  const headers = fs.readFileSync(path.join(DIST_DIR, '_headers'), 'utf8');
+  assert.ok(headers.includes("script-src 'self'"), 'Missing CSP script-src self in _headers');
+  assert.ok(headers.includes('X-Content-Type-Options: nosniff'), 'Missing nosniff header');
+});
+
+await runTest('P0 Compliance Gate (04-compliance/prohibited-claims.md §5.2): 0 prohibited hits across dist/ & src/', () => {
+  const prohibitedPatterns = [
+    /\b(bypass\s+turnitin|turnitin\s+safe|beat\s+turnitin|undetectable\s+ai|ai\s+humanizer|plagiarism\s+remover|essay\s+writer|fake\s+citation\s+generator|fake\s+source\s+generator|fake\s+citation\s+checker)\b/gi,
+    /\b(quillbot|quillbot\.com)\b/gi,
+    /\b(confirmed\s+fake|fraudulent\s+citation|100%\s+error-?free|guaranteed\s+a\+|zero\s+errors\s+guaranteed)\b/gi,
+    /\b(free\s+forever|unlimited\s+(words|checks|citations|lookups)|official\s+(apa|mla)\s+(checker|generator)|apa[- ]certified|mla[- ]certified|upgrade\s+to\s+pro|3-day\s+pass)\b/gi,
+    /\b(zero\s+network\s+requests\s+ever|never\s+contacts\s+any\s+server|ferpa\s+certified|gdpr\s+certified)\b/gi,
+    /(\{\{BRAND_NAME\}\}|\{\{SITE_DOMAIN\}\}|@gmail\.com|@example\.com)/gi
+  ];
+
+  const hits = [];
+  function scanDir(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) scanDir(full);
+      else if (/\.(html|js|json|css|xml|txt)$/.test(entry.name)) {
+        const content = fs.readFileSync(full, 'utf8');
+        for (const re of prohibitedPatterns) {
+          re.lastIndex = 0;
+          const m = content.match(re);
+          if (m) {
+            hits.push({ file: path.relative(ROOT_DIR, full), matches: m });
+          }
+        }
+      }
+    }
+  }
+
+  scanDir(DIST_DIR);
+  scanDir(SRC_DIR);
+  assert.equal(hits.length, 0, `Prohibited compliance strings detected: ${JSON.stringify(hits)}`);
+});
+
+console.log(`\n[Made by Gemini] Test Summary: ${passed} passed, ${failed} failed.`);
+if (failed > 0) process.exit(1);
