@@ -6,7 +6,7 @@
  * Layer 2: 7-day localStorage (`cc_meta_cache_v1` — public DOI/ISBN metadata ONLY, never essays)
  *          + sessionStorage (`cc_lookup_cache_v1`) + in-flight Promise deduplication.
  * Layer 3: Dual-Rate Polite Queue (Single DOI: <=3 concurrent, >=220ms interval;
- *          Title/ISBN Search: <=2 concurrent, >=380ms interval, <2.65 req/s) + mailto=contact@citationcheckup.com.
+ *          Title/ISBN Search: <=2 concurrent, >=380ms interval, <2.65 req/s) + mailto=support@citationcheckup.com.
  * Layer 4: 3-Source Waterfall Failover:
  *          - DOI: Crossref `/works/{doi}` -> OpenAlex `/works/https://doi.org/{doi}` ($0 Singleton quota)
  *          - Title: Crossref `?query.bibliographic=` -> OpenAlex `?search=`

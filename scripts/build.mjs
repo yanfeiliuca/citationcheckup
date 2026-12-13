@@ -474,7 +474,7 @@ function renderJsonLdScripts(route) {
       '@type': 'Organization',
       name: BRAND_NAME,
       url: ROOT_CANONICAL_URL,
-      email: ROUTES_MATRIX.contactEmail || 'contact@citationcheckup.com',
+      email: ROUTES_MATRIX.contactEmail || 'support@citationcheckup.com',
       description: ROUTES_MATRIX.globalUi.brandTagline
     });
   }

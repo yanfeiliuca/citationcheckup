@@ -5,7 +5,7 @@
   "brandName": "CitationCheckup",
   "siteDomain": "citationcheckup.com",
   "siteUrl": "https://citationcheckup.com",
-  "contactEmail": "contact@citationcheckup.com",
+  "contactEmail": "support@citationcheckup.com",
   "targetMarket": "US / English",
   "commercialPhase1": "Plan A — 100% Free Cold Start (Zero Ads, No Login, No Paywall, $0.0000 Variable Cost)",
   "routeCounts": {
@@ -326,7 +326,7 @@
           "path": "/cookies"
         }
       ],
-      "contactEmail": "contact@citationcheckup.com",
+      "contactEmail": "support@citationcheckup.com",
       "nonAffiliationDisclaimer": "CitationCheckup is an independent citation verification and formatting aid. Not affiliated with or endorsed by APA, MLA, Crossref, OpenAlex, OpenAI, Anthropic, Google, Perplexity, Microsoft, TikTok, or Reddit.",
       "rubricReminder": "Designed to catch common submission mistakes — always verify final citations against your instructor's rubric and official APA 7th or MLA 9th style guidelines."
     },
@@ -3055,7 +3055,7 @@
         },
         {
           "heading": "3. Opt-In Crossref Polite Pool, OpenAlex & Google Books Attribution",
-          "body": "External metadata lookups run only when a user explicitly clicks a DOI/ISBN search or `Verify References` button. At that moment, the browser sends only the extracted DOI, ISBN, or bibliographic title/author string via HTTPS to Crossref REST API (`api.crossref.org` Polite Pool with `mailto=contact@citationcheckup.com`), OpenAlex (`api.openalex.org`), or Google Books (`googleapis.com/books/v1/volumes`). Dual-rate client throttling (max 50 items per batch; `<=3` concurrent / `>=200ms` spacing for single DOIs; `<=2` concurrent / `>=350ms` spacing for bibliographic queries) protects shared university campus networks from HTTP 429 rate limits."
+          "body": "External metadata lookups run only when a user explicitly clicks a DOI/ISBN search or `Verify References` button. At that moment, the browser sends only the extracted DOI, ISBN, or bibliographic title/author string via HTTPS to Crossref REST API (`api.crossref.org` Polite Pool with `mailto=support@citationcheckup.com`), OpenAlex (`api.openalex.org`), or Google Books (`googleapis.com/books/v1/volumes`). Dual-rate client throttling (max 50 items per batch; `<=3` concurrent / `>=200ms` spacing for single DOIs; `<=2` concurrent / `>=350ms` spacing for bibliographic queries) protects shared university campus networks from HTTP 429 rate limits."
         },
         {
           "heading": "4. Why 'Not Indexed in Academic DOI Registries' Never Means 'Fake'",
@@ -3110,7 +3110,7 @@
         },
         {
           "question": "How can instructors or librarians report an edge-case parsing bug?",
-          "answer": "Email a short anonymized sample snippet (never send confidential student records) to `contact@citationcheckup.com` so we can add the pattern to our deterministic regression test suite."
+          "answer": "Email a short anonymized sample snippet (never send confidential student records) to `support@citationcheckup.com` so we can add the pattern to our deterministic regression test suite."
         }
       ],
       "relatedRoutes": [
@@ -3176,7 +3176,7 @@
         },
         {
           "heading": "Contact & Trademark Non-Affiliation Disclaimer",
-          "body": "Questions, library resource inquiries, or parser bug reports: write to `contact@citationcheckup.com` (please do not attach confidential unpublished manuscripts). CitationCheckup is an independent tool and is not affiliated with, endorsed by, or sponsored by the American Psychological Association (APA), the Modern Language Association of America (MLA), Crossref, OpenAlex, OpenAI, Anthropic, Google, Perplexity AI, Microsoft, TikTok, or Reddit."
+          "body": "Questions, library resource inquiries, or parser bug reports: write to `support@citationcheckup.com` (please do not attach confidential unpublished manuscripts). CitationCheckup is an independent tool and is not affiliated with, endorsed by, or sponsored by the American Psychological Association (APA), the Modern Language Association of America (MLA), Crossref, OpenAlex, OpenAI, Anthropic, Google, Perplexity AI, Microsoft, TikTok, or Reddit."
         }
       ],
       "quickAnswer": {
@@ -3214,7 +3214,7 @@
           "parentheticalInText": "(Sorensen 19)",
           "narrativeInText": "Sorensen highlights pre-submission checklists in first-year composition (19)."
         },
-        "ruleNote": "Contact us anytime at contact@citationcheckup.com with feedback from your classroom or writing center."
+        "ruleNote": "Contact us anytime at support@citationcheckup.com with feedback from your classroom or writing center."
       },
       "faqs": [
         {
@@ -3227,7 +3227,7 @@
         },
         {
           "question": "How do I reach the CitationCheckup team?",
-          "answer": "Send an email to `contact@citationcheckup.com`. For your own privacy, please never attach confidential unpublished manuscripts or student grade records to support emails."
+          "answer": "Send an email to `support@citationcheckup.com`. For your own privacy, please never attach confidential unpublished manuscripts or student grade records to support emails."
         }
       ],
       "relatedRoutes": [

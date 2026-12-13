@@ -356,7 +356,7 @@ await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, inte
     assert.ok(html.includes('id="cc-working-drawer"'), `Missing Working List drawer on ${route.path}`);
     assert.ok(html.includes('id="cc-open-drawer-btn"'), `Missing drawer button on ${route.path}`);
     assert.ok(html.includes('id="cc-global-toast"'), `Missing global toast on ${route.path}`);
-    assert.ok(html.includes('mailto:contact@citationcheckup.com'), `Missing contact mailto on ${route.path}`);
+    assert.ok(html.includes('mailto:support@citationcheckup.com'), `Missing contact mailto on ${route.path}`);
     for (const reqFooter of ['/methodology', '/about', '/privacy', '/terms', '/cookies']) {
       assert.ok(html.includes(`href="${reqFooter}"`), `Missing footer link ${reqFooter} on ${route.path}`);
     }

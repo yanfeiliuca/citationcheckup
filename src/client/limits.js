@@ -29,7 +29,7 @@ export const LIMITS = Object.freeze({
     sessionCachePrefix: 'cc_lookup_cache_',
     sessionCache: 'cc_lookup_cache_v1'
   }),
-  politeMailto: 'contact@citationcheckup.com',
+  politeMailto: 'support@citationcheckup.com',
   siteUrl: 'https://citationcheckup.com',
   brandName: 'CitationCheckup'
 });
