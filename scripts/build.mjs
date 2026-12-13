@@ -1978,6 +1978,8 @@ function renderRouteHtml(route) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/assets/js/gtm-init.js?v=${ASSET_VERSIONS.js}"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4P6PBH6"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(route.title)}</title>
@@ -2021,6 +2023,8 @@ function render404Html() {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/assets/js/gtm-init.js?v=${ASSET_VERSIONS.js}"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4P6PBH6"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(nf.title)}</title>
@@ -2160,7 +2164,7 @@ ${indexableRoutes
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

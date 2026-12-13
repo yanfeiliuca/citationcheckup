@@ -272,11 +272,11 @@ await runTest('citation-engine: alphabetizeCitations ignores A/An/The & adds 202
 /* ==========================================================================
    4. Compiled dist/ Artifact Verification (28 Routes + 404 + SEO + Links + Compliance)
    ========================================================================== */
-await runTest('dist/: CSS, 8 JS modules, 28 canonical routes, 404.html, sitemap.xml, robots.txt, _redirects, _headers exist', () => {
+await runTest('dist/: CSS, 9 JS modules, 28 canonical routes, 404.html, sitemap.xml, robots.txt, _redirects, _headers exist', () => {
   assert.ok(fs.existsSync(path.join(DIST_DIR, 'assets', 'styles.css')), 'Missing dist/assets/styles.css');
   const jsDir = path.join(DIST_DIR, 'assets', 'js');
   const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
-  assert.equal(jsFiles.length, 8, `Expected 8 JS modules in dist/assets/js, found ${jsFiles.length}`);
+  assert.equal(jsFiles.length, 9, `Expected 9 JS modules in dist/assets/js, found ${jsFiles.length}`);
 
   for (const r of ROUTES_MATRIX.routes) {
     const htmlFile = r.path === '/' ? path.join(DIST_DIR, 'index.html') : path.join(DIST_DIR, r.path.slice(1), 'index.html');
