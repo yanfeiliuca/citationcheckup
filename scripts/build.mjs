@@ -444,6 +444,7 @@ function getSkeletonForToolMode(toolMode) {
   ) {
     return 'SK-5';
   }
+  if (toolMode === 'template_hub') return 'SK-7';
   return 'SK-6';
 }
 
@@ -1694,6 +1695,145 @@ function renderSk6Reading(route) {
 }
 
 /* ==========================================================================
+   SK-7: Free APA 7 & MLA 9 Word Templates (.docx) + 2026 AI Citation Cheat Sheet (Link-Magnet)
+   ========================================================================== */
+function renderSk7TemplateHub() {
+  const cheatRows = [
+    {
+      source: 'ChatGPT (OpenAI)',
+      apa: 'OpenAI. (2026, Month Day). *Prompt description* [Generative AI chat]. ChatGPT. https://chatgpt.com',
+      mla: '"Prompt description" prompt. *ChatGPT*, model GPT-4o, OpenAI, Day Mon. 2026, chatgpt.com.',
+      link: '/cite-chatgpt-apa'
+    },
+    {
+      source: 'Claude (Anthropic)',
+      apa: 'Anthropic. (2026, Month Day). *Prompt description* [Generative AI chat]. Claude. https://claude.ai',
+      mla: '"Prompt description" prompt. *Claude*, Anthropic, Day Mon. 2026, claude.ai.',
+      link: '/cite-claude-apa'
+    },
+    {
+      source: 'Gemini (Google)',
+      apa: 'Google. (2026, Month Day). *Prompt description* [Generative AI chat]. Gemini. https://gemini.google.com',
+      mla: '"Prompt description" prompt. *Gemini*, Google, Day Mon. 2026, gemini.google.com.',
+      link: '/cite-gemini-apa'
+    },
+    {
+      source: 'Perplexity AI',
+      apa: 'Perplexity AI. (2026, Month Day). *Query description* [Generative AI answer]. Perplexity. https://www.perplexity.ai',
+      mla: '"Query description" prompt. *Perplexity*, Perplexity AI, Day Mon. 2026, perplexity.ai.',
+      link: '/cite-perplexity-apa'
+    },
+    {
+      source: 'YouTube Video',
+      apa: 'Channel Name. (2026, Month Day). *Video title* [Video]. YouTube. https://www.youtube.com/watch?v=ID',
+      mla: '"Video Title." *YouTube*, uploaded by Channel Name, Day Mon. 2026, youtube.com/watch?v=ID.',
+      link: '/cite-youtube-apa'
+    },
+    {
+      source: 'TikTok Video',
+      apa: 'Display Name [@handle]. (2026, Month Day). *First 20 words of caption* [Video]. TikTok. URL',
+      mla: 'Display Name (@handle). "First 20 words of caption." *TikTok*, Day Mon. 2026, URL.',
+      link: '/cite-tiktok-apa'
+    },
+    {
+      source: 'Podcast Episode',
+      apa: 'Host, A. A. (Host). (2026, Month Day). Episode title (No. 42) [Audio podcast episode]. In *Show Title*. Publisher.',
+      mla: '"Episode Title." *Show Title*, hosted by A. A. Host, Publisher, Day Mon. 2026, URL.',
+      link: '/cite-podcast-apa'
+    },
+    {
+      source: 'Reddit Post',
+      apa: 'Username. (2026, Month Day). *Post title* [Online forum post]. Reddit. https://www.reddit.com/r/sub/...',
+      mla: 'Username. "Post Title." *Reddit*, Day Mon. 2026, reddit.com/r/sub/....',
+      link: '/cite-reddit-apa'
+    }
+  ];
+
+  const resourceHtmlSnippet = '<a href="https://citationcheckup.com/free-apa-mla-word-template">Free APA 7 &amp; MLA 9 Word Templates (.docx) &amp; 2026 AI Citation Cheat Sheet — CitationCheckup</a>';
+
+  return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="Free Word Templates and 2026 Citation Cheat Sheet">
+      <div class="cc-container">
+        <div class="cc-examples-grid" style="gap:24px;">
+          <article class="cc-minimal-card" style="padding:28px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:12px;">APA 7th Edition &middot; Ready for Word &amp; Google Docs</span>
+            <h2 style="font-family:var(--cc-font-editorial);font-size:1.5rem;font-weight:500;margin:0 0 10px;color:#1B1C1A;">APA 7 References Word Template (.docx)</h2>
+            <p class="cc-helper-note" style="margin:0 0 16px;font-size:0.9rem;color:#45464C;">
+              US Letter &middot; 1&quot; margins &middot; Times New Roman 12pt &middot; Double-spaced &middot; Centered <strong>Bold References</strong> &middot; True 0.5&quot; hanging indent (<code>w:hanging=&quot;720&quot;</code>) with replaceable Journal + 2026 ChatGPT examples.
+            </p>
+            <button type="button" class="cc-pill-cta" id="cc-dl-apa-template">
+              ${ICONS.download}
+              <span>Download APA 7 .docx Template</span>
+            </button>
+          </article>
+
+          <article class="cc-minimal-card" style="padding:28px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:12px;">MLA 9th Edition &middot; Ready for Word &amp; Google Docs</span>
+            <h2 style="font-family:var(--cc-font-editorial);font-size:1.5rem;font-weight:500;margin:0 0 10px;color:#1B1C1A;">MLA 9 Works Cited Word Template (.docx)</h2>
+            <p class="cc-helper-note" style="margin:0 0 16px;font-size:0.9rem;color:#45464C;">
+              US Letter &middot; 1&quot; margins &middot; Times New Roman 12pt &middot; Double-spaced &middot; Centered plain <strong>Works Cited</strong> &middot; True 0.5&quot; hanging indent (<code>w:hanging=&quot;720&quot;</code>) with replaceable Journal + 2026 MLA AI prompt examples.
+            </p>
+            <button type="button" class="cc-pill-cta" id="cc-dl-mla-template" style="background:#1D4ED8;border-color:#1D4ED8;">
+              ${ICONS.download}
+              <span>Download MLA 9 .docx Template</span>
+            </button>
+          </article>
+        </div>
+
+        <p class="cc-card-privacy" style="margin-top:18px;">
+          ${ICONS.lock}
+          <span>Generated 100% locally in your browser &middot; Zero signup &middot; Zero macros &middot; Free to share on university LibGuides &amp; syllabi</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="cc-section" id="cc-ai-cheat-sheet">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>2026 APA 7th vs. MLA 9th AI &amp; Digital Media Citation Cheat Sheet</h2>
+          <p>Quick-reference formatting patterns for generative AI tools and modern digital sources. Click any source to open its interactive citation builder.</p>
+        </div>
+        <div class="cc-table-scroll">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th scope="col">Source Type</th>
+                <th scope="col">APA 7th Edition Pattern</th>
+                <th scope="col">MLA 9th Edition Pattern</th>
+                <th scope="col">Interactive Builder</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cheatRows
+                .map(
+                  (row) => `<tr>
+                <td><strong>${escapeHtml(row.source)}</strong></td>
+                <td style="font-family:var(--cc-font-serif);font-size:0.9rem;">${renderInlineMarkdown(row.apa)}</td>
+                <td style="font-family:var(--cc-font-serif);font-size:0.9rem;">${renderInlineMarkdown(row.mla)}</td>
+                <td><a href="${escapeHtml(row.link)}">Open Builder &rarr;</a></td>
+              </tr>`
+                )
+                .join('\n              ')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="cc-section" style="padding-top:0;">
+      <div class="cc-container">
+        <div class="cc-minimal-callout" style="max-width:none;">
+          <p class="cc-minimal-callout-title">For Librarians, Writing Centers &amp; Course Syllabi: Link This Free Resource</p>
+          <p class="cc-minimal-callout-desc">You are welcome to link directly to <code>https://citationcheckup.com/free-apa-mla-word-template</code> on university LibGuides, Canvas/Blackboard modules, or student writing blogs. No login or paywall is ever required.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <code id="cc-resource-embed-code" style="flex:1;min-width:260px;padding:10px 12px;background:#FFFFFF;border:1px solid #C6C6CD;border-radius:8px;font-size:0.78rem;overflow-x:auto;">${escapeHtml(resourceHtmlSnippet)}</code>
+            <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-copy-resource-html">Copy HTML Link</button>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
    Zone 3: Below-the-Fold Frozen SEO / GEO Content Sections
    ========================================================================== */
 function renderBelowTheFoldSections(route) {
@@ -1969,6 +2109,7 @@ function renderRouteHtml(route) {
   else if (skeleton === 'SK-3') workbenchHtml = renderSk3Generator(route);
   else if (skeleton === 'SK-4') workbenchHtml = renderSk4Disclosure(route);
   else if (skeleton === 'SK-5') workbenchHtml = renderSk5Batch(route);
+  else if (skeleton === 'SK-7') workbenchHtml = renderSk7TemplateHub(route);
   else workbenchHtml = renderSk6Reading(route);
 
   const belowFoldHtml = renderBelowTheFoldSections(route);

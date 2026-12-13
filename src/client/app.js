@@ -1821,6 +1821,51 @@ function initSk5Batch(mainEl) {
 }
 
 /* ==========================================================================
+   6. SK-7 Controller: Free APA 7 & MLA 9 Word Templates + 2026 Cheat Sheet
+   ========================================================================== */
+function initSk7TemplateHub() {
+  const apaBtn = document.getElementById('cc-dl-apa-template');
+  const mlaBtn = document.getElementById('cc-dl-mla-template');
+  const copyHtmlBtn = document.getElementById('cc-copy-resource-html');
+  const embedCodeEl = document.getElementById('cc-resource-embed-code');
+
+  const apaTemplateEntries = [
+    'Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902',
+    'OpenAI. (2026, February 10). *Study schedule outline prompt* [Generative AI chat]. ChatGPT. https://chatgpt.com',
+    'World Health Organization. (2025, October 14). *Campus sleep hygiene and student mental health framework*. https://www.who.int/publications/campus-sleep'
+  ];
+
+  const mlaTemplateEntries = [
+    'Kowalski, Thomas R., and David A. Mensah. "Sleep Regularity and Exam Recall among Commuter Undergraduates." *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–158, https://doi.org/10.5555/jclr.2025.1902.',
+    '"Summarize three spaced-repetition study schedules for commuter undergraduates" prompt. *ChatGPT*, model GPT-4o, OpenAI, 10 Feb. 2026, chatgpt.com.',
+    'World Health Organization. *Campus Sleep Hygiene and Student Mental Health Framework*. 14 Oct. 2025, www.who.int/publications/campus-sleep.'
+  ];
+
+  apaBtn?.addEventListener('click', () => {
+    downloadDocx(apaTemplateEntries, { style: 'apa7', filename: 'APA-7-References-Template-CitationCheckup.docx' });
+    trackToolEvent('cc_docx_export', { style: 'apa7', entry_count: apaTemplateEntries.length, source: 'template_hub' });
+    showToast('Downloaded APA 7th Edition References .docx template (true 0.5" hanging indent).');
+  });
+
+  mlaBtn?.addEventListener('click', () => {
+    downloadDocx(mlaTemplateEntries, { style: 'mla9', filename: 'MLA-9-Works-Cited-Template-CitationCheckup.docx' });
+    trackToolEvent('cc_docx_export', { style: 'mla9', entry_count: mlaTemplateEntries.length, source: 'template_hub' });
+    showToast('Downloaded MLA 9th Edition Works Cited .docx template (true 0.5" hanging indent).');
+  });
+
+  copyHtmlBtn?.addEventListener('click', async () => {
+    const snippet = embedCodeEl?.textContent?.trim() || '';
+    if (!snippet) return;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      showToast('Copied HTML resource link for LibGuides or syllabi.');
+    } catch {
+      showToast('Select and copy the HTML link code on the left.');
+    }
+  });
+}
+
+/* ==========================================================================
    Bootstrap All Active Page Modules
    ========================================================================== */
 function bootstrapApp() {
@@ -1835,6 +1880,7 @@ function bootstrapApp() {
   else if (skeleton === 'SK-3') initSk3Generator(mainEl);
   else if (skeleton === 'SK-4') initSk4Disclosure(mainEl);
   else if (skeleton === 'SK-5') initSk5Batch(mainEl);
+  else if (skeleton === 'SK-7') initSk7TemplateHub();
 }
 
 if (typeof document !== 'undefined') {

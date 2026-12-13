@@ -379,7 +379,7 @@ await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, inte
 await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-contract.md', () => {
   const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 25, `sitemap.xml must contain strictly 25 URLs, got ${locs.length}`);
+  assert.equal(locs.length, 26, `sitemap.xml must contain strictly 26 URLs, got ${locs.length}`);
   for (const excluded of ['/privacy', '/terms', '/cookies', '/404']) {
     assert.ok(!locs.some((u) => u.endsWith(excluded)), `sitemap.xml must NOT include ${excluded}`);
   }

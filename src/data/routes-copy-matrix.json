@@ -134,6 +134,10 @@
           {
             "label": "Reference List Alphabetizer (A–Z)",
             "path": "/apa-citation-alphabetizer"
+          },
+          {
+            "label": "Free APA 7 & MLA 9 Word Templates (.docx)",
+            "path": "/free-apa-mla-word-template"
           }
         ]
       },
@@ -3391,6 +3395,93 @@
           "path": "/terms",
           "anchorText": "Terms of Use",
           "relation": "lateral"
+        }
+      ]
+    },
+    {
+      "path": "/free-apa-mla-word-template",
+      "group": "batch_format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/free-apa-mla-word-template",
+      "toolMode": "template_hub",
+      "defaultStyle": "dual",
+      "sourcePreset": "word_template",
+      "schemaTypes": [
+        "WebPage",
+        "SoftwareApplication",
+        "FAQPage"
+      ],
+      "title": "Free APA 7 & MLA 9 Word Templates (.docx) + 2026 AI Citation Cheat Sheet | CitationCheckup",
+      "metaDescription": "Download free, clean APA 7th References and MLA 9th Works Cited Word templates (.docx) with true 0.5-inch hanging indents, plus a 2026 AI & media citation quick reference table. Zero signup.",
+      "h1": "Free APA 7 & MLA 9 Word Templates (.docx) & 2026 AI Citation Cheat Sheet",
+      "heroBadge": "Free Open Academic Resource · Zero Signup · 100% Browser-Local",
+      "heroSubtitle": "Download clean, publication-ready Microsoft Word (.docx) bibliography templates with true 0.5-inch hanging indents, double spacing, and Times New Roman 12pt—plus a 2026 quick-reference cheat sheet for citing ChatGPT, Claude, Gemini, Perplexity, YouTube, and TikTok.",
+      "primaryCta": "Download APA 7 .docx Template",
+      "secondaryCta": "Download MLA 9 .docx Template",
+      "secondaryCtas": [
+        "Download MLA 9 .docx Template",
+        "Check Existing Paper Citations"
+      ],
+      "workbenchUi": {},
+      "quickAnswer": {
+        "heading": "What Formatting Specifications Are Built Into These Free Word Templates?",
+        "summary": "Both `.docx` templates are generated directly in your browser using standard OpenXML (`word/document.xml`) with US Letter 1-inch margins, Times New Roman 12pt font, double spacing (`2.0` / `480` twips), and a true `0.5-inch` hanging indent (`720` twips) so entries wrap cleanly in Microsoft Word, Google Docs, and LibreOffice.",
+        "apa7Formula": "Centered **Bold** `References` heading · Alphabetical by author surname · `0.5\"` hanging indent · Double-spaced · Active `https://doi.org/...` links",
+        "mla9Formula": "Centered plain `Works Cited` heading · Alphabetical by author or title · `0.5\"` hanging indent · Double-spaced · Period at end of every entry"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Pick APA 7th or MLA 9th Template",
+          "body": "Click either download button above to generate a fresh, malware-free `.docx` file locally in browser memory—zero account or email required."
+        },
+        {
+          "step": "2",
+          "title": "Replace the Two Sample Entries",
+          "body": "Open the template in Microsoft Word or Google Docs and type or paste over the pre-formatted journal and 2026 AI chat examples without breaking the 0.5-inch hanging indent."
+        },
+        {
+          "step": "3",
+          "title": "Run a Final Pre-Submission Check",
+          "body": "Before turning in your paper, drop your finished `.docx` into our free local Citation Checker to verify every in-text citation matches your bibliography."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "q": "Are these APA 7 and MLA 9 Word templates really free to download and share on university LibGuides?",
+          "a": "Yes. Both `.docx` templates and the 2026 AI Citation Cheat Sheet are 100% free with zero signup, zero ads, and zero paywalls. University writing centers, librarians, instructors, and students may freely link to this page in LibGuides or course syllabi."
+        },
+        {
+          "q": "Do the downloaded .docx files work in Google Docs and Pages as well as Microsoft Word?",
+          "a": "Yes. Because the files use standard OOXML indentation (`w:left=\"720\" w:hanging=\"720\"`) and double-spacing properties, they preserve the 0.5-inch hanging indent and italics when opened in Microsoft Word, Google Docs, Apple Pages, and LibreOffice Writer."
+        },
+        {
+          "q": "Why does the APA 7 template bold the References heading while the MLA 9 template does not?",
+          "a": "APA 7th edition specifies a centered, bold **References** label at the top of a new page. MLA 9th edition specifies a centered, plain (unbolded, unitalicized) Works Cited label."
+        },
+        {
+          "q": "How do I cite ChatGPT, Claude, Gemini, or Perplexity in 2026?",
+          "a": "In APA 7th edition, treat the AI developer as the author (e.g., OpenAI, Anthropic, Google, Perplexity AI) with the exact date and `[Generative AI chat]` descriptor. In MLA 9th edition, start with the quoted prompt description rather than listing the AI tool as an author. Always follow your instructor's course syllabus."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "label": "APA 7 & MLA 9 Citation Checker",
+          "path": "/citation-checker"
+        },
+        {
+          "label": "AI Citation Generator (ChatGPT, Claude, Gemini)",
+          "path": "/ai-citation-generator"
+        },
+        {
+          "label": "AI Disclosure Statement Generator",
+          "path": "/ai-disclosure-generator"
+        },
+        {
+          "label": "Hanging Indent Formatter",
+          "path": "/apa-hanging-indent-generator"
         }
       ]
     }
