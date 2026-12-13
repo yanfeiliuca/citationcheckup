@@ -11,6 +11,7 @@
  * - `dist/robots.txt`, `dist/_redirects` (13 `308` permanent redirects), `dist/_headers` (CSP & security headers)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -631,7 +632,7 @@ function renderSk1Workbench(route) {
   const dropLabel = route.workbenchUi?.docxDropLabel || 'Drop your .docx draft here (up to 10 MB — parsed 100% in browser memory) or paste text below';
   const bodyPlaceholder = route.workbenchUi?.bodyBoxPlaceholder || 'Paste your paper body paragraphs here (up to 20,000 words)...';
   const refPlaceholder = route.workbenchUi?.refBoxPlaceholder || 'Paste your APA 7 References or MLA 9 Works Cited list here (up to 200 entries)...';
-  const sampleBtnLabel = route.workbenchUi?.sampleButtonLabel || 'Load Sample Draft (With Intentional Mismatches)';
+  const sampleBtnLabel = 'Try Sample Paper';
   const checklistPills = Array.isArray(route.workbenchUi?.checksChecklist)
     ? `<ul class="cc-pill-list">${route.workbenchUi.checksChecklist
         .map((c) => `<li class="cc-pill-item">${escapeHtml(c)}</li>`)
@@ -2017,7 +2018,7 @@ function renderRouteHtml(route) {
   <meta property="og:title" content="${escapeHtml(route.title)}">
   <meta property="og:description" content="${escapeHtml(route.metaDescription)}">
   <meta property="og:url" content="${escapeHtml(route.canonicalUrl)}">
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_VERSIONS.css}">
 ${jsonLdHtml}
 </head>
 <body>
@@ -2037,7 +2038,7 @@ ${renderGlobalDrawerAndToast()}
 
 ${renderFooter()}
 
-  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/app.js?v=${ASSET_VERSIONS.js}"></script>
 </body>
 </html>
 `;
@@ -2054,7 +2055,7 @@ function render404Html() {
   <title>${escapeHtml(nf.title)}</title>
   <meta name="description" content="${escapeHtml(nf.body)}">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_VERSIONS.css}">
 </head>
 <body>
 ${renderHeader('/404')}
@@ -2090,7 +2091,7 @@ ${renderGlobalDrawerAndToast()}
 
 ${renderFooter()}
 
-  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/app.js?v=${ASSET_VERSIONS.js}"></script>
 </body>
 </html>
 `;
@@ -2102,21 +2103,32 @@ function writeDistFile(relPath, content) {
   fs.writeFileSync(fullPath, content, 'utf8');
 }
 
+const ASSET_VERSIONS = { css: 'v1', js: 'v1' };
+
+function shortHash(str) {
+  return crypto.createHash('sha256').update(str).digest('hex').slice(0, 8);
+}
+
 function build() {
   const t0 = performance.now();
 
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST_DIR, 'assets', 'js'), { recursive: true });
 
-  // 1. Compile CSS & JS assets
+  // 1. Compile CSS & JS assets + compute content hashes for cache-busting
   const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles', 'design-tokens.css'), 'utf8');
-  writeDistFile('assets/styles.css', `${tokensCss}\n${SUPPLEMENTARY_CSS}`);
+  const compiledCss = `${tokensCss}\n${SUPPLEMENTARY_CSS}`;
+  ASSET_VERSIONS.css = shortHash(compiledCss);
+  writeDistFile('assets/styles.css', compiledCss);
 
-  const jsFiles = fs.readdirSync(path.join(SRC_DIR, 'client')).filter((f) => f.endsWith('.js'));
+  const jsFiles = fs.readdirSync(path.join(SRC_DIR, 'client')).filter((f) => f.endsWith('.js')).sort();
+  const jsHasher = crypto.createHash('sha256');
   for (const file of jsFiles) {
     const srcJs = fs.readFileSync(path.join(SRC_DIR, 'client', file), 'utf8');
+    jsHasher.update(file).update('\n').update(srcJs).update('\n');
     writeDistFile(path.join('assets', 'js', file), srcJs);
   }
+  ASSET_VERSIONS.js = jsHasher.digest('hex').slice(0, 8);
 
   // 2. Pre-render all 28 canonical routes
   for (const route of ROUTES_MATRIX.routes) {
