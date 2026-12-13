@@ -203,6 +203,8 @@ function initSk1Checker(mainEl) {
   const guardrailBox = document.getElementById('cc-checker-guardrail');
   const runAuditBtn = document.getElementById('cc-run-audit-btn');
   const loadSampleBtn = document.getElementById('cc-load-sample-btn');
+  const clearDraftBtn = document.getElementById('cc-clear-draft-btn');
+  const exportPreviewBtn = document.getElementById('cc-export-preview-btn');
   const resultsContainer = document.getElementById('cc-checker-output');
   const privacyPill = document.getElementById('cc-active-privacy-pill');
 
@@ -263,6 +265,9 @@ function initSk1Checker(mainEl) {
     const rc = mergeWrappedBibliographyLines(refInput?.value || '').length;
     if (wordCounter) wordCounter.textContent = `${wc.toLocaleString('en-US')} / 20,000 words`;
     if (refCounter) refCounter.textContent = `${rc} / 200 entries`;
+    if (clearDraftBtn) {
+      clearDraftBtn.hidden = !((bodyInput?.value || '').trim() || (refInput?.value || '').trim());
+    }
 
     if (!guardrailBox) return;
     if (wc > LIMITS.maxAuditWords) {
@@ -445,7 +450,47 @@ function initSk1Checker(mainEl) {
     if (switchMobileToResults) setMobilePane('results');
   }
 
-  runAuditBtn?.addEventListener('click', () => executeAudit(true));
+  runAuditBtn?.addEventListener('click', () => {
+    const hasText = Boolean((bodyInput?.value || '').trim() || (refInput?.value || '').trim());
+    if (!hasText) {
+      showToast('Drop a .docx/.txt file, paste your draft below, or click Show Sample Paper first.');
+      bodyInput?.focus();
+      return;
+    }
+    executeAudit(true);
+    resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  exportPreviewBtn?.addEventListener('click', () => {
+    const hasRefs = Boolean((refInput?.value || '').trim());
+    if (!hasRefs) {
+      showToast('Drop a .docx file, paste your References / Works Cited list, or click Show Sample Paper first.');
+      refInput?.focus();
+      return;
+    }
+    activeRightView = 'paper';
+    renderCheckerRightPane();
+    resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  clearDraftBtn?.addEventListener('click', () => {
+    if (bodyInput) bodyInput.value = '';
+    if (refInput) refInput.value = '';
+    loadedDocxParagraphs = null;
+    lastAuditReport = null;
+    lastRegistryRows = [];
+    manualReviewDecisions.clear();
+    activeRightView = 'audit';
+    activeFilter = 'all';
+    if (splitBox) splitBox.hidden = true;
+    if (docxFileInput) docxFileInput.value = '';
+    if (docxMetaNote) {
+      docxMetaNote.textContent = 'Local .docx / .txt files up to 10 MB stay strictly in browser RAM.';
+    }
+    updateCountersAndGuardrails();
+    renderCheckerRightPane();
+    showToast('Draft cleared.');
+  });
 
   loadSampleBtn?.addEventListener('click', () => {
     const sample = activeStyle === 'mla9' ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
@@ -455,6 +500,7 @@ function initSk1Checker(mainEl) {
     activeRightView = 'audit';
     activeFilter = 'all';
     executeAudit(true);
+    resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     showToast(`Loaded ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} sample manuscript with intentional mismatches.`);
   });
 
@@ -476,6 +522,7 @@ function initSk1Checker(mainEl) {
 
     const lines = mergeWrappedBibliographyLines(rawRefs);
     const total = Math.min(lines.length, LIMITS.maxApiBatch);
+    resultsContainer.hidden = false;
     resultsContainer.innerHTML = `<div class="cc-queue-card">
       <div class="cc-queue-top">
         <span id="cc-reg-progress-label">Checking 0 / ${total} &middot; Local 7-day Cache Hit (0 instant)</span>
@@ -534,6 +581,7 @@ function initSk1Checker(mainEl) {
     const refVal = (refInput?.value || '').trim();
 
     if (activeRightView === 'paper') {
+      resultsContainer.hidden = false;
       const sorted = alphabetizeCitations(refVal, activeStyle);
       const disambigHtml = sorted.disambiguationNotes.length
         ? `<div class="cc-guardrail-notice cc-guardrail-notice--soft" style="margin-bottom:10px;">${SVG_ICONS.info}<div>${escapeHtml(sorted.disambiguationNotes.join(' '))}</div></div>`
@@ -556,21 +604,12 @@ function initSk1Checker(mainEl) {
     }
 
     if (!lastAuditReport && !bodyVal && !refVal) {
-      resultsContainer.innerHTML = `
-        <div class="cc-audit-card cc-audit-card--slate" style="padding:28px 24px;text-align:center;">
-          <h2 style="margin:0 0 8px;font-size:1.1rem;">Ready for Your Local Pre-Submission Check (${activeStyle === 'mla9' ? 'MLA 9th Edition' : 'APA 7th Edition'})</h2>
-          <p style="margin:0 auto 16px;max-width:490px;color:var(--cc-text-muted);font-size:0.875rem;">
-            Drop a local <code>.docx</code> draft (up to 10 MB — embedded images skipped in O(1)) or paste your body paragraphs and ${activeStyle === 'mla9' ? 'Works Cited' : 'References'} list on the left. Everything runs in browser RAM with 0 bytes uploaded.
-          </p>
-          <div class="cc-btn-row" style="justify-content:center;">
-            <button type="button" class="cc-btn cc-btn--primary" data-empty-load-sample="true">
-              Load ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} Sample Paper (4-State Demo)
-            </button>
-          </div>
-        </div>
-      `;
+      resultsContainer.hidden = true;
+      resultsContainer.innerHTML = '';
       return;
     }
+
+    resultsContainer.hidden = false;
 
     const report = lastAuditReport || runCitationAudit({ bodyText: bodyVal, referencesText: refVal, style: activeStyle });
     lastAuditReport = report;

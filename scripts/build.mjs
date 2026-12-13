@@ -718,38 +718,73 @@ ${topLeftControls}
         </div>
 
         <div id="cc-suite-checker-panel">
-          <div class="cc-mobile-pane-tabs" role="tablist" aria-label="Mobile Workspace Panels">
-            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="input" role="tab" aria-selected="false">1. Draft Input</button>
-            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="results" role="tab" aria-selected="true">2. Audit Report</button>
-            <button type="button" class="cc-mobile-pane-btn" data-mobile-tab="paper" role="tab" aria-selected="false">3. 0.5&quot; Paper</button>
-          </div>
+          <div class="cc-checker-studio">
+            <div class="cc-intake-hero">
+              <div class="cc-intake-left">
+                <label class="cc-dropzone cc-dropzone--hero" id="cc-docx-dropzone" for="cc-docx-file">
+                  <span class="cc-dropzone-icon" aria-hidden="true">${ICONS.upload}</span>
+                  <span>
+                    <span class="cc-dropzone-title">${escapeHtml(dropLabel)}</span>
+                    <span class="cc-dropzone-meta">Extracts XML paragraphs &amp; italics locally &middot; Skips embedded images &middot; 0 bytes uploaded</span>
+                  </span>
+                  <span class="cc-dropzone-pill">Choose Local .docx / .txt File</span>
+                  <input type="file" id="cc-docx-file" class="cc-sr-only" accept=".docx,.txt">
+                </label>
 
-          <div class="cc-workbench-grid" id="cc-workbench-grid" data-mobile-pane="results">
-            <div class="cc-pane-input">
-              <label class="cc-dropzone" id="cc-docx-dropzone" for="cc-docx-file">
-                <span class="cc-dropzone-icon" aria-hidden="true">${ICONS.upload}</span>
-                <span>
-                  <span class="cc-dropzone-title">${escapeHtml(dropLabel)}</span>
-                  <span class="cc-dropzone-meta">Extracts XML paragraphs &amp; italics locally · Skips embedded images · 0 bytes uploaded</span>
-                </span>
-                <input type="file" id="cc-docx-file" class="cc-sr-only" accept=".docx,.txt">
-              </label>
-
-              <p class="cc-helper-note" id="cc-docx-meta-note" style="margin:0;">Local .docx / .txt files up to 10 MB stay strictly in browser RAM.</p>
-
-              <div id="cc-split-box" class="cc-split-box" hidden>
-                <div id="cc-split-status">Adjust split point between body text and bibliography:</div>
-                <input id="cc-split-slider" type="range" min="1" max="10" value="5" aria-label="Manuscript bibliography split paragraph">
+                <div class="cc-dropzone-footer">
+                  <div class="cc-btn-row">
+                    <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-load-sample-btn">${escapeHtml(sampleBtnLabel)}</button>
+                    <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-clear-draft-btn" hidden>Clear Draft</button>
+                  </div>
+                  <p class="cc-helper-note" id="cc-docx-meta-note" style="margin:0;">Local .docx / .txt files up to 10 MB stay strictly in browser RAM.</p>
+                </div>
               </div>
 
-              <div id="cc-checker-guardrail" class="cc-guardrail-notice" hidden></div>
+              <div class="cc-intake-actions" aria-label="Primary Citation Actions">
+                <div class="cc-intake-actions-head">
+                  <span>Workflow Actions</span>
+                  <span>100% Local RAM</span>
+                </div>
+                <div class="cc-action-stack">
+                  <button type="button" class="cc-btn cc-btn--primary cc-action-btn" id="cc-run-audit-btn">
+                    ${ICONS.searchCheck}
+                    <span class="cc-action-btn-copy">
+                      <span>${escapeHtml(route.primaryCta)}</span>
+                      <span class="cc-action-btn-sub">Audit in-text &harr; reference consistency locally</span>
+                    </span>
+                  </button>
+                  <button type="button" class="cc-btn cc-btn--secondary cc-action-btn" id="cc-auto-split-btn">
+                    ${ICONS.info}
+                    <span class="cc-action-btn-copy">
+                      <span>Auto-Split Full Paste</span>
+                      <span class="cc-action-btn-sub">Detect References / Works Cited heading automatically</span>
+                    </span>
+                  </button>
+                  <button type="button" class="cc-btn cc-btn--secondary cc-action-btn" id="cc-export-preview-btn">
+                    ${ICONS.download}
+                    <span class="cc-action-btn-copy">
+                      <span>0.5&quot; Paper Preview &amp; .docx Export</span>
+                      <span class="cc-action-btn-sub">Alphabetize list &amp; export Word hanging-indent page</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
+            <div id="cc-split-box" class="cc-split-box" hidden>
+              <div id="cc-split-status">Adjust split point between body text and bibliography:</div>
+              <input id="cc-split-slider" type="range" min="1" max="10" value="5" aria-label="Manuscript bibliography split paragraph">
+            </div>
+
+            <div id="cc-checker-guardrail" class="cc-guardrail-notice" hidden></div>
+
+            <div class="cc-paste-grid">
               <div class="cc-field-group">
                 <div class="cc-field-header">
                   <label class="cc-label" for="cc-body-input">1. Paper Body Paragraphs</label>
                   <span class="cc-counter" id="cc-word-counter">0 / 20,000 words</span>
                 </div>
-                <textarea id="cc-body-input" class="cc-textarea" rows="6" placeholder="${escapeHtml(bodyPlaceholder)}">${escapeHtml(sample.bodyText)}</textarea>
+                <textarea id="cc-body-input" class="cc-textarea" rows="5" placeholder="${escapeHtml(bodyPlaceholder)}"></textarea>
               </div>
 
               <div class="cc-field-group">
@@ -757,25 +792,12 @@ ${topLeftControls}
                   <label class="cc-label" for="cc-ref-input" id="cc-ref-label">${isMlaDefault ? '2. MLA 9th Works Cited List' : '2. APA 7th References List'}</label>
                   <span class="cc-counter" id="cc-ref-counter">0 / 200 entries</span>
                 </div>
-                <textarea id="cc-ref-input" class="cc-textarea cc-textarea--refs" rows="6" placeholder="${escapeHtml(refPlaceholder)}">${escapeHtml(sample.referencesText)}</textarea>
-              </div>
-
-              <div class="cc-btn-row">
-                <button type="button" class="cc-btn cc-btn--primary" id="cc-run-audit-btn">${ICONS.searchCheck} ${escapeHtml(route.primaryCta)}</button>
-                <button type="button" class="cc-btn cc-btn--secondary" id="cc-load-sample-btn">${escapeHtml(sampleBtnLabel)}</button>
-                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-auto-split-btn">Auto-Split Full Paste</button>
-              </div>
-
-              ${checklistPills}
-            </div>
-
-            <div class="cc-pane-output" id="cc-checker-output" aria-live="polite">
-              <div class="cc-audit-card cc-audit-card--slate">
-                <strong>Loading interactive diagnostic workbench...</strong>
-                <p class="cc-helper-note">Pre-loaded sample draft is ready for local bidirectional inspection.</p>
+                <textarea id="cc-ref-input" class="cc-textarea cc-textarea--refs" rows="5" placeholder="${escapeHtml(refPlaceholder)}"></textarea>
               </div>
             </div>
           </div>
+
+          <div class="cc-results-region" id="cc-checker-output" aria-live="polite" hidden></div>
         </div>
 ${suiteQuickCiteHtml}
       </div>
