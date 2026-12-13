@@ -275,7 +275,7 @@ function inspectReferenceFormatWarnings(refEntries, rawRefsText, style) {
     // Bare DOI check (both APA 7 and MLA 9 require https://doi.org/...)
     const bareDoiMatch = ref.plain.match(/\b(?:doi:\s*|https?:\/\/dx\.doi\.org\/)(10\.\d{4,9}\/[^\s]+)/i);
     if (bareDoiMatch) {
-      const cleanDoi = bareDoiMatch[1].replace(/\.+$/, '');
+      const cleanDoi = bareDoiMatch[1].replace(/[.,;)]+$/, '');
       warnings.push({
         id: `fmt-doi-${ref.index}`,
         subTag: style === 'apa7' ? 'APA 7 Active DOI URL Syntax' : 'MLA 9 DOI URL Syntax',
@@ -284,6 +284,25 @@ function inspectReferenceFormatWarnings(refEntries, rawRefsText, style) {
         suggestion: style === 'apa7' ? `https://doi.org/${cleanDoi}` : `https://doi.org/${cleanDoi}.`,
         ruleExplanation: 'Replace legacy "doi:" or "dx.doi.org" prefixes with the active HTTPS resolver URL "https://doi.org/...".'
       });
+    } else {
+      // Prefixless bare DOI check (e.g. `10.1037/amp0000123` without `https://doi.org/`, `http://doi.org/`, `doi:`, or `dx.doi.org/`)
+      const rawDoiRegex = /\b(10\.\d{4,9}\/\S+)/g;
+      let rawMatch;
+      while ((rawMatch = rawDoiRegex.exec(ref.plain)) !== null) {
+        const before = ref.plain.slice(0, rawMatch.index);
+        if (/(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)$/i.test(before)) continue;
+        if (before.length > 0 && !/[\s(,;]$/.test(before)) continue;
+        const cleanDoi = rawMatch[1].replace(/[.,;)]+$/, '');
+        warnings.push({
+          id: `fmt-bare-doi-${ref.index}`,
+          subTag: style === 'apa7' ? 'APA 7 Active DOI URL Syntax' : 'MLA 9 DOI URL Syntax',
+          location: `Reference Entry #${ref.index + 1} (${ref.primaryDisplay})`,
+          original: rawMatch[1].replace(/\.+$/, ''),
+          suggestion: style === 'apa7' ? `https://doi.org/${cleanDoi}` : `https://doi.org/${cleanDoi}.`,
+          ruleExplanation: 'Format bare DOIs as active HTTPS resolver hyperlinks ("https://doi.org/10....") rather than plain "10.xxxx/..." identifiers.'
+        });
+        break;
+      }
     }
 
     if (style === 'apa7' && /https:\/\/doi\.org\/[^\s]+\.$/.test(ref.plain)) {

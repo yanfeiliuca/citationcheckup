@@ -365,7 +365,7 @@
       "group": "A",
       "indexability": "index, follow",
       "inSitemap": true,
-      "canonicalUrl": "https://citationcheckup.com",
+      "canonicalUrl": "https://citationcheckup.com/",
       "toolMode": "suite",
       "defaultStyle": "dual",
       "sourcePreset": "paper_audit",
@@ -1196,6 +1196,11 @@
           "relation": "lateral"
         },
         {
+          "path": "/cite-perplexity-apa",
+          "anchorText": "Cite Perplexity AI (APA 7 & MLA 9)",
+          "relation": "down"
+        },
+        {
           "path": "/ai-disclosure-generator",
           "anchorText": "Academic AI Disclosure Statement Generator",
           "relation": "down"
@@ -1329,6 +1334,11 @@
           "relation": "down"
         },
         {
+          "path": "/cite-perplexity-apa",
+          "anchorText": "Cite Perplexity AI (APA 7 & MLA 9)",
+          "relation": "down"
+        },
+        {
           "path": "/ai-disclosure-generator",
           "anchorText": "Academic AI Disclosure Statement Generator",
           "relation": "down"
@@ -1434,6 +1444,11 @@
         {
           "path": "/cite-chatgpt-mla",
           "anchorText": "Cite ChatGPT in MLA 9th Edition",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-perplexity-apa",
+          "anchorText": "Cite Perplexity AI (APA 7 & MLA 9)",
           "relation": "lateral"
         },
         {
@@ -2221,6 +2236,11 @@
           "relation": "lateral"
         },
         {
+          "path": "/cite-podcast-apa",
+          "anchorText": "Podcast Episode Citation Generator",
+          "relation": "lateral"
+        },
+        {
           "path": "/cite-reddit-apa",
           "anchorText": "Reddit Post & Comment Citation Generator",
           "relation": "lateral"
@@ -2446,6 +2466,11 @@
         {
           "path": "/cite-youtube-apa",
           "anchorText": "YouTube Video Citation Generator",
+          "relation": "lateral"
+        },
+        {
+          "path": "/cite-podcast-apa",
+          "anchorText": "Podcast Episode Citation Generator",
           "relation": "lateral"
         }
       ]

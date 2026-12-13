@@ -32,7 +32,8 @@ const LEGAL_DATA = JSON.parse(
   fs.readFileSync(path.join(SRC_DIR, 'data', 'legal-copy-frozen.json'), 'utf8')
 );
 
-const SITE_URL = ROUTES_MATRIX.siteUrl || 'https://citationcheckup.com';
+const SITE_URL = (ROUTES_MATRIX.siteUrl || 'https://citationcheckup.com').replace(/\/+$/, '');
+const ROOT_CANONICAL_URL = `${SITE_URL}/`;
 const BRAND_NAME = ROUTES_MATRIX.brandName || 'CitationCheckup';
 
 const SUPPLEMENTARY_CSS = `
@@ -180,8 +181,56 @@ const SUPPLEMENTARY_CSS = `
   border-top: 1px solid var(--cc-border-subtle);
 }
 
+.cc-footer-directory {
+  margin-top: var(--cc-space-4);
+  padding: var(--cc-space-4) 0;
+  border-bottom: 1px solid var(--cc-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--cc-space-4);
+}
+
+.cc-footer-dir-title {
+  display: block;
+  margin-bottom: var(--cc-space-2);
+  color: var(--cc-text-primary);
+  font-size: var(--cc-text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cc-footer-dir-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cc-footer-dir-list a {
+  display: inline-block;
+  padding: 2px 0;
+  color: var(--cc-text-secondary);
+  font-size: var(--cc-text-xs);
+  text-decoration: none;
+}
+
+.cc-footer-dir-list a:hover {
+  color: var(--cc-brand-primary);
+  text-decoration: underline;
+}
+
+@media (max-width: 1023px) {
+  .cc-footer-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 767px) {
-  .cc-in-text-grid {
+  .cc-in-text-grid,
+  .cc-footer-directory {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -213,23 +262,44 @@ function slugifyHeading(text) {
 
 /**
  * Converts safe inline markdown (`**bold**`, `*italic*`, `` `code` ``, `[label](url)`) to HTML.
+ * Protects `` `code` `` spans as opaque tokens first so characters like `*` inside code (e.g. `cc_lookup_cache_*`)
+ * never collide with `**bold**` or `*italic*` rules.
  */
 function renderInlineMarkdown(str) {
+  const codeTokens = [];
   let out = escapeHtml(str || '');
-  // Links: [label](url)
+  // 1. Extract and protect inline code spans first
+  out = out.replace(/`([^`]+)`/g, (_, code) => {
+    const idx = codeTokens.length;
+    codeTokens.push(`<code>${code}</code>`);
+    return `@@CCCODE${idx}@@`;
+  });
+  // 2. Links: [label](url)
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawHref) => {
     const href = rawHref.replace(/&amp;/g, '&');
     const isExternal = /^https?:\/\//i.test(href) && !href.startsWith(SITE_URL);
     const extra = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${escapeHtml(href)}"${extra}>${label}</a>`;
   });
-  // Inline code
-  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-  // Bold
+  // 3. Bold (**...**) and Italic (*...*)
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  // Italic
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  // 4. Restore protected <code>...</code> spans
+  out = out.replace(/@@CCCODE(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] ?? '');
   return out;
+}
+
+function stripMarkdownForSchema(str) {
+  const codeTokens = [];
+  let out = String(str || '').replace(/`([^`]+)`/g, (_, code) => {
+    const idx = codeTokens.length;
+    codeTokens.push(code);
+    return `@@CCCODE${idx}@@`;
+  });
+  out = stripItalicMarkers(out)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1');
+  return out.replace(/@@CCCODE(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] ?? '');
 }
 
 /**
@@ -403,7 +473,7 @@ function renderJsonLdScripts(route) {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: BRAND_NAME,
-      url: SITE_URL,
+      url: ROOT_CANONICAL_URL,
       email: ROUTES_MATRIX.contactEmail || 'contact@citationcheckup.com',
       description: ROUTES_MATRIX.globalUi.brandTagline
     });
@@ -425,7 +495,7 @@ function renderJsonLdScripts(route) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: SITE_URL
+        item: ROOT_CANONICAL_URL
       }
     ];
     if (route.group === 'ai_media' && route.path !== '/ai-citation-generator') {
@@ -462,10 +532,10 @@ function renderJsonLdScripts(route) {
       '@type': 'FAQPage',
       mainEntity: route.faqs.map((faq) => ({
         '@type': 'Question',
-        name: stripItalicMarkers(faq.question),
+        name: stripMarkdownForSchema(faq.question),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: stripItalicMarkers(faq.answer)
+          text: stripMarkdownForSchema(faq.answer)
         }
       }))
     });
@@ -546,7 +616,7 @@ ${renderBreadcrumbs(route)}
           <span class="${pillClass}" id="cc-active-privacy-pill">${ICONS.lock} ${escapeHtml(pillText)}</span>
         </div>
         <h1>${escapeHtml(route.h1)}</h1>
-        <p class="cc-hero-subtitle">${escapeHtml(route.heroSubtitle)}</p>
+        <p class="cc-hero-subtitle">${renderInlineMarkdown(route.heroSubtitle)}</p>
       </div>
     </section>`;
 }
@@ -1640,7 +1710,7 @@ function renderBelowTheFoldSections(route) {
       <div class="cc-container">
         <div class="cc-formula-card">
           <div class="cc-section-head" style="margin-bottom:10px;">
-            <h2>${escapeHtml(route.quickAnswer.heading)}</h2>
+            <h2>${renderInlineMarkdown(route.quickAnswer.heading)}</h2>
           </div>
           <p style="margin:0;color:var(--cc-text-secondary);">${renderInlineMarkdown(route.quickAnswer.summary)}</p>
           <div class="cc-formula-grid">
@@ -1662,6 +1732,10 @@ function renderBelowTheFoldSections(route) {
     const ex = route.workedExamples;
     const apaRef = ex.apa7?.referenceEntry || '';
     const mlaRef = ex.mla9?.worksCitedEntry || ex.mla9?.referenceEntry || '';
+    const renderParentheticalCell = (rawText) => {
+      const val = rawText || '';
+      return val.includes('`') || val.includes('*') ? renderInlineMarkdown(val) : `<code>${escapeHtml(val)}</code>`;
+    };
     parts.push(`    <section class="cc-section" id="cc-examples">
       <div class="cc-container">
         <div class="cc-section-head">
@@ -1672,13 +1746,13 @@ function renderBelowTheFoldSections(route) {
           <article class="cc-example-card">
             <span class="cc-status-badge cc-status-badge--emerald" style="margin-bottom:10px;">APA 7th Edition</span>
             <div class="cc-snippet-box cc-snippet-box--serif" style="padding-left:2rem;text-indent:-2rem;line-height:1.85;">${renderCitationHtml(apaRef)}</div>
-            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> <code>${escapeHtml(ex.apa7?.parentheticalInText || '')}</code></p>
+            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> ${renderParentheticalCell(ex.apa7?.parentheticalInText)}</p>
             <p class="cc-helper-note"><strong>Narrative In-Text:</strong> ${renderInlineMarkdown(ex.apa7?.narrativeInText || '')}</p>
           </article>
           <article class="cc-example-card">
             <span class="cc-status-badge cc-status-badge--slate" style="margin-bottom:10px;">MLA 9th Edition</span>
             <div class="cc-snippet-box cc-snippet-box--serif" style="padding-left:2rem;text-indent:-2rem;line-height:1.85;">${renderCitationHtml(mlaRef)}</div>
-            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> <code>${escapeHtml(ex.mla9?.parentheticalInText || '')}</code></p>
+            <p class="cc-helper-note"><strong>Parenthetical In-Text:</strong> ${renderParentheticalCell(ex.mla9?.parentheticalInText)}</p>
             <p class="cc-helper-note"><strong>Narrative In-Text:</strong> ${renderInlineMarkdown(ex.mla9?.narrativeInText || '')}</p>
           </article>
         </div>
@@ -1702,7 +1776,7 @@ function renderBelowTheFoldSections(route) {
             .map(
               (st) => `<article class="cc-step-card">
             <span class="cc-step-num">${escapeHtml(st.step)}</span>
-            <h3 style="margin:0 0 6px;font-size:1rem;">${escapeHtml(st.title)}</h3>
+            <h3 style="margin:0 0 6px;font-size:1rem;">${renderInlineMarkdown(st.title)}</h3>
             <p style="margin:0;color:var(--cc-text-secondary);font-size:0.875rem;">${renderInlineMarkdown(st.description)}</p>
           </article>`
             )
@@ -1747,7 +1821,7 @@ function renderBelowTheFoldSections(route) {
             .map(
               (faq, idx) => `<details class="cc-faq-item"${idx === 0 ? ' open' : ''}>
             <summary>
-              <span>${escapeHtml(faq.question)}</span>
+              <span>${renderInlineMarkdown(faq.question)}</span>
               ${ICONS.chevronDown}
             </summary>
             <div class="cc-faq-answer">${renderInlineMarkdown(faq.answer)}</div>
@@ -1840,6 +1914,25 @@ function renderGlobalDrawerAndToast() {
 
 function renderFooter() {
   const f = ROUTES_MATRIX.globalUi.footer;
+  const toolMenus = ROUTES_MATRIX.globalUi.navigation.toolMenus || {};
+  const toolGroups = [
+    { title: 'Citation Checkers & Verifiers', items: toolMenus.checkers || [] },
+    { title: 'AI & Digital Media Generators', items: toolMenus.aiAndMedia || [] },
+    { title: 'Batch Converters & Formatters', items: toolMenus.batchAndFormat || [] }
+  ];
+  const directoryHtml = toolGroups
+    .map(
+      (grp) => `        <div>
+          <span class="cc-footer-dir-title">${escapeHtml(grp.title)}</span>
+          <ul class="cc-footer-dir-list">
+            ${grp.items
+              .map((it) => `<li><a href="${escapeHtml(it.path)}">${escapeHtml(it.label)}</a></li>`)
+              .join('\n            ')}
+          </ul>
+        </div>`
+    )
+    .join('\n');
+
   const linksHtml = f.trustAndLegalLinks
     .map((lnk) => `<a href="${escapeHtml(lnk.path)}">${escapeHtml(lnk.label)}</a>`)
     .join('\n          ');
@@ -1855,6 +1948,10 @@ function renderFooter() {
           ${linksHtml}
         </nav>
       </div>
+
+      <nav class="cc-footer-directory" aria-label="All Citation and Verification Tools">
+${directoryHtml}
+      </nav>
 
       <div class="cc-footer-disclaimers">
         <p style="margin:0;"><strong>Non-Affiliation Notice:</strong> ${escapeHtml(f.nonAffiliationDisclaimer)}</p>
@@ -2058,7 +2155,7 @@ ${indexableRoutes
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

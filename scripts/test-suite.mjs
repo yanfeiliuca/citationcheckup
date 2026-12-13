@@ -158,6 +158,25 @@ await runTest('audit-engine: MLA 9 sample detects Matched, Orphan In-Text, Uncit
   );
 });
 
+await runTest('audit-engine: flags prefixless bare DOIs (10.1037/amp0000123) while accepting https://doi.org/...', () => {
+  const report = runCitationAudit({
+    style: 'apa7',
+    bodyText: 'Empirical findings support this approach (Smith, 2024; Doe, 2024).',
+    referencesText: [
+      'Smith, J. (2024). Bare DOI example. *Journal of Testing*, *12*(1), 1–10. 10.1037/amp0000123',
+      'Doe, A. (2024). Standard DOI URL. *Journal of Testing*, *12*(2), 11–20. https://doi.org/10.1037/amp0000456'
+    ].join('\n\n')
+  });
+
+  const bareWarning = report.formatWarnings.find((fw) => fw.original.includes('10.1037/amp0000123'));
+  assert.ok(bareWarning, 'Expected format warning for prefixless bare DOI 10.1037/amp0000123');
+  assert.equal(bareWarning.suggestion, 'https://doi.org/10.1037/amp0000123');
+  assert.ok(
+    !report.formatWarnings.some((fw) => fw.original.includes('10.1037/amp0000456')),
+    'Valid https://doi.org/10.1037/amp0000456 must NOT trigger a bare DOI warning'
+  );
+});
+
 /* ==========================================================================
    3. Citation Formatting & Batch Conversion Tests (citation-engine.js, batch-engine.js)
    ========================================================================== */
@@ -375,8 +394,62 @@ await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-co
   }
 
   const headers = fs.readFileSync(path.join(DIST_DIR, '_headers'), 'utf8');
-  assert.ok(headers.includes("script-src 'self'"), 'Missing CSP script-src self in _headers');
+  assert.ok(
+    headers.includes("script-src 'self' https://static.cloudflareinsights.com"),
+    'Missing CSP script-src self + static.cloudflareinsights.com in _headers'
+  );
+  assert.ok(
+    headers.includes('https://cloudflareinsights.com'),
+    'Missing CSP connect-src cloudflareinsights.com in _headers'
+  );
   assert.ok(headers.includes('X-Content-Type-Options: nosniff'), 'Missing nosniff header');
+  assert.equal(locs[0], 'https://citationcheckup.com/', `Expected root sitemap URL https://citationcheckup.com/, got ${locs[0]}`);
+});
+
+await runTest('dist/: SEO/Compliance remediation checks (0 orphan routes, root slash, clean <code>, cc_meta_cache_v1)', () => {
+  const routes = ROUTES_MATRIX.routes.map((r) => r.path);
+  const inbound = new Map(routes.map((r) => [r, new Set()]));
+
+  for (const r of ROUTES_MATRIX.routes) {
+    const file = r.path === '/' ? path.join(DIST_DIR, 'index.html') : path.join(DIST_DIR, r.path.slice(1), 'index.html');
+    const html = fs.readFileSync(file, 'utf8');
+
+    // No raw backticks inside <code> tags or rendered body text
+    const codeTags = [...html.matchAll(/<code>([\s\S]*?)<\/code>/gi)].map((m) => m[1]);
+    for (const c of codeTags) {
+      assert.ok(!c.includes('`'), `Residual backtick inside <code> on ${r.path}: ${c}`);
+    }
+
+    const hrefRegex = /href="(\/[^"#?]*)(?:[#?][^"]*)?"/g;
+    let hm;
+    while ((hm = hrefRegex.exec(html)) !== null) {
+      const target = hm[1];
+      if (inbound.has(target) && target !== r.path) {
+        inbound.get(target).add(r.path);
+      }
+    }
+  }
+
+  for (const [routePath, sources] of inbound.entries()) {
+    assert.ok(sources.size >= 2, `Route ${routePath} has only ${sources.size} inbound links (expected >= 2)`);
+  }
+
+  // Root / trailing-slash consistency
+  const homeHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+  assert.ok(homeHtml.includes('<link rel="canonical" href="https://citationcheckup.com/">'));
+  assert.ok(homeHtml.includes('<meta property="og:url" content="https://citationcheckup.com/">'));
+  assert.ok(homeHtml.includes('"url":"https://citationcheckup.com/"'));
+
+  // Compliance: cc_meta_cache_v1 disclosed on /privacy & /cookies, no broken *<em><code> on /cookies
+  const privacyHtml = fs.readFileSync(path.join(DIST_DIR, 'privacy', 'index.html'), 'utf8');
+  const cookiesHtml = fs.readFileSync(path.join(DIST_DIR, 'cookies', 'index.html'), 'utf8');
+  assert.ok(privacyHtml.includes('cc_meta_cache_v1'), '/privacy must disclose cc_meta_cache_v1');
+  assert.ok(cookiesHtml.includes('cc_meta_cache_v1'), '/cookies must disclose cc_meta_cache_v1');
+  assert.ok(
+    cookiesHtml.includes('<strong><code>cc_lookup_cache_*</code></strong>'),
+    '/cookies must render clean <strong><code>cc_lookup_cache_*</code></strong>'
+  );
+  assert.ok(!cookiesHtml.includes('*<em>'), '/cookies must not contain broken *<em> markup');
 });
 
 await runTest('P0 Compliance Gate (04-compliance/prohibited-claims.md §5.2): 0 prohibited hits across dist/ & src/', () => {
