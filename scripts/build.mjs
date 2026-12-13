@@ -627,27 +627,16 @@ ${renderBreadcrumbs(route)}
    ========================================================================== */
 function renderSk1Workbench(route) {
   const isMlaDefault = route.defaultStyle === 'mla9';
-  const sample = isMlaDefault ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
   const isSuite = route.toolMode === 'suite';
-  const dropLabel = route.workbenchUi?.docxDropLabel || 'Drop your .docx draft here (up to 10 MB — parsed 100% in browser memory) or paste text below';
-  const bodyPlaceholder = route.workbenchUi?.bodyBoxPlaceholder || 'Paste your paper body paragraphs here (up to 20,000 words)...';
   const refPlaceholder = route.workbenchUi?.refBoxPlaceholder || 'Paste your APA 7 References or MLA 9 Works Cited list here (up to 200 entries)...';
-  const sampleBtnLabel = 'Try Sample Paper';
-  const checklistPills = Array.isArray(route.workbenchUi?.checksChecklist)
-    ? `<ul class="cc-pill-list">${route.workbenchUi.checksChecklist
-        .map((c) => `<li class="cc-pill-item">${escapeHtml(c)}</li>`)
-        .join('')}</ul>`
-    : '';
 
-  const topLeftControls = isSuite
-    ? `<div class="cc-mode-tabs" role="tablist" aria-label="Suite Tool Modes">
-            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="audit" aria-selected="true">Check Paper Citations</button>
-            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="quickcite" aria-selected="false">Quick Cite (DOI / ISBN / AI / Media)</button>
-            <button type="button" class="cc-mode-tab" role="tab" data-suite-mode="batch" aria-selected="false">Batch Convert &amp; .docx Export</button>
+  const cardTopTabs = isSuite
+    ? `<div class="cc-card-tabs" role="tablist" aria-label="Suite Tool Modes">
+            <button type="button" class="cc-card-tab" role="tab" data-suite-mode="audit" aria-selected="true">Check Paper</button>
+            <button type="button" class="cc-card-tab" role="tab" data-suite-mode="quickcite" aria-selected="false">Quick Cite</button>
+            <button type="button" class="cc-card-tab" role="tab" data-suite-mode="batch" aria-selected="false">0.5&quot; .docx Export</button>
           </div>`
-    : `<div class="cc-mode-locked-note">${escapeHtml(
-        route.workbenchUi?.lockedStyleNotice || 'Dual APA 7th & MLA 9th Bidirectional Consistency Checker'
-      )}</div>`;
+    : '';
 
   const quickSampleItem = formatCitationItem({
     sourceType: 'journal',
@@ -662,145 +651,127 @@ function renderSk1Workbench(route) {
   });
 
   const suiteQuickCiteHtml = isSuite
-    ? `        <div id="cc-suite-quickcite-panel" hidden>
-          <div class="cc-workbench-grid cc-workbench-grid--even">
-            <div class="cc-pane-input">
-              <div class="cc-lookup-bar">
-                <input id="cc-qc-lookup" class="cc-input" type="text" aria-label="DOI, ISBN, or Paper Title" placeholder="Paste a DOI (10.xxxx/...), ISBN-13, or paper title...">
-                <button type="button" class="cc-btn cc-btn--primary" id="cc-qc-lookup-btn">Autofill DOI / ISBN</button>
-              </div>
+    ? `          <div id="cc-suite-quickcite-panel" class="cc-quickcite-card-body" hidden>
+            <div class="cc-lookup-bar">
+              <input id="cc-qc-lookup" class="cc-input" type="text" aria-label="DOI, ISBN, or Paper Title" placeholder="Paste a DOI (10.xxxx/...), ISBN-13, or paper title...">
+              <button type="button" class="cc-btn cc-btn--primary" id="cc-qc-lookup-btn">Autofill</button>
+            </div>
+            <div class="cc-form-grid">
               <div class="cc-field-group">
-                <label class="cc-label" for="cc-qc-author">Author(s) (Last, F. M.; Last2, F. M.)</label>
+                <label class="cc-label" for="cc-qc-author">Author(s)</label>
                 <input id="cc-qc-author" class="cc-input" type="text" value="Kowalski, T. R.; Mensah, D. A.">
               </div>
-              <div class="cc-form-grid">
-                <div class="cc-field-group">
-                  <label class="cc-label" for="cc-qc-year">Publication Year</label>
-                  <input id="cc-qc-year" class="cc-input" type="text" value="2025">
-                </div>
-                <div class="cc-field-group">
-                  <label class="cc-label" for="cc-qc-container">Journal / Website / Publisher</label>
-                  <input id="cc-qc-container" class="cc-input" type="text" value="Journal of Campus Learning Research">
-                </div>
+              <div class="cc-field-group">
+                <label class="cc-label" for="cc-qc-year">Year</label>
+                <input id="cc-qc-year" class="cc-input" type="text" value="2025">
               </div>
+            </div>
+            <div class="cc-form-grid">
               <div class="cc-field-group">
                 <label class="cc-label" for="cc-qc-title">Title</label>
                 <input id="cc-qc-title" class="cc-input" type="text" value="Sleep regularity and exam recall among commuter undergraduates">
               </div>
-              <div class="cc-btn-row">
-                <button type="button" class="cc-btn cc-btn--primary" id="cc-qc-add-wl">Add to Working List</button>
-                <a class="cc-btn cc-btn--secondary" href="/apa-citation-generator">Full APA 7 Builder</a>
-                <a class="cc-btn cc-btn--secondary" href="/mla-citation-generator">Full MLA 9 Builder</a>
-                <a class="cc-btn cc-btn--secondary" href="/ai-citation-generator">Cite AI &amp; Media</a>
+              <div class="cc-field-group">
+                <label class="cc-label" for="cc-qc-container">Journal / Website</label>
+                <input id="cc-qc-container" class="cc-input" type="text" value="Journal of Campus Learning Research">
               </div>
             </div>
-            <div class="cc-pane-output">
-              <div class="cc-audit-card cc-audit-card--emerald">
-                <div class="cc-audit-card-head"><span class="cc-status-badge cc-status-badge--emerald">APA 7th Edition Reference</span></div>
-                <div id="cc-qc-out-apa" class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(quickSampleItem.apa7.reference)}</div>
-              </div>
-              <div class="cc-audit-card cc-audit-card--slate">
-                <div class="cc-audit-card-head"><span class="cc-status-badge cc-status-badge--slate">MLA 9th Edition Works Cited</span></div>
-                <div id="cc-qc-out-mla" class="cc-snippet-box cc-snippet-box--serif">${renderCitationHtml(quickSampleItem.mla9.reference)}</div>
-              </div>
+            <div class="cc-snippet-box cc-snippet-box--serif" id="cc-qc-out-apa">${renderCitationHtml(quickSampleItem.apa7.reference)}</div>
+            <div class="cc-snippet-box cc-snippet-box--serif" id="cc-qc-out-mla">${renderCitationHtml(quickSampleItem.mla9.reference)}</div>
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" id="cc-qc-add-wl">+ Working List</button>
+              <a class="cc-btn cc-btn--secondary cc-btn--compact" href="/apa-citation-generator">APA 7 Builder</a>
+              <a class="cc-btn cc-btn--secondary cc-btn--compact" href="/mla-citation-generator">MLA 9 Builder</a>
+              <a class="cc-btn cc-btn--secondary cc-btn--compact" href="/ai-citation-generator">AI &amp; Media</a>
             </div>
-          </div>
-        </div>`
+          </div>`
     : '';
 
-  return `    <section class="cc-container" id="cc-workbench" aria-label="Interactive Citation Audit Workbench">
-      <div class="cc-workbench-shell">
-        <div class="cc-workbench-topbar">
-${topLeftControls}
-          <div class="cc-style-toggle" role="group" aria-label="Citation Style Edition">
-            <button type="button" class="cc-style-btn" id="cc-style-apa" aria-pressed="${isMlaDefault ? 'false' : 'true'}">APA 7th Edition</button>
-            <button type="button" class="cc-style-btn" id="cc-style-mla" aria-pressed="${isMlaDefault ? 'true' : 'false'}">MLA 9th Edition</button>
+  return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="Interactive Citation Audit Workbench">
+      <div class="cc-container">
+        <div class="cc-minimal-hero-grid">
+          <div class="cc-minimal-copy">
+${renderBreadcrumbs(route)}
+            <span class="cc-minimal-eyebrow">${ICONS.shield} ${escapeHtml(route.heroBadge)}</span>
+            <h1>${escapeHtml(route.h1)}</h1>
+            <p class="cc-minimal-subtitle">${renderInlineMarkdown(route.heroSubtitle)}</p>
+
+            <div class="cc-minimal-callout">
+              <p class="cc-minimal-callout-title">Complete pre-submission citation toolkit</p>
+              <p class="cc-minimal-callout-desc">APA 7th, MLA 9th, Crossref &amp; OpenAlex DOI verification, AI/media builders, and true 0.5&quot; hanging-indent .docx export.</p>
+              <a class="cc-minimal-callout-btn" href="/ai-citation-generator">AI &amp; Media Citation Builders &rarr;</a>
+            </div>
           </div>
-        </div>
 
-        <div id="cc-suite-checker-panel">
-          <div class="cc-checker-studio">
-            <div class="cc-intake-hero">
-              <div class="cc-intake-left">
-                <label class="cc-dropzone cc-dropzone--hero" id="cc-docx-dropzone" for="cc-docx-file">
-                  <span class="cc-dropzone-icon" aria-hidden="true">${ICONS.upload}</span>
-                  <span>
-                    <span class="cc-dropzone-title">${escapeHtml(dropLabel)}</span>
-                    <span class="cc-dropzone-meta">Extracts XML paragraphs &amp; italics locally &middot; Skips embedded images &middot; 0 bytes uploaded</span>
-                  </span>
-                  <span class="cc-dropzone-pill">Choose Local .docx / .txt File</span>
-                  <input type="file" id="cc-docx-file" class="cc-sr-only" accept=".docx,.txt">
-                </label>
-
-                <div class="cc-dropzone-footer">
-                  <div class="cc-btn-row">
-                    <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-load-sample-btn">${escapeHtml(sampleBtnLabel)}</button>
-                    <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-clear-draft-btn" hidden>Clear Draft</button>
+          <div class="cc-minimal-card-wrap">
+            <div class="cc-minimal-card" id="cc-docx-dropzone">
+${cardTopTabs}
+              <div id="cc-suite-checker-panel">
+                <div class="cc-card-toolbar">
+                  <div class="cc-card-toolbar-left">
+                    <span>Paste your text or</span>
+                    <label class="cc-upload-chip" for="cc-docx-file">
+                      ${ICONS.upload}
+                      <span>Upload .docx / .txt</span>
+                      <input type="file" id="cc-docx-file" class="cc-sr-only" accept=".docx,.txt">
+                    </label>
                   </div>
-                  <p class="cc-helper-note" id="cc-docx-meta-note" style="margin:0;">Local .docx / .txt files up to 10 MB stay strictly in browser RAM.</p>
-                </div>
-              </div>
 
-              <div class="cc-intake-actions" aria-label="Primary Citation Actions">
-                <div class="cc-intake-actions-head">
-                  <span>Workflow Actions</span>
-                  <span>100% Local RAM</span>
+                  <div class="cc-style-toggle cc-style-toggle--compact" role="group" aria-label="Citation Style Edition">
+                    <button type="button" class="cc-style-btn" id="cc-style-apa" aria-pressed="${isMlaDefault ? 'false' : 'true'}">APA 7</button>
+                    <button type="button" class="cc-style-btn" id="cc-style-mla" aria-pressed="${isMlaDefault ? 'true' : 'false'}">MLA 9</button>
+                  </div>
                 </div>
-                <div class="cc-action-stack">
-                  <button type="button" class="cc-btn cc-btn--primary cc-action-btn" id="cc-run-audit-btn">
-                    ${ICONS.searchCheck}
-                    <span class="cc-action-btn-copy">
-                      <span>${escapeHtml(route.primaryCta)}</span>
-                      <span class="cc-action-btn-sub">Audit in-text &harr; reference consistency locally</span>
-                    </span>
+
+                <textarea id="cc-body-input" class="cc-card-textarea" rows="8" aria-label="Paper text or full manuscript" placeholder="Paste your paper here (including References or Works Cited) — or drag &amp; drop a .docx file anywhere on this card..."></textarea>
+
+                <div id="cc-split-box" class="cc-split-box cc-card-inline-notice" hidden>
+                  <div id="cc-split-status">Adjust split point between body text and bibliography:</div>
+                  <input id="cc-split-slider" type="range" min="1" max="10" value="5" aria-label="Manuscript bibliography split paragraph">
+                </div>
+
+                <div id="cc-checker-guardrail" class="cc-guardrail-notice cc-card-inline-notice" hidden></div>
+
+                <div id="cc-ref-drawer" class="cc-ref-drawer" hidden>
+                  <div class="cc-field-header">
+                    <label class="cc-label" for="cc-ref-input" id="cc-ref-label">${isMlaDefault ? 'MLA 9th Works Cited List' : 'APA 7th References List'}</label>
+                    <span class="cc-counter" id="cc-ref-counter">0 / 200 entries</span>
+                  </div>
+                  <textarea id="cc-ref-input" class="cc-textarea cc-textarea--refs" rows="4" placeholder="${escapeHtml(refPlaceholder)}"></textarea>
+                </div>
+
+                <div class="cc-card-examples">
+                  <div class="cc-card-examples-left">
+                    <span>Examples:</span>
+                    <button type="button" class="cc-example-chip" id="cc-load-sample-apa">APA 7 sample</button>
+                    <button type="button" class="cc-example-chip cc-example-chip--alt" id="cc-load-sample-mla">MLA 9 sample</button>
+                    <button type="button" class="cc-text-link-btn" id="cc-clear-draft-btn" hidden>Clear</button>
+                  </div>
+                  <button type="button" class="cc-text-link-btn" id="cc-toggle-refs-btn">+ Separate References box</button>
+                </div>
+
+                <div class="cc-card-footer">
+                  <div class="cc-card-footer-meta">
+                    <span class="cc-counter" id="cc-word-counter">0 / 20,000 words</span>
+                    <span class="cc-helper-note" id="cc-docx-meta-note" style="margin:0;font-size:0.72rem;" hidden></span>
+                  </div>
+                  <button type="button" class="cc-pill-cta" id="cc-run-audit-btn">
+                    <span>Check Citations</span>
+                    <span aria-hidden="true">&rarr;</span>
                   </button>
-                  <button type="button" class="cc-btn cc-btn--secondary cc-action-btn" id="cc-auto-split-btn">
-                    ${ICONS.info}
-                    <span class="cc-action-btn-copy">
-                      <span>Auto-Split Full Paste</span>
-                      <span class="cc-action-btn-sub">Detect References / Works Cited heading automatically</span>
-                    </span>
-                  </button>
-                  <button type="button" class="cc-btn cc-btn--secondary cc-action-btn" id="cc-export-preview-btn">
-                    ${ICONS.download}
-                    <span class="cc-action-btn-copy">
-                      <span>0.5&quot; Paper Preview &amp; .docx Export</span>
-                      <span class="cc-action-btn-sub">Alphabetize list &amp; export Word hanging-indent page</span>
-                    </span>
-                  </button>
                 </div>
               </div>
-            </div>
-
-            <div id="cc-split-box" class="cc-split-box" hidden>
-              <div id="cc-split-status">Adjust split point between body text and bibliography:</div>
-              <input id="cc-split-slider" type="range" min="1" max="10" value="5" aria-label="Manuscript bibliography split paragraph">
-            </div>
-
-            <div id="cc-checker-guardrail" class="cc-guardrail-notice" hidden></div>
-
-            <div class="cc-paste-grid">
-              <div class="cc-field-group">
-                <div class="cc-field-header">
-                  <label class="cc-label" for="cc-body-input">1. Paper Body Paragraphs</label>
-                  <span class="cc-counter" id="cc-word-counter">0 / 20,000 words</span>
-                </div>
-                <textarea id="cc-body-input" class="cc-textarea" rows="5" placeholder="${escapeHtml(bodyPlaceholder)}"></textarea>
-              </div>
-
-              <div class="cc-field-group">
-                <div class="cc-field-header">
-                  <label class="cc-label" for="cc-ref-input" id="cc-ref-label">${isMlaDefault ? '2. MLA 9th Works Cited List' : '2. APA 7th References List'}</label>
-                  <span class="cc-counter" id="cc-ref-counter">0 / 200 entries</span>
-                </div>
-                <textarea id="cc-ref-input" class="cc-textarea cc-textarea--refs" rows="5" placeholder="${escapeHtml(refPlaceholder)}"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="cc-results-region" id="cc-checker-output" aria-live="polite" hidden></div>
-        </div>
 ${suiteQuickCiteHtml}
+            </div>
+
+            <p class="cc-card-privacy" id="cc-active-privacy-pill">
+              ${ICONS.lock}
+              <span>Privacy Guarantee &middot; 100% browser-local RAM &middot; 0 bytes uploaded</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="cc-results-region" id="cc-checker-output" aria-live="polite" hidden></div>
       </div>
     </section>`;
 }
@@ -2027,7 +1998,7 @@ ${renderHeader(route.path)}
   <main id="cc-main" data-skeleton="${skeleton}" data-default-style="${escapeHtml(defaultStyle)}" data-source-preset="${escapeHtml(
     sourcePreset
   )}">
-${renderHero(route, isOptInPrimary)}
+${skeleton === 'SK-1' ? '' : renderHero(route, isOptInPrimary)}
 
 ${workbenchHtml}
 

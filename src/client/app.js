@@ -203,6 +203,10 @@ function initSk1Checker(mainEl) {
   const guardrailBox = document.getElementById('cc-checker-guardrail');
   const runAuditBtn = document.getElementById('cc-run-audit-btn');
   const loadSampleBtn = document.getElementById('cc-load-sample-btn');
+  const loadSampleApaBtn = document.getElementById('cc-load-sample-apa');
+  const loadSampleMlaBtn = document.getElementById('cc-load-sample-mla');
+  const toggleRefsBtn = document.getElementById('cc-toggle-refs-btn');
+  const refDrawer = document.getElementById('cc-ref-drawer');
   const clearDraftBtn = document.getElementById('cc-clear-draft-btn');
   const exportPreviewBtn = document.getElementById('cc-export-preview-btn');
   const resultsContainer = document.getElementById('cc-checker-output');
@@ -364,9 +368,14 @@ function initSk1Checker(mainEl) {
         applyStyleSelection(parsed.detectedStyleHint, false);
       }
       if (docxMetaNote) {
-        const mediaNote = parsed.skippedMediaCount > 0 ? ` · Skipped ${parsed.skippedMediaCount} embedded image(s)` : '';
-        const splitNote = parsed.detectedHeading ? ` · Split at "${parsed.detectedHeading}"` : ' · No bibliography heading auto-detected (adjust slider or paste in Box 2)';
-        docxMetaNote.textContent = `Parsed "${file.name}" in browser RAM (${parsed.paragraphs.length} paragraphs${mediaNote}${splitNote}). 0 bytes uploaded.`;
+        const mediaNote = parsed.skippedMediaCount > 0 ? ` · Skipped ${parsed.skippedMediaCount} image(s)` : '';
+        const splitNote = parsed.detectedHeading ? ` · Split at "${parsed.detectedHeading}"` : '';
+        docxMetaNote.hidden = false;
+        docxMetaNote.textContent = `Parsed "${file.name}" locally (${parsed.paragraphs.length} paragraphs${mediaNote}${splitNote}).`;
+      }
+      if (refDrawer && parsed.referencesText) {
+        refDrawer.hidden = false;
+        if (toggleRefsBtn) toggleRefsBtn.textContent = 'Hide References box';
       }
 
       if (splitBox && splitSlider && parsed.paragraphs.length > 2) {
@@ -399,14 +408,14 @@ function initSk1Checker(mainEl) {
   if (dropzone) {
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropzone.style.borderColor = 'var(--cc-brand-primary)';
+      dropzone.classList.add('is-dragover');
     });
     dropzone.addEventListener('dragleave', () => {
-      dropzone.style.borderColor = '';
+      dropzone.classList.remove('is-dragover');
     });
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropzone.style.borderColor = '';
+      dropzone.classList.remove('is-dragover');
       const file = e.dataTransfer?.files?.[0];
       if (file) handleFileSelection(file);
     });
@@ -428,8 +437,12 @@ function initSk1Checker(mainEl) {
   function executeAudit(switchMobileToResults = true) {
     manualReviewDecisions.clear();
     if (privacyPill) {
-      privacyPill.className = 'cc-trust-pill';
-      privacyPill.textContent = '100% Browser-Local Check — 0 bytes of your essay text or .docx file ever leave your device.';
+      if (privacyPill.classList.contains('cc-card-privacy')) {
+        privacyPill.textContent = 'Privacy Guarantee · 100% browser-local RAM · 0 bytes uploaded';
+      } else {
+        privacyPill.className = 'cc-trust-pill';
+        privacyPill.textContent = '100% Browser-Local Check — 0 bytes of your essay text or .docx file ever leave your device.';
+      }
     }
     lastAuditReport = runCitationAudit({
       bodyText: bodyInput?.value || '',
@@ -450,12 +463,52 @@ function initSk1Checker(mainEl) {
     if (switchMobileToResults) setMobilePane('results');
   }
 
+  toggleRefsBtn?.addEventListener('click', () => {
+    if (!refDrawer) return;
+    refDrawer.hidden = !refDrawer.hidden;
+    toggleRefsBtn.textContent = refDrawer.hidden ? '+ Separate References box' : 'Hide References box';
+    if (!refDrawer.hidden) refInput?.focus();
+  });
+
+  function loadSampleByStyle(targetStyle) {
+    applyStyleSelection(targetStyle, false);
+    const sample = targetStyle === 'mla9' ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
+    if (bodyInput) bodyInput.value = sample.bodyText;
+    if (refInput) refInput.value = sample.referencesText;
+    if (refDrawer) {
+      refDrawer.hidden = false;
+      if (toggleRefsBtn) toggleRefsBtn.textContent = 'Hide References box';
+    }
+    updateCountersAndGuardrails();
+    activeRightView = 'audit';
+    activeFilter = 'all';
+    executeAudit(true);
+    resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast(`Loaded ${targetStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} sample manuscript.`);
+  }
+
   runAuditBtn?.addEventListener('click', () => {
-    const hasText = Boolean((bodyInput?.value || '').trim() || (refInput?.value || '').trim());
-    if (!hasText) {
-      showToast('Drop a .docx/.txt file, paste your draft below, or click Show Sample Paper first.');
+    const rawBody = (bodyInput?.value || '').trim();
+    const rawRef = (refInput?.value || '').trim();
+    if (!rawBody && !rawRef) {
+      showToast('Paste your paper, upload a .docx file, or click an Example pill first.');
       bodyInput?.focus();
       return;
+    }
+    // Smart auto-split: if user pasted a full manuscript into the single box, separate References/Works Cited automatically
+    if (rawBody && !rawRef) {
+      const paras = rawBody.split(/\n\s*\n+/).map((p) => ({ plain: stripItalicMarkers(p).trim(), formatted: p.trim() }));
+      const split = splitManuscriptParagraphs(paras);
+      if (split.splitIndex >= 0 && split.referencesText) {
+        bodyInput.value = split.bodyText;
+        refInput.value = split.referencesText;
+        if (split.detectedStyleHint) applyStyleSelection(split.detectedStyleHint, false);
+        if (refDrawer) {
+          refDrawer.hidden = false;
+          if (toggleRefsBtn) toggleRefsBtn.textContent = 'Hide References box';
+        }
+        updateCountersAndGuardrails();
+      }
     }
     executeAudit(true);
     resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -464,7 +517,7 @@ function initSk1Checker(mainEl) {
   exportPreviewBtn?.addEventListener('click', () => {
     const hasRefs = Boolean((refInput?.value || '').trim());
     if (!hasRefs) {
-      showToast('Drop a .docx file, paste your References / Works Cited list, or click Show Sample Paper first.');
+      showToast('Upload a .docx file, paste your References list, or click an Example pill first.');
       refInput?.focus();
       return;
     }
@@ -483,26 +536,21 @@ function initSk1Checker(mainEl) {
     activeRightView = 'audit';
     activeFilter = 'all';
     if (splitBox) splitBox.hidden = true;
+    if (refDrawer) refDrawer.hidden = true;
+    if (toggleRefsBtn) toggleRefsBtn.textContent = '+ Separate References box';
     if (docxFileInput) docxFileInput.value = '';
     if (docxMetaNote) {
-      docxMetaNote.textContent = 'Local .docx / .txt files up to 10 MB stay strictly in browser RAM.';
+      docxMetaNote.hidden = true;
+      docxMetaNote.textContent = '';
     }
     updateCountersAndGuardrails();
     renderCheckerRightPane();
     showToast('Draft cleared.');
   });
 
-  loadSampleBtn?.addEventListener('click', () => {
-    const sample = activeStyle === 'mla9' ? SAMPLE_PAPERS.mla9 : SAMPLE_PAPERS.apa7;
-    if (bodyInput) bodyInput.value = sample.bodyText;
-    if (refInput) refInput.value = sample.referencesText;
-    updateCountersAndGuardrails();
-    activeRightView = 'audit';
-    activeFilter = 'all';
-    executeAudit(true);
-    resultsContainer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    showToast(`Loaded ${activeStyle === 'mla9' ? 'MLA 9th' : 'APA 7th'} sample manuscript with intentional mismatches.`);
-  });
+  loadSampleBtn?.addEventListener('click', () => loadSampleByStyle(activeStyle));
+  loadSampleApaBtn?.addEventListener('click', () => loadSampleByStyle('apa7'));
+  loadSampleMlaBtn?.addEventListener('click', () => loadSampleByStyle('mla9'));
 
   async function runOptInRegistryVerify() {
     const rawRefs = (refInput?.value || '').trim();
