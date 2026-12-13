@@ -62,6 +62,22 @@ const SVG_ICONS = {
   retry: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>'
 };
 
+/**
+ * Zero-PII aggregate tool telemetry for GA4 / GTM.
+ * Strictly sends event name + non-identifying metadata (style, counts, file_type); never essay text or filenames.
+ */
+function trackToolEvent(eventName, params = {}) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params);
+    } else if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({ event: eventName, ...params });
+    }
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
 function renderPaperPreviewHtml(entries, style) {
   const isMla = style === 'mla9';
   const headingClass = isMla ? 'cc-paper-heading cc-paper-heading--mla' : 'cc-paper-heading cc-paper-heading--apa';
@@ -354,12 +370,14 @@ function initSk1Checker(mainEl) {
         const split = splitManuscriptParagraphs(paras);
         bodyInput.value = split.bodyText;
         refInput.value = split.referencesText;
+        trackToolEvent('cc_docx_upload', { file_type: 'txt', style: activeStyle });
         updateCountersAndGuardrails();
         executeAudit(true);
         return;
       }
 
       const parsed = await readDocxFile(file);
+      trackToolEvent('cc_docx_upload', { file_type: 'docx', style: activeStyle });
       loadedDocxParagraphs = parsed.paragraphs;
       bodyInput.value = parsed.bodyText;
       refInput.value = parsed.referencesText;
@@ -449,6 +467,7 @@ function initSk1Checker(mainEl) {
       referencesText: refInput?.value || '',
       style: activeStyle
     });
+    trackToolEvent('cc_audit_run', { style: activeStyle });
     if (activeRightView === 'registry') activeRightView = 'audit';
     renderCheckerRightPane();
     const mobileTabBtn = document.querySelector('[data-mobile-tab="results"]');
@@ -570,6 +589,7 @@ function initSk1Checker(mainEl) {
 
     const lines = mergeWrappedBibliographyLines(rawRefs);
     const total = Math.min(lines.length, LIMITS.maxApiBatch);
+    trackToolEvent('cc_doi_verify', { style: activeStyle, entry_count: total });
     resultsContainer.hidden = false;
     resultsContainer.innerHTML = `<div class="cc-queue-card">
       <div class="cc-queue-top">
@@ -893,6 +913,7 @@ function initSk1Checker(mainEl) {
         return;
       }
       downloadDocx(sorted.entries, { style: activeStyle });
+      trackToolEvent('cc_docx_export', { style: activeStyle, entry_count: sorted.entries.length, source: 'checker' });
       showToast(`Downloaded ${sorted.entries.length}-entry ${activeStyle === 'mla9' ? 'Works Cited' : 'References'} .docx with 0.5" hanging indents.`);
       return;
     }
