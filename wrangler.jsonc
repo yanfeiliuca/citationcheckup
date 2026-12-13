@@ -1,0 +1,15 @@
+// Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend | CitationCheckup)
+// Cloudflare Workers Static Assets configuration for `npx wrangler deploy`
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "citationcheckup",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "node scripts/build.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
