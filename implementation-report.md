@@ -36,8 +36,22 @@
 
 ## 3. Gate & Security Verification
 
-- **Host OOM Build Guard (`build-guard.sh`)**: Passed `--check` and `--begin --need-mb 1200`, built cleanly in `40.3ms`, released lock via `--end`.
-- **Unit & Static Build Test Suite (`node scripts/test-suite.mjs`)**: `14 passed, 0 failed` (including `04-compliance/prohibited-claims.md` §5.2 regex gate: `0` hits across `src/` and `dist/`).
-- **Credential Scan (`secrets-scan.sh`)**: Exit code `0` (`54` files scanned, `0` findings).
+- **Host OOM Build Guard (`build-guard.sh`)**: Passed `--check` and `--begin --need-mb 1200`, built cleanly in `46.2ms`, released lock via `--end`.
+- **Unit & Static Build Test Suite (`node scripts/test-suite.mjs`)**: `16 passed, 0 failed` (including `04-compliance/prohibited-claims.md` §5.2 regex gate: `0` hits across `src/` and `dist/`).
+- **Credential Scan (`secrets-scan.sh`)**: Exit code `0` (`91` files scanned, `0` findings).
+
+---
+
+## 4. Pre-Launch Remediation Log (3 P1 + 3 P2 Cleared)
+
+- **Branch**: `feat/phase1-citationcheckup`
+- **Code/Data Remediation Commit**: `aeb2e5adee5cd1613907bc6a3f0b6276a0b861b3` (`aeb2e5a`)
+- **Verified Fixes**:
+  1. **`[SEO-P1]` Eliminated Orphan Route `/cite-perplexity-apa` (and 1-link `/cite-podcast-apa`)**: Synced `05-copy/routes-copy-matrix.json` and `07-frontend/src/data/routes-copy-matrix.json` to add `/cite-perplexity-apa` to `relatedRoutes` on `/ai-citation-generator`, `/ai-reference-checker`, and `/cite-chatgpt-apa` (plus `/cite-podcast-apa` on `/cite-tiktok-apa` and `/cite-reddit-apa`), and added the 3-column `.cc-footer-directory` in `scripts/build.mjs` from `globalUi.navigation.toolMenus`. All **28 canonical routes** now receive **`27` inbound HTML `<a>` links** (`0` orphan pages).
+  2. **`[CMP-P1-1]` `cc_meta_cache_v1` Disclosure & `/cookies` Markdown Parser Fix**: Synced `05-copy/legal-copy-frozen.json` and `07-frontend/src/data/legal-copy-frozen.json` to disclose `cc_meta_cache_v1` (`localStorage`, 7-day public DOI/ISBN bibliographic metadata cache, max 300 entries, never manuscript text, cleared on 1-click button) in `/privacy` §2, `/cookies` table + §2, and `interactiveAction.localStorageKeysToRemove`. Updated `renderInlineMarkdown` in `scripts/build.mjs` to tokenize `` `...` `` code spans (`@@CCCODE<n>@@`) prior to link/bold/italic parsing, resolving `/cookies` to clean `<strong><code>cc_lookup_cache_*</code></strong> <em>(session keys)</em>`.
+  3. **`[CMP-P1-2]` `_headers` CSP & Cookie-Free Cloudflare Web Analytics Alignment**: Updated `dist/_headers` CSP to `script-src 'self' https://static.cloudflareinsights.com` and `connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com`, and aligned `/privacy` §4 + `/cookies` analytics disclosures to conditional cookie-free Cloudflare Web Analytics wording.
+  4. **`[SEO-P2]` Root `/` Trailing-Slash Consistency**: Updated `/` `canonicalUrl` in both `routes-copy-matrix.json` files and `ROOT_CANONICAL_URL` (`https://citationcheckup.com/`) in `scripts/build.mjs` so `<link rel="canonical">`, `og:url`, `Organization.url`, `BreadcrumbList` item 1 (`Home`), and `dist/sitemap.xml` root `<loc>` all emit `https://citationcheckup.com/` (while all 27 sub-routes keep no trailing slash).
+  5. **`[SEO/UX-P2]` Zero Residual Backticks Inside `<code>` & Rendered HTML**: Updated `scripts/build.mjs` (`renderInlineMarkdown`, `stripMarkdownForSchema`, `heroSubtitle`, `quickAnswer.heading`, `howItWorks.title`, `faqs.question`, and `workedExamples` `parentheticalInText` rendering) so `dist/methodology/index.html` and all 28 routes + `404.html` contain **0** raw backticks inside `<code>` or prose.
+  6. **`[QA-P2-01]` Prefixless Bare DOI Warning (`audit-engine.js`)**: Extended `inspectReferenceFormatWarnings` in `src/client/audit-engine.js` to flag prefixless bare DOIs (`10.\d{4,9}/\S+` not preceded by `https://doi.org/`, `http://doi.org/`, `doi:`, or `dx.doi.org/`) with `https://doi.org/...` `Format Check` suggestions, verified by a dedicated test in `scripts/test-suite.mjs`.
 
 [DONE | Made by Gemini]
