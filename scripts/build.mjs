@@ -707,18 +707,27 @@ function renderJsonLdScripts(route) {
       '@type': 'Organization',
       name: BRAND_NAME,
       url: ROOT_CANONICAL_URL,
+      logo: `${SITE_URL}/assets/icon-512.png`,
+      image: `${SITE_URL}/assets/og-preview.png`,
       email: ROUTES_MATRIX.contactEmail || 'support@citationcheckup.com',
       description: ROUTES_MATRIX.globalUi.brandTagline
     });
   }
 
   if (types.includes('WebPage') || types.includes('AboutPage')) {
+    const isAbout = types.includes('AboutPage');
     scripts.push({
       '@context': 'https://schema.org',
-      '@type': types.includes('AboutPage') ? 'AboutPage' : 'WebPage',
+      '@type': isAbout ? 'AboutPage' : 'WebPage',
       name: route.title,
       description: route.metaDescription,
-      url: route.canonicalUrl
+      url: route.canonicalUrl,
+      ...(isAbout
+        ? {
+            image: `${SITE_URL}/assets/og-preview.png`,
+            primaryImageOfPage: `${SITE_URL}/assets/og-preview.png`
+          }
+        : {})
     });
   }
 
@@ -1888,6 +1897,31 @@ function renderSk6Reading(route) {
       .join('\n');
   }
 
+  let extraAboutAssetsBox = '';
+  if (route.path === '/about') {
+    toc.push({ id: 'sec-brand-assets', title: 'Brand & Press Assets' });
+    extraAboutAssetsBox = `<section id="sec-brand-assets" aria-label="Brand and Press Assets" style="margin-top:28px;padding-top:24px;border-top:1px solid var(--cc-border-subtle);">
+              <h2 style="margin-top:0;">Brand &amp; Press Assets</h2>
+              <p>Directories, university LibGuides, writing centers, and reviewers are welcome to fetch or reuse the official logo icon and product interface preview below.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:start;margin-top:14px;">
+                <figure style="margin:0;padding:16px;background:var(--cc-bg-subtle);border:1px solid var(--cc-border-subtle);border-radius:10px;text-align:center;">
+                  <img src="/assets/icon-512.png" alt="CitationCheckup 512x512 logo icon" width="128" height="128" loading="lazy" style="width:128px;height:128px;display:block;margin:0 auto 12px;border-radius:20px;">
+                  <figcaption style="font-size:0.85rem;color:var(--cc-text-secondary);">
+                    <strong>Logo Icon (512 &times; 512 PNG)</strong><br>
+                    <a href="/assets/icon-512.png" download="citationcheckup-icon-512.png">Download /assets/icon-512.png</a>
+                  </figcaption>
+                </figure>
+                <figure style="margin:0;padding:16px;background:var(--cc-bg-subtle);border:1px solid var(--cc-border-subtle);border-radius:10px;">
+                  <img src="/assets/og-preview.png" alt="CitationCheckup APA 7 and MLA 9 citation checker product interface preview" width="1280" height="720" loading="lazy" style="width:100%;height:auto;display:block;margin:0 auto 12px;border-radius:8px;border:1px solid var(--cc-border-subtle);">
+                  <figcaption style="font-size:0.85rem;color:var(--cc-text-secondary);text-align:center;">
+                    <strong>Product Preview (1280 &times; 720 PNG, 16:9)</strong><br>
+                    <a href="/assets/og-preview.png" download="citationcheckup-product-1280x720.png">Download /assets/og-preview.png</a>
+                  </figcaption>
+                </figure>
+              </div>
+            </section>`;
+  }
+
   const tocLinksHtml = toc
     .map((item) => `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.title)}</a></li>`)
     .join('');
@@ -1913,6 +1947,7 @@ function renderSk6Reading(route) {
 
             ${extraCookiesBox}
             ${proseHtml}
+            ${extraAboutAssetsBox}
 
             <div class="cc-nav-cta-row">
               <a class="cc-btn cc-btn--primary" href="${ctaPrimaryHref}">${escapeHtml(ctaPrimaryLabel)}</a>
@@ -2726,6 +2761,13 @@ function renderRouteHtml(route) {
   <meta property="og:title" content="${escapeHtml(route.title)}">
   <meta property="og:description" content="${escapeHtml(route.metaDescription)}">
   <meta property="og:url" content="${escapeHtml(route.canonicalUrl)}">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
+  <link rel="apple-touch-icon" href="/assets/icon-512.png">
+  <meta property="og:image" content="${SITE_URL}/assets/og-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${SITE_URL}/assets/og-preview.png">
   <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_VERSIONS.css}">
 ${jsonLdHtml}
 </head>
@@ -2765,6 +2807,13 @@ function render404Html() {
   <title>${escapeHtml(nf.title)}</title>
   <meta name="description" content="${escapeHtml(nf.body)}">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
+  <link rel="apple-touch-icon" href="/assets/icon-512.png">
+  <meta property="og:image" content="${SITE_URL}/assets/og-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${SITE_URL}/assets/og-preview.png">
   <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_VERSIONS.css}">
 </head>
 <body>
@@ -2839,6 +2888,17 @@ function build() {
     writeDistFile(path.join('assets', 'js', file), srcJs);
   }
   ASSET_VERSIONS.js = jsHasher.digest('hex').slice(0, 8);
+
+  // 1b. Copy static binary brand assets (favicon & og:image) verbatim
+  const assetsSrcDir = path.join(SRC_DIR, 'assets');
+  if (fs.existsSync(assetsSrcDir)) {
+    for (const file of fs.readdirSync(assetsSrcDir)) {
+      const srcFile = path.join(assetsSrcDir, file);
+      if (fs.statSync(srcFile).isFile()) {
+        fs.copyFileSync(srcFile, path.join(DIST_DIR, 'assets', file));
+      }
+    }
+  }
 
   // 2. Pre-render all 28 canonical routes
   for (const route of ROUTES_MATRIX.routes) {
