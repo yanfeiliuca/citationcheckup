@@ -24,7 +24,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(ROOT_DIR, 'src');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
-const BUILD_DATE = '2026-12-13';
+const BUILD_DATE = '2026-12-20';
 
 const ROUTES_MATRIX = JSON.parse(
   fs.readFileSync(path.join(SRC_DIR, 'data', 'routes-copy-matrix.json'), 'utf8')
@@ -171,6 +171,229 @@ const SUPPLEMENTARY_CSS = `
   line-height: 1.75;
   color: var(--cc-text-primary);
   white-space: pre-wrap;
+}
+
+/* SK-8: MLA 9 Heading, Running Header, Examples & Google Docs Template */
+.cc-mla-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cc-paper-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-paper-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--cc-text-secondary);
+}
+
+.cc-paper-sheet {
+  background: #FFFFFF;
+  border: 1px solid var(--cc-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(27, 28, 26, 0.06);
+  padding: 28px 34px 36px;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 1rem;
+  line-height: 2;
+  color: #1B1C1A;
+  min-height: 360px;
+}
+
+.cc-paper-running-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+  color: #1B1C1A;
+}
+
+.cc-paper-heading-block {
+  text-align: left;
+  margin: 0;
+}
+
+.cc-paper-title {
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  margin: 0;
+}
+
+.cc-paper-body {
+  text-indent: 0.5in;
+  margin: 0;
+  text-align: left;
+}
+
+.cc-paper-sec-l1 {
+  font-weight: 700;
+  text-align: left;
+  margin: 8px 0 0;
+}
+
+.cc-paper-sec-l2 {
+  font-style: italic;
+  text-align: left;
+  margin: 8px 0 0;
+}
+
+.cc-annot-badge {
+  display: none;
+  font-family: var(--cc-font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #EEF2FF;
+  color: #3730A3;
+  border: 1px solid #C7D2FE;
+  vertical-align: middle;
+}
+
+.cc-annot-row {
+  display: none;
+  align-items: center;
+  margin: 2px 0 6px;
+}
+
+.cc-show-annot .cc-annot-badge {
+  display: inline-block;
+}
+
+.cc-show-annot .cc-annot-row {
+  display: flex;
+}
+
+.cc-paper-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cc-paper-mini {
+  background: #FFFFFF;
+  border: 1px solid var(--cc-border-strong);
+  border-radius: 8px;
+  padding: 12px 12px 18px;
+  min-height: 160px;
+  box-shadow: 0 4px 14px rgba(27, 28, 26, 0.05);
+}
+
+.cc-paper-mini-head {
+  text-align: right;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 0.78rem;
+  color: #1B1C1A;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--cc-border-subtle);
+}
+
+.cc-paper-mini-label {
+  margin: 10px 0 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cc-text-secondary);
+}
+
+.cc-paper-mini-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cc-paper-mini-lines span {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: #ECEAE3;
+}
+
+.cc-paper-mini-lines span:last-child {
+  width: 68%;
+}
+
+.cc-setup-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--cc-text-secondary);
+}
+
+.cc-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-mistake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cc-mistake-card {
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--cc-border-subtle);
+  background: #FFFFFF;
+}
+
+.cc-mistake-card--bad {
+  border-color: #FECACA;
+  background: #FEF2F2;
+}
+
+.cc-mistake-card--good {
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+}
+
+.cc-gdocs-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cc-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--cc-text-primary);
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .cc-mla-grid,
+  .cc-mistake-grid,
+  .cc-gdocs-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-paper-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-paper-sheet {
+    padding: 20px 18px 26px;
+  }
 }
 
 .cc-nav-cta-row {
@@ -445,6 +668,14 @@ function getSkeletonForToolMode(toolMode) {
     return 'SK-5';
   }
   if (toolMode === 'template_hub') return 'SK-7';
+  if (
+    toolMode === 'mla_heading' ||
+    toolMode === 'mla_header' ||
+    toolMode === 'mla_heading_example' ||
+    toolMode === 'mla_gdocs_template'
+  ) {
+    return 'SK-8';
+  }
   return 'SK-6';
 }
 
@@ -1834,6 +2065,368 @@ function renderSk7TemplateHub() {
 }
 
 /* ==========================================================================
+   SK-8: MLA 9th Edition Heading, Running Header, Examples & Google Docs Template
+   ========================================================================== */
+function renderSk8MlaFormatTool(route) {
+  const mode = route.toolMode;
+  const headingDefaultFields = `
+            <div class="cc-field">
+              <label class="cc-label" for="cc-mla-student">Student Full Name</label>
+              <input class="cc-input" type="text" id="cc-mla-student" value="Jordan Alvarez" autocomplete="off">
+            </div>
+            <div id="cc-mla-coauthors-wrap" class="cc-card-stack" style="gap:8px;"></div>
+            <div>
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-mla-add-coauthor">+ Add Co-Author</button>
+            </div>
+            <div class="cc-form-grid">
+              <div class="cc-field">
+                <label class="cc-label" for="cc-mla-instructor">Instructor Name</label>
+                <input class="cc-input" type="text" id="cc-mla-instructor" value="Professor Elena Brooks" autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-mla-course">Course Name or Number</label>
+                <input class="cc-input" type="text" id="cc-mla-course" value="ENG 101: College Composition" autocomplete="off">
+              </div>
+            </div>
+            <div class="cc-form-grid">
+              <div class="cc-field">
+                <label class="cc-label" for="cc-mla-date">Due Date</label>
+                <input class="cc-input" type="date" id="cc-mla-date" value="2026-12-20">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-mla-date-preview">Formatted MLA Date</label>
+                <div class="cc-snippet-box" id="cc-mla-date-preview" style="min-height:42px;display:flex;align-items:center;font-family:var(--cc-font-serif);">20 Dec. 2026</div>
+              </div>
+            </div>
+            <div class="cc-field">
+              <label class="cc-label" for="cc-mla-title">Paper Title (Plain Title Case)</label>
+              <input class="cc-input" type="text" id="cc-mla-title" value="Digital Reading Habits Among First-Year College Students" autocomplete="off">
+              <p class="cc-helper-note" id="cc-mla-title-warn" hidden style="color:#9A3412;margin:6px 0 0;"></p>
+            </div>`;
+
+  if (mode === 'mla_heading') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="MLA 9 Heading Builder">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Page-One Identifying Block</span>
+            <div class="cc-card-stack" style="gap:12px;">
+${headingDefaultFields}
+              <label class="cc-check-row">
+                <input type="checkbox" id="cc-mla-include-wc" checked>
+                <span>Append pre-formatted Works Cited page (0.5&quot; hanging indent)</span>
+              </label>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-mla-dl-docx">${ICONS.download}<span>Download MLA 9 .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-mla-copy-text">${ICONS.copy}<span>Copy Heading</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap" aria-label="Live US Letter Page Preview">
+            <div class="cc-paper-toolbar">
+              <span>Live Page 1 Preview (US Letter · 1&quot; Margins · 12pt)</span>
+              <span class="cc-status-badge cc-status-badge--emerald">Double-Spaced</span>
+            </div>
+            <div class="cc-paper-sheet" id="cc-mla-paper-preview">
+              <div class="cc-paper-running-head" id="cc-prev-header">Alvarez 1</div>
+              <div class="cc-paper-heading-block" id="cc-prev-block">
+                <div>Jordan Alvarez</div>
+                <div>Professor Elena Brooks</div>
+                <div>ENG 101: College Composition</div>
+                <div>20 Dec. 2026</div>
+              </div>
+              <div class="cc-paper-title" id="cc-prev-title">Digital Reading Habits Among First-Year College Students</div>
+              <p class="cc-paper-body">Your opening paragraph starts on the next double-spaced line with a 0.5-inch first-line indent. Keep the title centered and plain without bold or underlining.</p>
+            </div>
+          </div>
+        </div>
+        <p class="cc-card-privacy" style="margin-top:16px;">${ICONS.lock}<span>Runs 100% locally in your browser &middot; Includes automatic <code>word/header1.xml</code> dynamic page numbering &middot; Zero signup</span></p>
+      </div>
+    </section>
+
+    <section class="cc-section" style="padding-top:0;">
+      <div class="cc-container">
+        <div class="cc-section-head">
+          <h2>Heading vs. Running Header: Quick Comparison</h2>
+        </div>
+        <div class="cc-table-scroll">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">First-Page Block (Heading)</th>
+                <th scope="col">Running Header (Header)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Where It Appears</strong></td>
+                <td>Page 1 only, top-left margin</td>
+                <td>Every page, top-right corner (0.5&quot; from top)</td>
+              </tr>
+              <tr>
+                <td><strong>Exact Content</strong></td>
+                <td>Name, Instructor, Course, Day Month Year Date</td>
+                <td>Last name + space + auto page number (<code>Alvarez 1</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Line Spacing</strong></td>
+                <td>Double-spaced, no blank gap before title</td>
+                <td>Single line aligned flush right</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  if (mode === 'mla_header') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="MLA 9 Running Header Builder">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Top-Right Running Head Settings</span>
+            <div class="cc-card-stack" style="gap:12px;">
+              <div class="cc-field">
+                <label class="cc-label" for="cc-hdr-mode">Author Count</label>
+                <select class="cc-select" id="cc-hdr-mode">
+                  <option value="single">Single Author</option>
+                  <option value="two">Two Co-Authors</option>
+                  <option value="three">Three or More Authors (et al.)</option>
+                </select>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-hdr-s1">Primary Last Name</label>
+                  <input class="cc-input" type="text" id="cc-hdr-s1" value="Smith" autocomplete="off">
+                </div>
+                <div class="cc-field" id="cc-hdr-s2-wrap" hidden>
+                  <label class="cc-label" for="cc-hdr-s2">Second Last Name</label>
+                  <input class="cc-input" type="text" id="cc-hdr-s2" value="Patel" autocomplete="off">
+                </div>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-hdr-start">Preview Start Page</label>
+                  <input class="cc-input" type="number" id="cc-hdr-start" value="1" min="1" max="500">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-hdr-font">12pt Font Family</label>
+                  <select class="cc-select" id="cc-hdr-font">
+                    <option value="Times New Roman">Times New Roman (12pt)</option>
+                    <option value="Georgia">Georgia (12pt)</option>
+                    <option value="Arial">Arial (12pt)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="cc-check-row">
+                <input type="checkbox" id="cc-hdr-suppress-p1">
+                <span>Hide header on Page 1 (for instructors requesting a separate cover page)</span>
+              </label>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-hdr-dl-docx">${ICONS.download}<span>Download Auto-Header .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-hdr-copy-text">${ICONS.copy}<span>Copy Header Label</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap" aria-label="Three-Page Running Header Strip">
+            <div class="cc-paper-toolbar">
+              <span>Live Multi-Page Running Header Strip</span>
+              <span class="cc-status-badge cc-status-badge--emerald" id="cc-hdr-badge">Every Page</span>
+            </div>
+            <div class="cc-paper-strip">
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-hdr-p1">Smith 1</div>
+                <div class="cc-paper-mini-label">Page 1</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span><span></span></div>
+              </div>
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-hdr-p2">Smith 2</div>
+                <div class="cc-paper-mini-label">Page 2</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-hdr-p3">Smith 3</div>
+                <div class="cc-paper-mini-label">Works Cited</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span></div>
+              </div>
+            </div>
+
+            <div class="cc-minimal-card" style="padding:18px;margin-top:14px;">
+              <div class="cc-btn-row" style="margin-bottom:10px;" role="tablist" aria-label="Manual Setup Instructions">
+                <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" id="cc-tab-gdocs" role="tab" aria-selected="true">Google Docs Steps</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-tab-word" role="tab" aria-selected="false">Microsoft Word Steps</button>
+              </div>
+              <ol id="cc-panel-gdocs" class="cc-setup-list">
+                <li>Click <strong>Insert &rarr; Page numbers</strong> and pick the top-right corner icon.</li>
+                <li>Click directly in front of the auto-number, type your last name, and tap Space once.</li>
+                <li>Highlight both, set font to <strong>Times New Roman 12pt</strong>, and confirm header margin is <strong>0.5 in.</strong></li>
+              </ol>
+              <ol id="cc-panel-word" class="cc-setup-list" hidden>
+                <li>Click <strong>Insert &rarr; Page Number &rarr; Top of Page &rarr; Plain Number 3</strong> (right-aligned).</li>
+                <li>Type your last name and one space immediately before the highlighted page field.</li>
+                <li>Match font size to <strong>12pt</strong> and verify <strong>Header from Top: 0.5&quot;</strong> inside Header &amp; Footer Design.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <p class="cc-card-privacy" style="margin-top:16px;">${ICONS.lock}<span>Export embeds a genuine OpenXML <code>PAGE</code> field so Word and Google Docs number pages automatically</span></p>
+      </div>
+    </section>`;
+  }
+
+  if (mode === 'mla_heading_example') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="Annotated MLA 9 Example Inspector">
+      <div class="cc-container">
+        <div class="cc-preset-bar" role="group" aria-label="Example Presets">
+          <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" data-mla-preset="college">College ENG 101</button>
+          <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-mla-preset="highschool">High School Essay</button>
+          <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-mla-preset="group">Co-Authored Paper</button>
+          <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-mla-preset="sections">Level 1 &amp; 2 Headings</button>
+          <label class="cc-check-row" style="margin-left:auto;font-size:0.84rem;">
+            <input type="checkbox" id="cc-ex-toggle-annot" checked>
+            <span>Show Ruler Annotations</span>
+          </label>
+        </div>
+
+        <div class="cc-paper-wrap" style="margin-top:14px;">
+          <div class="cc-paper-toolbar">
+            <span id="cc-ex-caption">Preset: College English Essay (ENG 101) — MLA 9th Edition</span>
+            <div class="cc-btn-row">
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-ex-copy-btn">${ICONS.copy}<span>Copy Example</span></button>
+              <button type="button" class="cc-pill-cta" id="cc-ex-dl-docx" style="padding:8px 16px;font-size:0.85rem;">${ICONS.download}<span>Download Example .docx</span></button>
+            </div>
+          </div>
+          <div class="cc-paper-sheet cc-show-annot" id="cc-ex-paper-sheet">
+            <div class="cc-paper-running-head"><span id="cc-ex-header">Lin 1</span><span class="cc-annot-badge">0.5&quot; top · Right-aligned</span></div>
+            <div class="cc-paper-heading-block" id="cc-ex-block">
+              <div>Maya Lin</div>
+              <div>Dr. Robert Hayes</div>
+              <div>ENG 101: Academic Writing</div>
+              <div>20 Dec. 2026</div>
+            </div>
+            <div class="cc-annot-row"><span class="cc-annot-badge">Double-spaced · Flush left · Day Mon. Year</span></div>
+            <div class="cc-paper-title" id="cc-ex-title">Quiet Spaces and Reading Stamina in University Libraries</div>
+            <div class="cc-annot-row" style="justify-content:center;"><span class="cc-annot-badge">Centered · Plain Title Case (no bold/underline)</span></div>
+            <p class="cc-paper-body" id="cc-ex-body">Sustained reading requires fewer digital interruptions than many first-year students expect. Across three campus study halls observed during finals week, quiet-floor desks produced longer uninterrupted sessions than open lounge seating.</p>
+            <div id="cc-ex-sections" hidden>
+              <div class="cc-paper-sec-l1">Primary Research Context <span class="cc-annot-badge">Level 1: Bold, Flush Left</span></div>
+              <p class="cc-paper-body">Internal section headings remain optional in short papers and organize longer research manuscripts cleanly without numbering.</p>
+              <div class="cc-paper-sec-l2">Library Observation Notes <span class="cc-annot-badge">Level 2: Italic, Flush Left</span></div>
+              <p class="cc-paper-body">Keep at least two subsections whenever you subdivide a major section so the outline stays balanced.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-mistake-grid" style="margin-top:22px;">
+          <article class="cc-mistake-card cc-mistake-card--bad">
+            <strong style="color:#991B1B;">Common Incorrect Formatting</strong>
+            <ul class="cc-setup-list" style="margin-top:8px;">
+              <li><strong>Bold or underlined title</strong> with all-caps letters</li>
+              <li>US comma date: <code>December 20th, 2026</code></li>
+              <li>Extra blank lines inserted below the date</li>
+              <li>Missing running head on page 1 or typed static <code>1</code></li>
+            </ul>
+          </article>
+          <article class="cc-mistake-card cc-mistake-card--good">
+            <strong style="color:#065F46;">Correct 9th Edition Formatting</strong>
+            <ul class="cc-setup-list" style="margin-top:8px;">
+              <li>Plain centered Title Case with matching 12pt font</li>
+              <li>Clean international date: <code>20 Dec. 2026</code></li>
+              <li>Uniform double spacing (<code>2.0</code>) from top to bottom</li>
+              <li>Dynamic <code>Lin 1</code>, <code>Lin 2</code> header 0.5&quot; from top edge</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  // mla_gdocs_template
+  return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="Google Docs and Word MLA 9 Template Configurator">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Customize Starter File</span>
+            <div class="cc-card-stack" style="gap:12px;">
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-student">Your Full Name</label>
+                  <input class="cc-input" type="text" id="cc-gd-student" value="Jordan Alvarez" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-instructor">Instructor Name</label>
+                  <input class="cc-input" type="text" id="cc-gd-instructor" value="Professor Elena Brooks" autocomplete="off">
+                </div>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-course">Course Name</label>
+                  <input class="cc-input" type="text" id="cc-gd-course" value="ENG 101" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-date">Due Date</label>
+                  <input class="cc-input" type="date" id="cc-gd-date" value="2026-12-20">
+                </div>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-title">Paper Title</label>
+                  <input class="cc-input" type="text" id="cc-gd-title" value="Paper Title in Standard Title Case" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-gd-font">12pt Font</label>
+                  <select class="cc-select" id="cc-gd-font">
+                    <option value="Times New Roman">Times New Roman 12pt</option>
+                    <option value="Georgia">Georgia 12pt</option>
+                    <option value="Arial">Arial 12pt</option>
+                  </select>
+                </div>
+              </div>
+              <div class="cc-card-stack" style="gap:6px;">
+                <label class="cc-check-row"><input type="checkbox" id="cc-gd-opt-body" checked><span>Include starter opening paragraph (0.5&quot; first-line indent)</span></label>
+                <label class="cc-check-row"><input type="checkbox" id="cc-gd-opt-sec"><span>Include sample Level 1 &amp; Level 2 section headings</span></label>
+                <label class="cc-check-row"><input type="checkbox" id="cc-gd-opt-wc" checked><span>Include Works Cited page (0.5&quot; hanging indent + 2026 AI sample)</span></label>
+              </div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-gd-dl-docx">${ICONS.download}<span>Download Google Docs–Ready .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-gd-copy-block">${ICONS.copy}<span>Copy Heading</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap">
+            <div class="cc-paper-toolbar">
+              <span id="cc-gd-spec-label">Times New Roman 12pt · US Letter · Dynamic Header</span>
+              <span class="cc-status-badge cc-status-badge--emerald">Google Docs Ready</span>
+            </div>
+            <div class="cc-paper-sheet" id="cc-gd-preview">
+              <div class="cc-paper-running-head" id="cc-gd-prev-hdr">Alvarez 1</div>
+              <div class="cc-paper-heading-block" id="cc-gd-prev-blk">
+                <div>Jordan Alvarez</div>
+                <div>Professor Elena Brooks</div>
+                <div>ENG 101</div>
+                <div>20 Dec. 2026</div>
+              </div>
+              <div class="cc-paper-title" id="cc-gd-prev-title">Paper Title in Standard Title Case</div>
+              <p class="cc-paper-body" id="cc-gd-prev-body">Replace this opening paragraph with your thesis introduction. Keep one-inch margins, double spacing, and a 0.5-inch first-line indent.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-gdocs-steps" style="margin-top:18px;">
+          <div class="cc-step-card"><strong>1. Upload .docx</strong><p class="cc-helper-note" style="margin:6px 0 0;">Open Google Docs and click <strong>File &rarr; Open &rarr; Upload</strong> to pick your downloaded file.</p></div>
+          <div class="cc-step-card"><strong>2. Verify Header</strong><p class="cc-helper-note" style="margin:6px 0 0;">Check that your top-right surname and auto page number display cleanly on every sheet.</p></div>
+          <div class="cc-step-card"><strong>3. Save as Google Docs</strong><p class="cc-helper-note" style="margin:6px 0 0;">Choose <strong>File &rarr; Save as Google Docs</strong> to store your reusable native Drive copy.</p></div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
    Zone 3: Below-the-Fold Frozen SEO / GEO Content Sections
    ========================================================================== */
 function renderBelowTheFoldSections(route) {
@@ -1849,12 +2442,12 @@ function renderBelowTheFoldSections(route) {
           <p style="margin:0;color:var(--cc-text-secondary);">${renderInlineMarkdown(route.quickAnswer.summary)}</p>
           <div class="cc-formula-grid">
             <div class="cc-formula-box">
-              <strong>APA 7th Edition Formula</strong>
-              ${renderInlineMarkdown(route.quickAnswer.apa7Formula)}
+              <strong>${escapeHtml(route.quickAnswer.box1Label || 'APA 7th Edition Formula')}</strong>
+              ${renderInlineMarkdown(route.quickAnswer.box1Formula || route.quickAnswer.apa7Formula || '')}
             </div>
             <div class="cc-formula-box">
-              <strong>MLA 9th Edition Formula</strong>
-              ${renderInlineMarkdown(route.quickAnswer.mla9Formula)}
+              <strong>${escapeHtml(route.quickAnswer.box2Label || 'MLA 9th Edition Formula')}</strong>
+              ${renderInlineMarkdown(route.quickAnswer.box2Formula || route.quickAnswer.mla9Formula || '')}
             </div>
           </div>
         </div>
@@ -2110,6 +2703,7 @@ function renderRouteHtml(route) {
   else if (skeleton === 'SK-4') workbenchHtml = renderSk4Disclosure(route);
   else if (skeleton === 'SK-5') workbenchHtml = renderSk5Batch(route);
   else if (skeleton === 'SK-7') workbenchHtml = renderSk7TemplateHub(route);
+  else if (skeleton === 'SK-8') workbenchHtml = renderSk8MlaFormatTool(route);
   else workbenchHtml = renderSk6Reading(route);
 
   const belowFoldHtml = renderBelowTheFoldSections(route);
@@ -2280,7 +2874,7 @@ ${indexableRoutes
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
   );
 
-  // 6. Generate Cloudflare Pages _redirects (13 canonical 308 rules)
+  // 6. Generate Cloudflare Pages _redirects (17 canonical 308 rules)
   const redirectsTxt = `# Made by Gemini · Antigravity ShipSolo Team (MOJIE · 07-frontend)
 /privacy-policy                /privacy                         308
 /terms-of-service              /terms                           308
@@ -2295,6 +2889,10 @@ ${indexableRoutes
 /hanging-indent                /apa-hanging-indent-generator    308
 /alphabetizer                  /apa-citation-alphabetizer       308
 /ai-disclosure                 /ai-disclosure-generator         308
+/mla-heading                   /mla-format-heading              308
+/mla-header                    /mla-format-header               308
+/mla-format-heading-generator  /mla-format-heading              308
+/mla-9-paper-template          /mla-format-template-google-docs 308
 `;
   writeDistFile('_redirects', redirectsTxt);
 

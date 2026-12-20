@@ -10,8 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 import {
   buildDocxBytes,
+  buildMlaPaperDocxBytes,
   createStoredZip,
   extractDocumentXmlFromZip,
+  extractZipEntryText,
+  formatMlaDate,
   readDocxBuffer
 } from '../src/client/docx-io.js';
 import {
@@ -74,6 +77,45 @@ await runTest('docx-io: buildDocxBytes generates valid OOXML with w:hanging="720
   assert.ok(extracted.xml.includes('w:line="480"'), 'Missing double spacing w:line="480"');
   assert.ok(extracted.xml.includes('<w:i/>'), 'Missing italic <w:i/> run');
   assert.ok(extracted.xml.includes('<w:b/>'), 'APA 7 heading "References" should be bold');
+});
+
+await runTest('docx-io: buildMlaPaperDocxBytes generates 6-file OOXML with word/header1.xml dynamic PAGE field & optional titlePg', async () => {
+  assert.equal(formatMlaDate('2026-12-20'), '20 Dec. 2026');
+  assert.equal(formatMlaDate('2026-06-05'), '5 June 2026');
+  assert.equal(formatMlaDate('2026-05-01'), '1 May 2026');
+
+  const bytesDefault = buildMlaPaperDocxBytes({
+    studentName: 'Maya Lin',
+    coAuthors: ['Jordan Alvarez'],
+    instructorName: 'Dr. Robert Hayes',
+    courseName: 'ENG 101',
+    dateText: '2026-12-20',
+    paperTitle: 'Quiet Spaces and Reading Stamina',
+    fontFamily: 'Georgia',
+    includeSectionHeadings: true,
+    includeWorksCited: true
+  });
+  const docDefault = await extractZipEntryText(bytesDefault, 'word/document.xml');
+  const hdrDefault = await extractZipEntryText(bytesDefault, 'word/header1.xml');
+  assert.equal(docDefault.entryNames.length, 6, `Expected 6 OOXML files, found ${docDefault.entryNames.length}`);
+  assert.ok(docDefault.entryNames.includes('word/header1.xml'), 'Missing word/header1.xml');
+  assert.ok(hdrDefault.xml.includes(' PAGE '), 'Missing dynamic PAGE field in word/header1.xml');
+  assert.ok(hdrDefault.xml.includes('Lin and Alvarez'), 'Expected co-author header "Lin and Alvarez"');
+  assert.ok(docDefault.xml.includes('r:id="rId2"'), 'Missing r:id="rId2" headerReference');
+  assert.ok(docDefault.xml.includes('w:header="720"'), 'Missing 0.5" header margin w:header="720"');
+  assert.ok(docDefault.xml.includes('w:top="1440"'), 'Missing 1" top margin w:top="1440"');
+  assert.ok(docDefault.xml.includes('w:line="480"'), 'Missing double spacing w:line="480"');
+  assert.ok(docDefault.xml.includes('w:firstLine="720"'), 'Missing 0.5" first-line indent');
+  assert.ok(docDefault.xml.includes('w:hanging="720"'), 'Missing 0.5" hanging indent for Works Cited');
+  assert.ok(docDefault.xml.includes('20 Dec. 2026'), 'Missing MLA formatted date');
+  assert.ok(!docDefault.xml.includes('<w:titlePg/>'), 'Should not emit <w:titlePg/> by default');
+
+  const bytesSuppressed = buildMlaPaperDocxBytes({
+    studentName: 'Smith',
+    suppressFirstPageHeader: true
+  });
+  const docSuppressed = await extractZipEntryText(bytesSuppressed, 'word/document.xml');
+  assert.ok(docSuppressed.xml.includes('<w:titlePg/>'), 'Expected <w:titlePg/> when suppressFirstPageHeader=true');
 });
 
 await runTest('docx-io: readDocxBuffer skips word/media/* in O(1) and preserves paragraphs + italics losslessly', async () => {
@@ -379,7 +421,7 @@ await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, inte
 await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-contract.md', () => {
   const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 26, `sitemap.xml must contain strictly 26 URLs, got ${locs.length}`);
+  assert.equal(locs.length, 30, `sitemap.xml must contain strictly 30 URLs, got ${locs.length}`);
   for (const excluded of ['/privacy', '/terms', '/cookies', '/404']) {
     assert.ok(!locs.some((u) => u.endsWith(excluded)), `sitemap.xml must NOT include ${excluded}`);
   }
@@ -388,7 +430,7 @@ await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-co
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'));
-  assert.equal(redirects.length, 13, `Expected 13 308 redirect rules in _redirects, got ${redirects.length}`);
+  assert.equal(redirects.length, 17, `Expected 17 308 redirect rules in _redirects, got ${redirects.length}`);
   for (const line of redirects) {
     assert.ok(/\s308$/.test(line), `Redirect rule must end with 308: ${line}`);
   }
@@ -483,6 +525,60 @@ await runTest('P0 Compliance Gate (04-compliance/prohibited-claims.md §5.2): 0 
   scanDir(DIST_DIR);
   scanDir(SRC_DIR);
   assert.equal(hits.length, 0, `Prohibited compliance strings detected: ${JSON.stringify(hits)}`);
+});
+
+await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 4 new MLA 9 standalone tool pages', () => {
+  const densityTargets = [
+    { path: '/mla-format-heading', keyword: 'mla format heading' },
+    { path: '/mla-format-header', keyword: 'mla format header' },
+    { path: '/mla-format-heading-example', keyword: 'mla format heading example' },
+    { path: '/mla-format-template-google-docs', keyword: 'mla format template google docs' }
+  ];
+
+  const decodeEntities = (s) =>
+    s
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&rarr;|&larr;|&middot;|&times;|&ldquo;|&rdquo;|&lsquo;|&rsquo;/gi, ' ');
+
+  for (const { path: routePath, keyword } of densityTargets) {
+    const htmlFile = path.join(DIST_DIR, routePath.slice(1), 'index.html');
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    assert.ok(mainMatch, `Missing <main> on ${routePath}`);
+
+    const text = decodeEntities(
+      mainMatch[1]
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+
+    const words = text.split(/\s+/).filter(Boolean);
+    const kwWords = keyword.toLowerCase().trim().split(/\s+/);
+    const kwJoined = kwWords.join(' ');
+    let matches = 0;
+    for (let i = 0; i <= words.length - kwWords.length; i++) {
+      if (words.slice(i, i + kwWords.length).join(' ') === kwJoined) {
+        matches++;
+      }
+    }
+    const densityPct = ((matches * kwWords.length) / words.length) * 100;
+    console.log(
+      `        [Density] ${routePath} | kw="${keyword}" (${kwWords.length}w) | matches=${matches} | totalWords=${words.length} | density=${densityPct.toFixed(2)}%`
+    );
+    assert.ok(
+      densityPct >= 1.0 && densityPct <= 3.0,
+      `Keyword density out of 1.0%–3.0% range on ${routePath}: ${densityPct.toFixed(2)}% (matches=${matches}, totalWords=${words.length})`
+    );
+  }
 });
 
 console.log(`\n[Made by Gemini] Test Summary: ${passed} passed, ${failed} failed.`);

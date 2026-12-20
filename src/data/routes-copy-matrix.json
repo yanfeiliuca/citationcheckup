@@ -9,8 +9,8 @@
   "targetMarket": "US / English",
   "commercialPhase1": "Plan A — 100% Free Cold Start (Zero Ads, No Login, No Paywall, $0.0000 Variable Cost)",
   "routeCounts": {
-    "totalCanonicalRoutes": 28,
-    "indexFollowRoutes": 25,
+    "totalCanonicalRoutes": 33,
+    "indexFollowRoutes": 30,
     "noindexLegalRoutes": 3
   },
   "globalUi": {
@@ -138,6 +138,22 @@
           {
             "label": "Free APA 7 & MLA 9 Word Templates (.docx)",
             "path": "/free-apa-mla-word-template"
+          },
+          {
+            "label": "MLA Format Heading Builder",
+            "path": "/mla-format-heading"
+          },
+          {
+            "label": "MLA Format Header (Running Head)",
+            "path": "/mla-format-header"
+          },
+          {
+            "label": "MLA Format Heading Examples",
+            "path": "/mla-format-heading-example"
+          },
+          {
+            "label": "MLA Format Template (Google Docs & Word)",
+            "path": "/mla-format-template-google-docs"
           }
         ]
       },
@@ -3408,8 +3424,8 @@
       "defaultStyle": "dual",
       "sourcePreset": "word_template",
       "schemaTypes": [
-        "WebPage",
-        "SoftwareApplication",
+        "WebApplication",
+        "BreadcrumbList",
         "FAQPage"
       ],
       "title": "Free APA 7 & MLA 9 Word Templates (.docx) + 2026 AI Citation Cheat Sheet | CitationCheckup",
@@ -3434,54 +3450,430 @@
         {
           "step": "1",
           "title": "Pick APA 7th or MLA 9th Template",
-          "body": "Click either download button above to generate a fresh, malware-free `.docx` file locally in browser memory—zero account or email required."
+          "description": "Click either download button above to generate a fresh, malware-free `.docx` file locally in browser memory—zero account or email required."
         },
         {
           "step": "2",
           "title": "Replace the Two Sample Entries",
-          "body": "Open the template in Microsoft Word or Google Docs and type or paste over the pre-formatted journal and 2026 AI chat examples without breaking the 0.5-inch hanging indent."
+          "description": "Open the template in Microsoft Word or Google Docs and type or paste over the pre-formatted journal and 2026 AI chat examples without breaking the 0.5-inch hanging indent."
         },
         {
           "step": "3",
           "title": "Run a Final Pre-Submission Check",
-          "body": "Before turning in your paper, drop your finished `.docx` into our free local Citation Checker to verify every in-text citation matches your bibliography."
+          "description": "Before turning in your paper, drop your finished `.docx` into our free local Citation Checker to verify every in-text citation matches your bibliography."
         }
       ],
       "workedExamples": null,
       "faqs": [
         {
-          "q": "Are these APA 7 and MLA 9 Word templates really free to download and share on university LibGuides?",
-          "a": "Yes. Both `.docx` templates and the 2026 AI Citation Cheat Sheet are 100% free with zero signup, zero ads, and zero paywalls. University writing centers, librarians, instructors, and students may freely link to this page in LibGuides or course syllabi."
+          "question": "Are these APA 7 and MLA 9 Word templates really free to download and share on university LibGuides?",
+          "answer": "Yes. Both `.docx` templates and the 2026 AI Citation Cheat Sheet are 100% free with zero signup, zero ads, and zero paywalls. University writing centers, librarians, instructors, and students may freely link to this page in LibGuides or course syllabi."
         },
         {
-          "q": "Do the downloaded .docx files work in Google Docs and Pages as well as Microsoft Word?",
-          "a": "Yes. Because the files use standard OOXML indentation (`w:left=\"720\" w:hanging=\"720\"`) and double-spacing properties, they preserve the 0.5-inch hanging indent and italics when opened in Microsoft Word, Google Docs, Apple Pages, and LibreOffice Writer."
+          "question": "Do the downloaded .docx files work in Google Docs and Pages as well as Microsoft Word?",
+          "answer": "Yes. Because the files use standard OOXML indentation (`w:left=\"720\" w:hanging=\"720\"`) and double-spacing properties, they preserve the 0.5-inch hanging indent and italics when opened in Microsoft Word, Google Docs, Apple Pages, and LibreOffice Writer."
         },
         {
-          "q": "Why does the APA 7 template bold the References heading while the MLA 9 template does not?",
-          "a": "APA 7th edition specifies a centered, bold **References** label at the top of a new page. MLA 9th edition specifies a centered, plain (unbolded, unitalicized) Works Cited label."
+          "question": "Why does the APA 7 template bold the References heading while the MLA 9 template does not?",
+          "answer": "APA 7th edition specifies a centered, bold **References** label at the top of a new page. MLA 9th edition specifies a centered, plain (unbolded, unitalicized) Works Cited label."
         },
         {
-          "q": "How do I cite ChatGPT, Claude, Gemini, or Perplexity in 2026?",
-          "a": "In APA 7th edition, treat the AI developer as the author (e.g., OpenAI, Anthropic, Google, Perplexity AI) with the exact date and `[Generative AI chat]` descriptor. In MLA 9th edition, start with the quoted prompt description rather than listing the AI tool as an author. Always follow your instructor's course syllabus."
+          "question": "How do I cite ChatGPT, Claude, Gemini, or Perplexity in 2026?",
+          "answer": "In APA 7th edition, treat the AI developer as the author (e.g., OpenAI, Anthropic, Google, Perplexity AI) with the exact date and `[Generative AI chat]` descriptor. In MLA 9th edition, start with the quoted prompt description rather than listing the AI tool as an author. Always follow your instructor's course syllabus."
         }
       ],
       "relatedRoutes": [
         {
-          "label": "APA 7 & MLA 9 Citation Checker",
+          "anchorText": "MLA Format Template (Google Docs & Word)",
+          "path": "/mla-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "APA 7 & MLA 9 Citation Checker",
           "path": "/citation-checker"
         },
         {
-          "label": "AI Citation Generator (ChatGPT, Claude, Gemini)",
+          "anchorText": "AI Citation Generator (ChatGPT, Claude, Gemini)",
           "path": "/ai-citation-generator"
         },
         {
-          "label": "AI Disclosure Statement Generator",
-          "path": "/ai-disclosure-generator"
+          "anchorText": "Hanging Indent Formatter",
+          "path": "/apa-hanging-indent-generator"
+        }
+      ]
+    },
+    {
+      "path": "/mla-format-heading",
+      "group": "batch_format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-format-heading",
+      "toolMode": "mla_heading",
+      "defaultStyle": "mla9",
+      "sourcePreset": "mla_heading_builder",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA Format Heading (9th Ed.): Live Builder, Date Formatter & Free .docx",
+      "metaDescription": "Build a clean MLA format heading (9th edition) in seconds. Auto-format dates, add co-authors, preview your first page live, copy text, or download a .docx with dynamic page numbers.",
+      "h1": "MLA Format Heading Builder & Live 9th Edition Preview",
+      "heroBadge": "MLA 9th Edition · Dynamic .docx Export · 100% Browser-Local",
+      "heroSubtitle": "Fill in your name, co-authors, instructor, course, date, and title to build a properly spaced MLA format heading with live page preview, automatic day-month-year date formatting, and instant Word/Google Docs download.",
+      "primaryCta": "Download MLA 9 .docx",
+      "secondaryCta": "Copy Heading Text",
+      "workbenchUi": {},
+      "quickAnswer": {
+        "heading": "What Is the Correct MLA Format Heading Order on Page One?",
+        "summary": "A standard MLA format heading sits flush left at the top of page one (no separate title page required unless requested by your instructor), double-spaced in 12-point legible font with zero extra blank lines before or after your centered plain-text paper title.",
+        "box1Label": "First-Page Heading Block (Top Left)",
+        "box1Formula": "1. Student Full Name (`+` extra line per co-author) · 2. Instructor Name · 3. Course Name or Number · 4. Due Date (`20 Dec. 2026`)",
+        "box2Label": "Title & Running Head Rule",
+        "box2Formula": "Centered plain title in Title Case (no bold, underline, or quotes) directly below the date · Top-right running header: `LastName [Page #]`"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Enter Your Class Details",
+          "description": "Type your name, instructor, course number, and due date. Click Add Co-Author when submitting a group essay so every member gets a clean line."
         },
         {
-          "label": "Hanging Indent Formatter",
+          "step": "2",
+          "title": "Check Date & Title Warnings",
+          "description": "The date converts automatically to MLA day-month-year style (abbreviating all months except May, June, and July), and the title checker flags all-caps or trailing periods."
+        },
+        {
+          "step": "3",
+          "title": "Copy or Download Ready .docx",
+          "description": "Copy the plain four-line block or download a US Letter `.docx` file containing 1-inch margins, double spacing, a dynamic `PAGE` header field, and an optional Works Cited page."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "How do you write the date in an MLA format heading?",
+          "answer": "Write the date in **Day Month Year** order with no comma, such as `20 Dec. 2026` or `5 June 2026`. MLA 9th edition abbreviates every month longer than four letters (`Jan.`, `Feb.`, `Mar.`, `Apr.`, `Aug.`, `Sept.`, `Oct.`, `Nov.`, `Dec.`), while **May**, **June**, and **July** remain spelled out."
+        },
+        {
+          "question": "What is the difference between a heading and a header in MLA style?",
+          "answer": "The **heading** is the four-line identifying block in the top-left corner of page one only. The **header** (running head) is your last name and page number (`Alvarez 1`) positioned in the top-right corner, 0.5 inches from the top edge, repeating automatically on every page."
+        },
+        {
+          "question": "Should my essay title be bold, underlined, or italicized below the heading?",
+          "answer": "No. Center your title one double-spaced line below the date using standard Title Case capitalization. Do not bold, underline, italicize, or wrap the entire title in quotation marks—only italicize or quote titles of other published works mentioned inside your title."
+        },
+        {
+          "question": "How do I format a heading for multiple authors on a group paper?",
+          "answer": "List each student's full name on its own separate left-aligned line at the very top of page one before the instructor's name, keeping consistent double spacing throughout. Our builder updates both the first-page block and the running header (`Alvarez and Patel` or `Alvarez et al.`) automatically."
+        },
+        {
+          "question": "Do I need a separate title page for MLA 9th edition papers?",
+          "answer": "In most classes, no—MLA style expects your identifying block on page one directly above the essay. Only add a separate cover page if your instructor specifically asks for one."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "MLA Format Header (Page Numbers)",
+          "path": "/mla-format-header"
+        },
+        {
+          "anchorText": "Annotated MLA 9 Examples",
+          "path": "/mla-format-heading-example"
+        },
+        {
+          "anchorText": "MLA Format Template (Google Docs & Word)",
+          "path": "/mla-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA 9 Works Cited Checker",
+          "path": "/mla-citation-checker"
+        },
+        {
+          "anchorText": "MLA 9 Citation Generator",
+          "path": "/mla-citation-generator"
+        }
+      ]
+    },
+    {
+      "path": "/mla-format-header",
+      "group": "batch_format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-format-header",
+      "toolMode": "mla_header",
+      "defaultStyle": "mla9",
+      "sourcePreset": "mla_running_header",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA Format Header (Last Name & Page Number): Live Builder & .docx Setup",
+      "metaDescription": "Preview and build an MLA format header with your last name and automatic page numbers on every page. Supports co-authors, title-page suppression, and Word/Google Docs setup steps.",
+      "h1": "MLA Format Header Builder (Last Name & Auto Page Number)",
+      "heroBadge": "Running Head · Multi-Page Preview · Automatic OOXML PAGE Field",
+      "heroSubtitle": "Configure your top-right MLA format header across pages 1, 2, and 3—handle single authors, group papers, or optional cover-page suppression, then download a `.docx` file with real automatic Word/Google Docs page numbering.",
+      "primaryCta": "Download .docx With Auto Header",
+      "secondaryCta": "Copy Header Label",
+      "workbenchUi": {},
+      "quickAnswer": {
+        "heading": "Where Does the MLA Format Header Go and What Does It Include?",
+        "summary": "Place your running header **0.5 inches** from the top edge, aligned flush right in the same 12-point font as your paper. Include your surname, a single space, and an automatic page number (`Smith 1`, `Smith 2`)—never add `p.`, commas, or `Page` before the digit.",
+        "box1Label": "Standard Running Header Format",
+        "box1Formula": "`LastName 1` (Right-aligned, 0.5 in. from top, repeats on every page including Works Cited)",
+        "box2Label": "Co-Authors & Cover Page Option",
+        "box2Formula": "2 authors: `Smith and Lee 1` · 3+ authors: `Smith et al. 1` · Separate title page: enable `Different First Page` so page 1 stays blank"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Select Author Mode & Start Page",
+          "description": "Enter your surname and switch between Single Author, Two Authors, or Three or More Authors (`et al.`). Preview pages 1–3 instantly in the strip above."
+        },
+        {
+          "step": "2",
+          "title": "Toggle Page-One Visibility",
+          "description": "Most essays show the header on page one. If your instructor asks for a separate title page, check the suppression box so `<w:titlePg/>` hides page one while numbering page two onward."
+        },
+        {
+          "step": "3",
+          "title": "Export Dynamic Word/Docs Header",
+          "description": "Download a clean `.docx` file with a genuine OpenXML `PAGE` field inside `word/header1.xml`, or follow the Word and Google Docs manual setup tabs right below the preview."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Should an MLA format header appear on the very first page?",
+          "answer": "Yes, in standard MLA 9th edition formatting the running header appears on page one, page two, and every page through Works Cited. Instructors only ask you to omit page one when assigning a separate title page—toggle the checkbox above to handle that automatically."
+        },
+        {
+          "question": "Why does typing a manual number break page headers in Word or Google Docs?",
+          "answer": "If you manually type `1` inside a header box, every page repeats `1` instead of incrementing. Always insert an automatic **Page Number** field first, then click just before the number, type your last name, and add one space—or download the generated `.docx` with the field already wired."
+        },
+        {
+          "question": "How should I format the header for a paper with multiple authors?",
+          "answer": "For two co-authors, include both surnames joined by `and` (`Alvarez and Patel 2`). For three or more authors, instructors commonly accept the first author's surname plus `et al.` (`Alvarez et al. 2`)—or ask your instructor if they prefer all surnames listed on page one only."
+        },
+        {
+          "question": "Does the MLA format header continue onto the Works Cited page?",
+          "answer": "Yes. Continue the exact same consecutive page numbering onto your Works Cited page (`Smith 5`, `Smith 6`) without restarting at `1`. Your exported `.docx` uses a single section so pagination stays continuous automatically."
+        },
+        {
+          "question": "What font and distance from the top edge should the running header use?",
+          "answer": "Match your body font and size (typically 12-point Times New Roman, Georgia, or Arial) and keep the header `0.5 inches` (`720` twips) from the top edge of US Letter paper, flush with the 1-inch right margin."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "MLA Format Heading Examples",
+          "path": "/mla-format-heading-example"
+        },
+        {
+          "anchorText": "MLA Format Template (Google Docs & Word)",
+          "path": "/mla-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA 9 Works Cited Checker",
+          "path": "/mla-citation-checker"
+        },
+        {
+          "anchorText": "0.5\" Hanging Indent Builder",
           "path": "/apa-hanging-indent-generator"
+        }
+      ]
+    },
+    {
+      "path": "/mla-format-heading-example",
+      "group": "batch_format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-format-heading-example",
+      "toolMode": "mla_heading_example",
+      "defaultStyle": "mla9",
+      "sourcePreset": "mla_example_inspector",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA Format Heading Example (9th Ed.): Annotated Essay, College & Multi-Author",
+      "metaDescription": "Inspect four annotated MLA format heading example presets: college ENG 101, high school essay, co-authored group paper, and Level 1/2 section headings—plus common mistakes to avoid.",
+      "h1": "MLA Format Heading Example: Annotated 9th Edition Paper Inspector",
+      "heroBadge": "4 Interactive Presets · Margin Annotations · Mistakes vs. Correct Guide",
+      "heroSubtitle": "Switch between four realistic MLA format heading example layouts—college English, high school essay, group paper, and multi-section research paper—toggle visual margin callouts, compare common mistakes, and download any preset as a ready `.docx` file.",
+      "primaryCta": "Download Selected Example .docx",
+      "secondaryCta": "Copy Selected Example",
+      "workbenchUi": {},
+      "quickAnswer": {
+        "heading": "What Does a Correct MLA Format Heading Example Look Like?",
+        "summary": "Every proper MLA 9th edition example places the running header (`LastName 1`) in the upper-right margin, followed on page one by four left-aligned double-spaced lines (student, instructor, course, date), a centered plain title, and paragraphs indented `0.5 inches`.",
+        "box1Label": "First-Page Sample Structure",
+        "box1Formula": "Top right: `Lin 1` · Top left (double-spaced): `Maya Lin` / `Dr. Robert Hayes` / `ENG 101` / `20 Dec. 2026` · Centered plain title",
+        "box2Label": "Internal Section Headings (Long Papers)",
+        "box2Formula": "Optional in longer essays · Flush left · Title Case · Descending prominence (Level 1 **Bold**, Level 2 *Italic*, no numbers)"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Pick an Academic Scenario Preset",
+          "description": "Click College ENG 101, High School Literature, Co-Authored Group Paper, or Multi-Section Research Paper to inspect the exact line order and header pattern."
+        },
+        {
+          "step": "2",
+          "title": "Toggle Formatting Ruler Annotations",
+          "description": "Turn on callout badges to spot the 1-inch margins, 0.5-inch top-right running header, double spacing, plain unbolded title, and 0.5-inch paragraph indents."
+        },
+        {
+          "step": "3",
+          "title": "Copy Text or Export Preset .docx",
+          "description": "Compare against the Common Mistakes cards below, then copy the clean text or download the preset as an editable `.docx` file for Word or Google Docs."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Can I use a college MLA format heading example for a high school essay?",
+          "answer": "Yes. High school and college MLA 9th edition essays share the exact same layout: four left-aligned double-spaced lines (name, teacher/instructor, class/period, date), a centered plain title, and a top-right surname plus page number. Just adapt the course label to match your teacher's syllabus."
+        },
+        {
+          "question": "What are the most common mistakes students make on page one?",
+          "answer": "The top five slips are bolding or underlining the paper title, writing US month-day-year dates (`Dec 20, 2026` instead of `20 Dec. 2026`), adding extra blank lines below the date, leaving out the top-right running header on page one, and using a manual page number that repeats `1` on every sheet."
+        },
+        {
+          "question": "When should I add internal section headings inside an MLA paper?",
+          "answer": "Short essays rarely need internal section headings, but longer research papers benefit from them. Keep every section heading flush left in Title Case, scale visual prominence consistently (for example, Level 1 bold and Level 2 italic), avoid numbering, and never place only one subheading inside a section."
+        },
+        {
+          "question": "Does the professor's title count in the instructor line?",
+          "answer": "Yes. Write the instructor's preferred title and surname or full name—such as `Professor Elena Brooks`, `Dr. Robert Hayes`, or `Ms. Hannah Park`—matching how your syllabus lists them."
+        },
+        {
+          "question": "Is the example download editable in Google Docs as well as Word?",
+          "answer": "Yes. All four presets generate standard OpenXML `.docx` files with real margins, double spacing, dynamic `PAGE` headers, and optional Works Cited hanging indents that open cleanly in Microsoft Word, Google Docs, and Apple Pages."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "MLA Format Header (Page Numbers)",
+          "path": "/mla-format-header"
+        },
+        {
+          "anchorText": "MLA Format Template (Google Docs & Word)",
+          "path": "/mla-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA 9 Citation Generator",
+          "path": "/mla-citation-generator"
+        },
+        {
+          "anchorText": "MLA 9 Works Cited Checker",
+          "path": "/mla-citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/mla-format-template-google-docs",
+      "group": "batch_format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "canonicalUrl": "https://citationcheckup.com/mla-format-template-google-docs",
+      "toolMode": "mla_gdocs_template",
+      "defaultStyle": "mla9",
+      "sourcePreset": "mla_google_docs_template",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA Format Template for Google Docs & Word (.docx) — Free 9th Ed. Builder",
+      "metaDescription": "Customize and download a free MLA format template Google Docs and Word (.docx) ready—complete with 1-inch margins, dynamic page-number header, 12pt font options, and Works Cited hanging indent.",
+      "h1": "MLA Format Template for Google Docs & Microsoft Word (.docx)",
+      "heroBadge": "Google Docs & Word Ready · Custom Starter File · 100% Browser-Local",
+      "heroSubtitle": "Configure your own MLA format template Google Docs can open cleanly in seconds: choose Times New Roman, Georgia, or Arial 12pt, add your heading details, optionally include section headings and a Works Cited page, and download a clean `.docx` file with zero login.",
+      "primaryCta": "Download Google Docs–Ready .docx",
+      "secondaryCta": "Copy Heading Block",
+      "workbenchUi": {},
+      "quickAnswer": {
+        "heading": "Why Use This Custom Starter Instead of the Default Google Docs Report Template?",
+        "summary": "The built-in Google Docs Gallery template sometimes ships outdated spacing, filler graphics, or Arial styling mismatches. A custom MLA format template Google Docs imports from clean OpenXML locks in true `1\"` margins, `0.5\"` running header, `2.0` line spacing, and a proper `0.5\"` Works Cited hanging indent before you type word one.",
+        "box1Label": "Built-In Document Specifications",
+        "box1Formula": "US Letter (`8.5 × 11 in.`) · `1 in.` margins all sides · `12 pt` Times New Roman, Georgia, or Arial · Double spacing (`480` twips)",
+        "box2Label": "Included Structural Elements",
+        "box2Formula": "Automatic `LastName [PAGE]` header (`0.5 in.` top) · Page-one 4-line block · Optional Level 1/2 headings · Optional `Works Cited` page"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Customize Your Template Fields",
+          "description": "Enter your name, instructor, course, date, and title, pick a 12-point font, and choose whether to include sample body text, section headings, or a Works Cited page."
+        },
+        {
+          "step": "2",
+          "title": "Download Your Clean .docx File",
+          "description": "Click Download to build the OpenXML archive directly in browser memory—zero email gate, zero macros, and zero server uploads."
+        },
+        {
+          "step": "3",
+          "title": "Import Into Google Docs in 3 Clicks",
+          "description": "In Google Docs, open File → Open → Upload your `.docx`, then optionally select File → Save as Google Docs to keep editing in Drive with full formatting intact."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Will the hanging indent and dynamic page numbers survive Google Docs import?",
+          "answer": "Yes. Because the file uses standard OOXML `w:header1.xml` `PAGE` fields, `w:line=\"480\"` double spacing, and `w:left=\"720\" w:hanging=\"720\"` indentation, Google Docs preserves the repeating `LastName #` header and `0.5-inch` Works Cited hanging indent seamlessly."
+        },
+        {
+          "question": "Which fonts are acceptable in MLA 9th edition Google Docs templates?",
+          "answer": "Times New Roman 12pt remains the most requested font, though MLA 9th edition permits any easily readable 12-point font whose regular and italic styles look clearly distinct—such as Georgia or Arial. Select your instructor's preferred option above."
+        },
+        {
+          "question": "How do I save the uploaded file as a native Google Doc?",
+          "answer": "After uploading via Google Drive or **File → Open → Upload** inside Google Docs, click **File → Save as Google Docs** once it finishes opening. Your native Google Doc keeps the exact margins, header numbering, and bibliography indentation."
+        },
+        {
+          "question": "Does Google Docs already include a free MLA format template Google Docs users can open?",
+          "answer": "Yes, under Template Gallery → Education → Report MLA. However, customizing your own file here saves time by pre-filling your exact name, instructor, course, MLA-formatted date, and two up-to-date journal and 2026 AI Works Cited examples."
+        },
+        {
+          "question": "Can I verify my citations after finishing the essay in Google Docs?",
+          "answer": "Yes. Download your completed Google Doc via **File → Download → Microsoft Word (.docx)** and drop it into our free browser-local MLA 9 Works Cited Checker to verify every in-text citation and Works Cited entry before submission."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "MLA Format Header (Page Numbers)",
+          "path": "/mla-format-header"
+        },
+        {
+          "anchorText": "MLA Format Heading Examples",
+          "path": "/mla-format-heading-example"
+        },
+        {
+          "anchorText": "Free APA 7 & MLA 9 Word Templates",
+          "path": "/free-apa-mla-word-template"
+        },
+        {
+          "anchorText": "MLA 9 Works Cited Checker",
+          "path": "/mla-citation-checker"
         }
       ]
     }

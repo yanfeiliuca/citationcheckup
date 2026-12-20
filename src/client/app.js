@@ -12,7 +12,10 @@ import { LIMITS, countWords } from './limits.js';
 import {
   readDocxFile,
   splitManuscriptParagraphs,
-  downloadDocx
+  downloadDocx,
+  downloadMlaPaperDocx,
+  extractPrimarySurname,
+  formatMlaDate
 } from './docx-io.js';
 import {
   AI_PROVIDERS,
@@ -1866,6 +1869,423 @@ function initSk7TemplateHub() {
 }
 
 /* ==========================================================================
+   7. SK-8 Controller: MLA 9 Heading, Running Header, Examples & Google Docs Template
+   ========================================================================== */
+function initSk8MlaFormatTool(mainEl) {
+  const preset = mainEl.getAttribute('data-source-preset') || '';
+
+  if (preset === 'mla_heading_builder') {
+    const studentEl = document.getElementById('cc-mla-student');
+    const coWrap = document.getElementById('cc-mla-coauthors-wrap');
+    const addCoBtn = document.getElementById('cc-mla-add-coauthor');
+    const instrEl = document.getElementById('cc-mla-instructor');
+    const courseEl = document.getElementById('cc-mla-course');
+    const dateEl = document.getElementById('cc-mla-date');
+    const datePrev = document.getElementById('cc-mla-date-preview');
+    const titleEl = document.getElementById('cc-mla-title');
+    const titleWarn = document.getElementById('cc-mla-title-warn');
+    const wcEl = document.getElementById('cc-mla-include-wc');
+    const prevHdr = document.getElementById('cc-prev-header');
+    const prevBlk = document.getElementById('cc-prev-block');
+    const prevTitle = document.getElementById('cc-prev-title');
+    const dlBtn = document.getElementById('cc-mla-dl-docx');
+    const copyBtn = document.getElementById('cc-mla-copy-text');
+
+    const getCoAuthors = () =>
+      [...coWrap.querySelectorAll('input[data-coauthor="true"]')]
+        .map((i) => i.value.trim())
+        .filter(Boolean);
+
+    const buildHeaderText = (primary, extras) => {
+      const p = extractPrimarySurname(primary);
+      if (extras.length === 1) return `${p} and ${extractPrimarySurname(extras[0])} 1`;
+      if (extras.length >= 2) return `${p} et al. 1`;
+      return `${p} 1`;
+    };
+
+    const sync = () => {
+      const student = studentEl?.value.trim() || 'Jordan Alvarez';
+      const extras = getCoAuthors();
+      const instr = instrEl?.value.trim() || 'Professor Elena Brooks';
+      const course = courseEl?.value.trim() || 'ENG 101: College Composition';
+      const mlaDate = formatMlaDate(dateEl?.value || '2026-12-20') || '20 Dec. 2026';
+      const title = titleEl?.value.trim() || 'Digital Reading Habits Among First-Year College Students';
+
+      if (datePrev) datePrev.textContent = mlaDate;
+      if (prevHdr) prevHdr.textContent = buildHeaderText(student, extras);
+      if (prevBlk) {
+        prevBlk.innerHTML = [student, ...extras, instr, course, mlaDate]
+          .map((line) => `<div>${escapeHtml(line)}</div>`)
+          .join('');
+      }
+      if (prevTitle) prevTitle.textContent = title;
+
+      if (titleWarn) {
+        const warnings = [];
+        if (title.length >= 6 && title === title.toUpperCase() && /[A-Z]/.test(title)) {
+          warnings.push('Avoid ALL CAPS in MLA 9 titles—use standard Title Case.');
+        }
+        if (/\.$/.test(title)) {
+          warnings.push('Do not put a trailing period at the end of a paper title.');
+        }
+        if (warnings.length > 0) {
+          titleWarn.textContent = warnings.join(' ');
+          titleWarn.hidden = false;
+        } else {
+          titleWarn.hidden = true;
+        }
+      }
+    };
+
+    addCoBtn?.addEventListener('click', () => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;align-items:center;';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'cc-input';
+      input.setAttribute('data-coauthor', 'true');
+      input.placeholder = 'Co-author full name';
+      input.addEventListener('input', sync);
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'cc-btn cc-btn--secondary cc-btn--compact';
+      rm.textContent = 'Remove';
+      rm.addEventListener('click', () => {
+        row.remove();
+        sync();
+      });
+      row.append(input, rm);
+      coWrap.appendChild(row);
+      input.focus();
+    });
+
+    [studentEl, instrEl, courseEl, dateEl, titleEl].forEach((el) => el?.addEventListener('input', sync));
+    dlBtn?.addEventListener('click', () => {
+      downloadMlaPaperDocx({
+        studentName: studentEl?.value,
+        coAuthors: getCoAuthors(),
+        instructorName: instrEl?.value,
+        courseName: courseEl?.value,
+        dateText: dateEl?.value,
+        paperTitle: titleEl?.value,
+        includeWorksCited: wcEl?.checked !== false,
+        filename: 'MLA-9-Format-Heading-CitationCheckup.docx'
+      });
+      trackToolEvent('cc_docx_export', { style: 'mla9', source: 'mla_heading_builder' });
+      showToast('Downloaded MLA 9 starter .docx with automatic dynamic page header.');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const lines = [
+        studentEl?.value.trim() || 'Jordan Alvarez',
+        ...getCoAuthors(),
+        instrEl?.value.trim() || 'Professor Elena Brooks',
+        courseEl?.value.trim() || 'ENG 101: College Composition',
+        formatMlaDate(dateEl?.value || '2026-12-20') || '20 Dec. 2026'
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('Copied MLA 9 first-page heading block.');
+      } catch {
+        showToast('Select and copy the heading lines from the preview card.');
+      }
+    });
+    sync();
+    return;
+  }
+
+  if (preset === 'mla_running_header') {
+    const modeEl = document.getElementById('cc-hdr-mode');
+    const s1El = document.getElementById('cc-hdr-s1');
+    const s2Wrap = document.getElementById('cc-hdr-s2-wrap');
+    const s2El = document.getElementById('cc-hdr-s2');
+    const startEl = document.getElementById('cc-hdr-start');
+    const fontEl = document.getElementById('cc-hdr-font');
+    const suppressEl = document.getElementById('cc-hdr-suppress-p1');
+    const badgeEl = document.getElementById('cc-hdr-badge');
+    const p1El = document.getElementById('cc-hdr-p1');
+    const p2El = document.getElementById('cc-hdr-p2');
+    const p3El = document.getElementById('cc-hdr-p3');
+    const tabGdocs = document.getElementById('cc-tab-gdocs');
+    const tabWord = document.getElementById('cc-tab-word');
+    const panelGdocs = document.getElementById('cc-panel-gdocs');
+    const panelWord = document.getElementById('cc-panel-word');
+    const dlBtn = document.getElementById('cc-hdr-dl-docx');
+    const copyBtn = document.getElementById('cc-hdr-copy-text');
+
+    const getLabel = () => {
+      const a = (s1El?.value.trim() || 'Smith');
+      const b = (s2El?.value.trim() || 'Patel');
+      if (modeEl?.value === 'two') return `${a} and ${b}`;
+      if (modeEl?.value === 'three') return `${a} et al.`;
+      return a;
+    };
+
+    const sync = () => {
+      if (s2Wrap) s2Wrap.hidden = modeEl?.value !== 'two';
+      const label = getLabel();
+      const start = Math.max(1, parseInt(startEl?.value || '1', 10) || 1);
+      const suppress = Boolean(suppressEl?.checked);
+      const fontMap = {
+        'Times New Roman': '"Times New Roman", Times, serif',
+        Georgia: 'Georgia, serif',
+        Arial: 'Arial, sans-serif'
+      };
+      const cssFont = fontMap[fontEl?.value] || fontMap['Times New Roman'];
+      [p1El, p2El, p3El].forEach((el) => {
+        if (el) el.style.fontFamily = cssFont;
+      });
+      if (p1El) p1El.textContent = suppress ? '(hidden on cover)' : `${label} ${start}`;
+      if (p2El) p2El.textContent = `${label} ${start + 1}`;
+      if (p3El) p3El.textContent = `${label} ${start + 2}`;
+      if (badgeEl) badgeEl.textContent = suppress ? 'Pages 2+ Only' : 'Every Page';
+    };
+
+    tabGdocs?.addEventListener('click', () => {
+      tabGdocs.className = 'cc-btn cc-btn--primary cc-btn--compact';
+      tabWord.className = 'cc-btn cc-btn--secondary cc-btn--compact';
+      tabGdocs.setAttribute('aria-selected', 'true');
+      tabWord.setAttribute('aria-selected', 'false');
+      panelGdocs.hidden = false;
+      panelWord.hidden = true;
+    });
+    tabWord?.addEventListener('click', () => {
+      tabWord.className = 'cc-btn cc-btn--primary cc-btn--compact';
+      tabGdocs.className = 'cc-btn cc-btn--secondary cc-btn--compact';
+      tabWord.setAttribute('aria-selected', 'true');
+      tabGdocs.setAttribute('aria-selected', 'false');
+      panelWord.hidden = false;
+      panelGdocs.hidden = true;
+    });
+
+    [modeEl, s1El, s2El, startEl, fontEl, suppressEl].forEach((el) => el?.addEventListener('input', sync));
+    modeEl?.addEventListener('change', sync);
+    fontEl?.addEventListener('change', sync);
+    suppressEl?.addEventListener('change', sync);
+
+    dlBtn?.addEventListener('click', () => {
+      downloadMlaPaperDocx({
+        studentName: s1El?.value.trim() || 'Smith',
+        headerSurname: getLabel(),
+        fontFamily: fontEl?.value || 'Times New Roman',
+        suppressFirstPageHeader: Boolean(suppressEl?.checked),
+        includeWorksCited: true,
+        filename: 'MLA-9-Auto-Header-CitationCheckup.docx'
+      });
+      trackToolEvent('cc_docx_export', { style: 'mla9', source: 'mla_running_header' });
+      showToast('Downloaded .docx with dynamic OpenXML PAGE running header.');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(`${getLabel()} ${Math.max(1, parseInt(startEl?.value || '1', 10) || 1)}`);
+        showToast('Copied MLA running header text.');
+      } catch {
+        showToast('Select and copy the header label from the strip.');
+      }
+    });
+    sync();
+    return;
+  }
+
+  if (preset === 'mla_example_inspector') {
+    const presets = {
+      college: {
+        caption: 'Preset: College English Essay (ENG 101) — MLA 9th Edition',
+        header: 'Lin 1',
+        studentName: 'Maya Lin',
+        coAuthors: [],
+        instructorName: 'Dr. Robert Hayes',
+        courseName: 'ENG 101: Academic Writing',
+        dateText: '2026-12-20',
+        paperTitle: 'Quiet Spaces and Reading Stamina in University Libraries',
+        body: 'Sustained reading requires fewer digital interruptions than many first-year students expect. Across three campus study halls observed during finals week, quiet-floor desks produced longer uninterrupted sessions than open lounge seating.',
+        sections: false
+      },
+      highschool: {
+        caption: 'Preset: High School Literature Essay — MLA 9th Edition',
+        header: 'Carter 1',
+        studentName: 'Ethan Carter',
+        coAuthors: [],
+        instructorName: 'Ms. Hannah Park',
+        courseName: 'AP English Literature, Period 3',
+        dateText: '2026-10-14',
+        paperTitle: 'Color Symbolism and Memory in Contemporary Short Fiction',
+        body: 'Authors often rely on recurring visual motifs to anchor fragmented memories across generations. By tracking how blue light reappears in domestic scenes, readers notice an unspoken shift from nostalgia to acceptance.',
+        sections: false
+      },
+      group: {
+        caption: 'Preset: Co-Authored Group Paper — MLA 9th Edition',
+        header: 'Alvarez and Patel 1',
+        studentName: 'Jordan Alvarez',
+        coAuthors: ['Priya Patel'],
+        instructorName: 'Professor Elena Brooks',
+        courseName: 'HIST 204: Urban Studies Seminar',
+        dateText: '2026-11-08',
+        paperTitle: 'Transit Corridors and Neighborhood Library Access After 2010',
+        body: 'Municipal bus-route adjustments strongly shape which residents visit neighborhood branches during evening hours. Comparing ridership maps with branch checkout logs clarifies where transit gaps restrict student research time.',
+        sections: false
+      },
+      sections: {
+        caption: 'Preset: Multi-Section Research Paper (Level 1 & Level 2 Headings)',
+        header: 'Kim 1',
+        studentName: 'Daniel Kim',
+        coAuthors: [],
+        instructorName: 'Dr. Sofia Morales',
+        courseName: 'SOC 312: Research Methods',
+        dateText: '2026-12-02',
+        paperTitle: 'Evaluating Note-Taking Workflows Among Undergraduate Commuters',
+        body: 'Longer MLA papers may include optional flush-left section headings to clarify structure across literature review, method notes, and discussion sections.',
+        sections: true
+      }
+    };
+
+    let activeKey = 'college';
+    const sheetEl = document.getElementById('cc-ex-paper-sheet');
+    const toggleEl = document.getElementById('cc-ex-toggle-annot');
+    const capEl = document.getElementById('cc-ex-caption');
+    const hdrEl = document.getElementById('cc-ex-header');
+    const blkEl = document.getElementById('cc-ex-block');
+    const ttlEl = document.getElementById('cc-ex-title');
+    const bodyEl = document.getElementById('cc-ex-body');
+    const secEl = document.getElementById('cc-ex-sections');
+    const dlBtn = document.getElementById('cc-ex-dl-docx');
+    const copyBtn = document.getElementById('cc-ex-copy-btn');
+
+    const renderPreset = (key) => {
+      activeKey = key;
+      const p = presets[key] || presets.college;
+      document.querySelectorAll('[data-mla-preset]').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-mla-preset') === key;
+        btn.className = `cc-btn ${isCurrent ? 'cc-btn--primary' : 'cc-btn--secondary'} cc-btn--compact`;
+      });
+      if (capEl) capEl.textContent = p.caption;
+      if (hdrEl) hdrEl.textContent = p.header;
+      if (blkEl) {
+        blkEl.innerHTML = [p.studentName, ...p.coAuthors, p.instructorName, p.courseName, formatMlaDate(p.dateText)]
+          .map((line) => `<div>${escapeHtml(line)}</div>`)
+          .join('');
+      }
+      if (ttlEl) ttlEl.textContent = p.paperTitle;
+      if (bodyEl) bodyEl.textContent = p.body;
+      if (secEl) secEl.hidden = !p.sections;
+    };
+
+    document.querySelectorAll('[data-mla-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => renderPreset(btn.getAttribute('data-mla-preset')));
+    });
+    toggleEl?.addEventListener('change', () => {
+      sheetEl?.classList.toggle('cc-show-annot', Boolean(toggleEl.checked));
+    });
+    dlBtn?.addEventListener('click', () => {
+      const p = presets[activeKey];
+      downloadMlaPaperDocx({
+        studentName: p.studentName,
+        coAuthors: p.coAuthors,
+        instructorName: p.instructorName,
+        courseName: p.courseName,
+        dateText: p.dateText,
+        paperTitle: p.paperTitle,
+        bodyParagraph: p.body,
+        includeSectionHeadings: p.sections,
+        includeWorksCited: true,
+        filename: `MLA-9-Example-${activeKey}-CitationCheckup.docx`
+      });
+      trackToolEvent('cc_docx_export', { style: 'mla9', source: `mla_example_${activeKey}` });
+      showToast(`Downloaded ${p.caption.replace('Preset: ', '')} (.docx).`);
+    });
+    copyBtn?.addEventListener('click', async () => {
+      const p = presets[activeKey];
+      const txt = [p.studentName, ...p.coAuthors, p.instructorName, p.courseName, formatMlaDate(p.dateText), '', p.paperTitle].join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Copied selected MLA 9 example heading & title.');
+      } catch {
+        showToast('Select and copy the example lines inside the paper sheet.');
+      }
+    });
+    renderPreset('college');
+    return;
+  }
+
+  if (preset === 'mla_google_docs_template') {
+    const sEl = document.getElementById('cc-gd-student');
+    const iEl = document.getElementById('cc-gd-instructor');
+    const cEl = document.getElementById('cc-gd-course');
+    const dEl = document.getElementById('cc-gd-date');
+    const tEl = document.getElementById('cc-gd-title');
+    const fEl = document.getElementById('cc-gd-font');
+    const optBody = document.getElementById('cc-gd-opt-body');
+    const optSec = document.getElementById('cc-gd-opt-sec');
+    const optWc = document.getElementById('cc-gd-opt-wc');
+    const specEl = document.getElementById('cc-gd-spec-label');
+    const prevEl = document.getElementById('cc-gd-preview');
+    const hdrEl = document.getElementById('cc-gd-prev-hdr');
+    const blkEl = document.getElementById('cc-gd-prev-blk');
+    const ttlEl = document.getElementById('cc-gd-prev-title');
+    const bodyEl = document.getElementById('cc-gd-prev-body');
+    const dlBtn = document.getElementById('cc-gd-dl-docx');
+    const copyBtn = document.getElementById('cc-gd-copy-block');
+
+    const sync = () => {
+      const s = sEl?.value.trim() || 'Jordan Alvarez';
+      const ins = iEl?.value.trim() || 'Professor Elena Brooks';
+      const crs = cEl?.value.trim() || 'ENG 101';
+      const mlaDate = formatMlaDate(dEl?.value || '2026-12-20') || '20 Dec. 2026';
+      const ttl = tEl?.value.trim() || 'Paper Title in Standard Title Case';
+      const font = fEl?.value || 'Times New Roman';
+      const fontMap = {
+        'Times New Roman': '"Times New Roman", Times, serif',
+        Georgia: 'Georgia, serif',
+        Arial: 'Arial, sans-serif'
+      };
+      if (specEl) specEl.textContent = `${font} 12pt · US Letter · Dynamic Header`;
+      if (prevEl) prevEl.style.fontFamily = fontMap[font] || fontMap['Times New Roman'];
+      if (hdrEl) hdrEl.textContent = `${extractPrimarySurname(s)} 1`;
+      if (blkEl) blkEl.innerHTML = [s, ins, crs, mlaDate].map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+      if (ttlEl) ttlEl.textContent = ttl;
+      if (bodyEl) bodyEl.hidden = optBody?.checked === false;
+    };
+
+    [sEl, iEl, cEl, dEl, tEl, fEl, optBody, optSec, optWc].forEach((el) => {
+      el?.addEventListener('input', sync);
+      el?.addEventListener('change', sync);
+    });
+    dlBtn?.addEventListener('click', () => {
+      downloadMlaPaperDocx({
+        studentName: sEl?.value,
+        instructorName: iEl?.value,
+        courseName: cEl?.value,
+        dateText: dEl?.value,
+        paperTitle: tEl?.value,
+        fontFamily: fEl?.value || 'Times New Roman',
+        includeBodyParagraph: optBody?.checked !== false,
+        includeSectionHeadings: Boolean(optSec?.checked),
+        includeWorksCited: optWc?.checked !== false,
+        filename: 'MLA-9-Google-Docs-Template-CitationCheckup.docx'
+      });
+      trackToolEvent('cc_docx_export', { style: 'mla9', source: 'mla_google_docs_template' });
+      showToast('Downloaded Google Docs–ready MLA 9 .docx template.');
+    });
+    copyBtn?.addEventListener('click', async () => {
+      const txt = [
+        sEl?.value.trim() || 'Jordan Alvarez',
+        iEl?.value.trim() || 'Professor Elena Brooks',
+        cEl?.value.trim() || 'ENG 101',
+        formatMlaDate(dEl?.value || '2026-12-20') || '20 Dec. 2026'
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Copied MLA 9 heading block.');
+      } catch {
+        showToast('Select and copy the heading lines from the preview card.');
+      }
+    });
+    sync();
+  }
+}
+
+/* ==========================================================================
    Bootstrap All Active Page Modules
    ========================================================================== */
 function bootstrapApp() {
@@ -1881,6 +2301,7 @@ function bootstrapApp() {
   else if (skeleton === 'SK-4') initSk4Disclosure(mainEl);
   else if (skeleton === 'SK-5') initSk5Batch(mainEl);
   else if (skeleton === 'SK-7') initSk7TemplateHub();
+  else if (skeleton === 'SK-8') initSk8MlaFormatTool(mainEl);
 }
 
 if (typeof document !== 'undefined') {

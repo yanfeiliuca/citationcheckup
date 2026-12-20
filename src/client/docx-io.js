@@ -106,9 +106,9 @@ function findEocdOffset(view) {
 }
 
 /**
- * Extracts `word/document.xml` from a .docx ArrayBuffer/Uint8Array while skipping all `word/media/*` entries.
+ * Extracts any named text entry (e.g. `word/document.xml` or `word/header1.xml`) from a .docx ZIP buffer.
  */
-export async function extractDocumentXmlFromZip(bufferOrBytes) {
+export async function extractZipEntryText(bufferOrBytes, targetEntryName) {
   const bytes = bufferOrBytes instanceof Uint8Array
     ? bufferOrBytes
     : new Uint8Array(bufferOrBytes);
@@ -132,7 +132,7 @@ export async function extractDocumentXmlFromZip(bufferOrBytes) {
   const decoder = new TextDecoder('utf-8');
 
   let ptr = centralDirOffset;
-  let docEntry = null;
+  let targetEntry = null;
   let skippedMediaCount = 0;
   const entryNames = [];
 
@@ -154,39 +154,39 @@ export async function extractDocumentXmlFromZip(bufferOrBytes) {
 
     if (fileName.startsWith('word/media/')) {
       skippedMediaCount++;
-    } else if (fileName === 'word/document.xml') {
-      docEntry = { method, compressedSize, uncompressedSize, localHeaderOffset };
+    } else if (fileName === targetEntryName) {
+      targetEntry = { method, compressedSize, uncompressedSize, localHeaderOffset };
     }
 
     ptr += 46 + nameLen + extraLen + commentLen;
   }
 
-  if (!docEntry) {
-    throw new Error('Could not locate word/document.xml inside this .docx file.');
+  if (!targetEntry) {
+    throw new Error(`Could not locate ${targetEntryName} inside this .docx file.`);
   }
 
-  const localPos = docEntry.localHeaderOffset;
+  const localPos = targetEntry.localHeaderOffset;
   if (localPos + 30 > bytes.byteLength || view.getUint32(localPos, true) !== ZIP_LOCAL_FILE_SIG) {
-    throw new Error('Corrupted .docx local file header for word/document.xml.');
+    throw new Error(`Corrupted .docx local file header for ${targetEntryName}.`);
   }
 
   const localNameLen = view.getUint16(localPos + 26, true);
   const localExtraLen = view.getUint16(localPos + 28, true);
   const dataStart = localPos + 30 + localNameLen + localExtraLen;
-  const dataEnd = dataStart + docEntry.compressedSize;
+  const dataEnd = dataStart + targetEntry.compressedSize;
 
   if (dataEnd > bytes.byteLength) {
-    throw new Error('Truncated .docx compressed stream for word/document.xml.');
+    throw new Error(`Truncated .docx compressed stream for ${targetEntryName}.`);
   }
 
   const compressedSlice = bytes.subarray(dataStart, dataEnd);
   let xmlBytes;
-  if (docEntry.method === 0) {
+  if (targetEntry.method === 0) {
     xmlBytes = compressedSlice;
-  } else if (docEntry.method === 8) {
+  } else if (targetEntry.method === 8) {
     xmlBytes = await inflateRawBytes(compressedSlice);
   } else {
-    throw new Error(`Unsupported .docx compression method (${docEntry.method}).`);
+    throw new Error(`Unsupported .docx compression method (${targetEntry.method}).`);
   }
 
   return {
@@ -194,6 +194,13 @@ export async function extractDocumentXmlFromZip(bufferOrBytes) {
     skippedMediaCount,
     entryNames
   };
+}
+
+/**
+ * Extracts `word/document.xml` from a .docx ArrayBuffer/Uint8Array while skipping all `word/media/*` entries.
+ */
+export async function extractDocumentXmlFromZip(bufferOrBytes) {
+  return extractZipEntryText(bufferOrBytes, 'word/document.xml');
 }
 
 /**
@@ -623,6 +630,314 @@ export function downloadDocx(entries, options = {}) {
   const style = options.style === 'mla9' ? 'mla9' : 'apa7';
   const filename = options.filename || (style === 'mla9' ? 'citationcheckup-works-cited-mla9.docx' : 'citationcheckup-references-apa7.docx');
   const bytes = buildDocxBytes(entries, options);
+  const blob = new Blob([bytes], {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return bytes;
+}
+
+/* ==========================================================================
+   MLA 9th Edition Paper & Dynamic Running Header OOXML Exporter (6-file ZIP)
+   ========================================================================== */
+const MLA_MONTH_ABBR = [
+  'Jan.',
+  'Feb.',
+  'Mar.',
+  'Apr.',
+  'May',
+  'June',
+  'July',
+  'Aug.',
+  'Sept.',
+  'Oct.',
+  'Nov.',
+  'Dec.'
+];
+
+/**
+ * Formats a YYYY-MM-DD string, Date object, or freeform date into MLA 9 Day Mon. Year (e.g. `20 Dec. 2026`, `5 June 2026`).
+ */
+export function formatMlaDate(input) {
+  if (!input) return '';
+  if (input instanceof Date && !Number.isNaN(input.getTime())) {
+    return `${input.getUTCDate()} ${MLA_MONTH_ABBR[input.getUTCMonth()]} ${input.getUTCFullYear()}`;
+  }
+  const str = String(input).trim();
+  const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1], 10);
+    const month = parseInt(isoMatch[2], 10);
+    const day = parseInt(isoMatch[3], 10);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${day} ${MLA_MONTH_ABBR[month - 1]} ${year}`;
+    }
+  }
+  const parsed = new Date(str);
+  if (!Number.isNaN(parsed.getTime()) && /\d{4}/.test(str)) {
+    return `${parsed.getDate()} ${MLA_MONTH_ABBR[parsed.getMonth()]} ${parsed.getFullYear()}`;
+  }
+  return str;
+}
+
+/**
+ * Extracts primary surname token for an MLA running header (`"Maya Lin"` -> `"Lin"`, `"Elena Morales-Vega"` -> `"Morales-Vega"`).
+ */
+export function extractPrimarySurname(studentName) {
+  const clean = String(studentName ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[.,;]+$/, '');
+  if (!clean) return 'LastName';
+  const parts = clean.split(' ');
+  const last = parts[parts.length - 1];
+  return last || 'LastName';
+}
+
+function resolveMlaHeaderLabel(studentName, coAuthors = [], explicitHeaderSurname = '') {
+  const custom = String(explicitHeaderSurname ?? '').trim();
+  if (custom) return custom;
+  const primary = extractPrimarySurname(studentName);
+  const extras = Array.isArray(coAuthors)
+    ? coAuthors.map((n) => String(n ?? '').trim()).filter(Boolean)
+    : [];
+  if (extras.length === 1) {
+    return `${primary} and ${extractPrimarySurname(extras[0])}`;
+  }
+  if (extras.length >= 2) {
+    return `${primary} et al.`;
+  }
+  return primary;
+}
+
+const DEFAULT_MLA_WORKS_CITED = [
+  'Kowalski, Thomas R., and David A. Mensah. "Sleep Regularity and Exam Recall among Commuter Undergraduates." *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–158, https://doi.org/10.5555/jclr.2025.1902.',
+  '"Summarize three spaced-repetition study schedules for undergraduate writing courses" prompt. *ChatGPT*, model GPT-4o, OpenAI, 10 Feb. 2026, chatgpt.com.'
+];
+
+function buildMlaPaperOoxmlFiles(config = {}) {
+  const studentName = String(config.studentName ?? '').trim() || 'Jordan Alvarez';
+  const coAuthors = Array.isArray(config.coAuthors)
+    ? config.coAuthors.map((n) => String(n ?? '').trim()).filter(Boolean)
+    : [];
+  const headerSurname = resolveMlaHeaderLabel(studentName, coAuthors, config.headerSurname);
+  const instructorName = String(config.instructorName ?? '').trim() || 'Professor Elena Brooks';
+  const courseName = String(config.courseName ?? '').trim() || 'ENG 101: College Composition';
+  const dateText = formatMlaDate(config.dateText || '2026-12-20') || '20 Dec. 2026';
+  const paperTitle = String(config.paperTitle ?? '').trim() || 'Digital Reading Habits Among First-Year College Students';
+  const allowedFonts = new Set(['Times New Roman', 'Georgia', 'Arial']);
+  const fontFamily = allowedFonts.has(config.fontFamily) ? config.fontFamily : 'Times New Roman';
+  const suppressFirstPageHeader = Boolean(config.suppressFirstPageHeader);
+  const includeBodyParagraph = config.includeBodyParagraph !== false;
+  const includeSectionHeadings = Boolean(config.includeSectionHeadings);
+  const includeWorksCited = config.includeWorksCited !== false;
+  const worksCitedEntries = Array.isArray(config.worksCitedEntries) && config.worksCitedEntries.length > 0
+    ? config.worksCitedEntries
+    : DEFAULT_MLA_WORKS_CITED;
+  const bodyParagraph = String(config.bodyParagraph ?? '').trim() ||
+    'Replace this opening paragraph with your thesis introduction. Keep one-inch margins, double spacing throughout the entire document, and a 0.5-inch first-line indent for every body paragraph. Remove any extra blank lines between your heading block, paper title, and body paragraphs.';
+
+  const rPrRun = (extra = '') => `<w:rPr>
+          <w:rFonts w:ascii="${escapeXml(fontFamily)}" w:hAnsi="${escapeXml(fontFamily)}" w:cs="${escapeXml(fontFamily)}"/>
+          ${extra}
+          <w:sz w:val="24"/>
+          <w:szCs w:val="24"/>
+        </w:rPr>`;
+
+  const plainParagraph = (text, { align = 'left', firstLine = false, bold = false, italic = false } = {}) => `    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+        ${firstLine ? '<w:ind w:firstLine="720"/>' : ''}
+        <w:jc w:val="${align}"/>
+      </w:pPr>
+      <w:r>
+        ${rPrRun(`${bold ? '<w:b/>' : ''}${italic ? '<w:i/>' : ''}`)}
+        <w:t xml:space="preserve">${escapeXml(text)}</w:t>
+      </w:r>
+    </w:p>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+</Relationships>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="${escapeXml(fontFamily)}" w:hAnsi="${escapeXml(fontFamily)}" w:cs="${escapeXml(fontFamily)}"/>
+        <w:sz w:val="24"/>
+        <w:szCs w:val="24"/>
+        <w:lang w:val="en-US"/>
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:qFormat/>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BibliographyEntry">
+    <w:name w:val="Bibliography Entry"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      <w:ind w:left="720" w:hanging="720"/>
+      <w:jc w:val="left"/>
+    </w:pPr>
+  </w:style>
+</w:styles>`;
+
+  const headerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr>
+      <w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>
+      <w:jc w:val="right"/>
+    </w:pPr>
+    <w:r>
+      ${rPrRun()}
+      <w:t xml:space="preserve">${escapeXml(headerSurname)} </w:t>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="begin"/>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:instrText xml:space="preserve"> PAGE </w:instrText>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="separate"/>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:t>1</w:t>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="end"/>
+    </w:r>
+  </w:p>
+</w:hdr>`;
+
+  const bodyBlocks = [
+    plainParagraph(studentName),
+    ...coAuthors.map((name) => plainParagraph(name)),
+    plainParagraph(instructorName),
+    plainParagraph(courseName),
+    plainParagraph(dateText),
+    plainParagraph(paperTitle, { align: 'center' })
+  ];
+
+  if (includeBodyParagraph) {
+    bodyBlocks.push(plainParagraph(bodyParagraph, { firstLine: true }));
+  }
+
+  if (includeSectionHeadings) {
+    bodyBlocks.push(
+      plainParagraph('Primary Research Context', { bold: true }),
+      plainParagraph('Use optional flush-left bold headings for major Level 1 sections in longer MLA 9th edition research papers. Keep capitalization in title case and avoid adding numbers unless your instructor requests them.', { firstLine: true }),
+      plainParagraph('Method and Evidence Notes', { italic: true }),
+      plainParagraph('Use flush-left italic headings for Level 2 subsections inside a section. Include at least two subsections whenever you subdivide a Level 1 section.', { firstLine: true })
+    );
+  }
+
+  if (includeWorksCited) {
+    bodyBlocks.push(`    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      </w:pPr>
+      <w:r><w:br w:type="page"/></w:r>
+    </w:p>`);
+    bodyBlocks.push(plainParagraph('Works Cited', { align: 'center' }));
+    for (const entry of worksCitedEntries) {
+      const runs = parseCitationRuns(entry);
+      const runsXml = runs
+        .map(
+          (run) => `      <w:r>
+        ${rPrRun(run.italic ? '<w:i/>' : '')}
+        <w:t xml:space="preserve">${escapeXml(run.text)}</w:t>
+      </w:r>`
+        )
+        .join('\n');
+      bodyBlocks.push(`    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="BibliographyEntry"/>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+        <w:ind w:left="720" w:hanging="720"/>
+        <w:jc w:val="left"/>
+      </w:pPr>
+${runsXml}
+    </w:p>`);
+    }
+  }
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+${bodyBlocks.join('\n')}
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rId2"/>
+      ${suppressFirstPageHeader ? '<w:titlePg/>' : ''}
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+  return [
+    { name: '[Content_Types].xml', content: contentTypesXml },
+    { name: '_rels/.rels', content: rootRelsXml },
+    { name: 'word/_rels/document.xml.rels', content: docRelsXml },
+    { name: 'word/styles.xml', content: stylesXml },
+    { name: 'word/header1.xml', content: headerXml },
+    { name: 'word/document.xml', content: documentXml }
+  ];
+}
+
+/**
+ * Generates a compliant 6-file OOXML .docx MLA 9 starter paper with dynamic `word/header1.xml` PAGE field.
+ */
+export function buildMlaPaperDocxBytes(config = {}) {
+  return createStoredZip(buildMlaPaperOoxmlFiles(config));
+}
+
+/**
+ * Triggers a browser download of a custom MLA 9 starter .docx document.
+ */
+export function downloadMlaPaperDocx(config = {}) {
+  if (typeof document === 'undefined') return null;
+  const filename = config.filename || 'MLA-9-Paper-Template-CitationCheckup.docx';
+  const bytes = buildMlaPaperDocxBytes(config);
   const blob = new Blob([bytes], {
     type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   });
