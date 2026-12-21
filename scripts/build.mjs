@@ -2720,6 +2720,7 @@ ${directoryHtml}
         <p style="margin:0;"><strong>Academic Verification Reminder:</strong> ${escapeHtml(
           f.rubricReminder
         )} Contact: <a href="mailto:${escapeHtml(f.contactEmail)}">${escapeHtml(f.contactEmail)}</a></p>
+        <p style="margin:0;">Listed on: <a href="https://dang.ai/" target="_blank" rel="noopener">Dang.ai</a></p>
       </div>
     </div>
   </footer>`;
