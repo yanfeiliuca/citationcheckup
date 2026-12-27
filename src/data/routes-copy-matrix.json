@@ -501,6 +501,21 @@
           "path": "/methodology",
           "anchorText": "Verification Methodology & Privacy Architecture",
           "relation": "lateral"
+        },
+        {
+          "path": "/ris-to-apa",
+          "anchorText": "RIS to APA 7 Converter",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-tiktok-apa",
+          "anchorText": "TikTok Citation Generator (APA 7)",
+          "relation": "down"
+        },
+        {
+          "path": "/cite-claude-apa",
+          "anchorText": "Claude AI APA Citation Generator",
+          "relation": "down"
         }
       ]
     },
@@ -1606,9 +1621,9 @@
         "BreadcrumbList",
         "FAQPage"
       ],
-      "title": "Cite Claude AI in APA 7 & MLA 9 Generator | CitationCheckup",
+      "title": "Claude AI APA Citation Generator (APA 7 & MLA 9) | CitationCheckup",
       "metaDescription": "Create APA 7th and MLA 9th citations for Anthropic Claude chats, public Claude Artifacts, and Claude Code assistance—with ready-to-paste in-text citations.",
-      "h1": "Anthropic Claude Citation Generator (APA 7 & MLA 9)",
+      "h1": "Claude AI APA Citation Generator (APA 7 & MLA 9)",
       "heroBadge": "Claude Chats · Public Artifacts · Claude Code Presets",
       "heroSubtitle": "Pre-configured for Anthropic Claude (3.5 / 3.7 Sonnet, Opus, Haiku): switch seamlessly between standard chats, public Claude Artifacts, and coding-assistance disclosures in APA 7th or MLA 9th.",
       "primaryCta": "Copy Claude Citation",
@@ -1664,6 +1679,10 @@
         "ruleNote": "For computer science or data-analysis courses using Claude Code in a terminal, include a code header comment and a Method/Syllabus disclosure statement alongside any formal bibliography entry."
       },
       "faqs": [
+        {
+          "question": "How do I cite Claude AI in APA 7?",
+          "answer": "Anthropic. (Year). *Claude* (Model version) [Large language model]. https://claude.ai. In text: (Anthropic, Year). Document your prompt in the text or an appendix, because a private chat has no retrievable URL."
+        },
         {
           "question": "How do I cite a public Claude Artifact URL versus a private Claude chat?",
           "answer": "A published Claude Artifact has a retrievable URL (`https://claude.ai/artifacts/...`), making `[AI-generated artifact]` with the exact date and direct URL ideal in APA 7. For private chats that cannot be shared, use `https://claude.ai` and document your prompt in an appendix."
@@ -2168,7 +2187,7 @@
         "BreadcrumbList",
         "FAQPage"
       ],
-      "title": "TikTok Citation Generator (APA 7 & MLA 9) | CitationCheckup",
+      "title": "TikTok Citation Generator — APA 7 & MLA 9 | CitationCheckup",
       "metaDescription": "Auto-extract @handles from TikTok URLs, trim captions cleanly at APA 7's 20-word rule, and generate accurate APA 7th and MLA 9th video citations in seconds.",
       "h1": "TikTok Video Citation Generator (APA 7 & MLA 9)",
       "heroBadge": "@Handle URL Extractor · Live 20-Word APA Caption Counter",
@@ -2221,6 +2240,10 @@
         "ruleNote": "Do not truncate a long caption with '...' in the middle of the 20-word APA 7 title—simply stop cleanly after the 20th word and place `[Video].` immediately after."
       },
       "faqs": [
+        {
+          "question": "What is the APA 7 format for a TikTok video?",
+          "answer": "Creator name [@handle]. (Year, Month Day). *First 20 words of the caption* [Video]. TikTok. URL. Paste the TikTok URL and the generator fills the @handle and trims the caption to 20 words."
+        },
         {
           "question": "What if a TikTok video has no text caption at all?",
           "answer": "In APA 7th Edition, omit the italicized caption text and place a short description inside the square brackets instead—for example, `[Video of glacial core sample extraction]. TikTok. URL`. In MLA 9th Edition, provide a brief unquoted description in Title Case (`Video of glacial core sample extraction.`)."
@@ -2733,7 +2756,7 @@
         "BreadcrumbList",
         "FAQPage"
       ],
-      "title": "RIS to APA 7 & MLA 9 Reference Converter | CitationCheckup",
+      "title": "RIS to APA 7 Converter (+ MLA 9) — Free .ris Reference Converter | CitationCheckup",
       "metaDescription": "Convert Zotero, EndNote, PubMed, or ProQuest .ris exports into formatted APA 7th or MLA 9th reference lists in your browser and download a clean .docx file.",
       "h1": "RIS (.ris) to APA 7 & MLA 9 Reference Converter",
       "heroBadge": "Zotero · EndNote · EBSCO · ProQuest .ris Parser · Local Only",
@@ -2786,6 +2809,10 @@
         "ruleNote": "When an RIS database record includes both a DOI (`DO  -`) and a proxied university login URL (`UR  - https://ezproxy...`), APA 7th and MLA 9th always use the permanent `https://doi.org/` link and strip private campus proxy URLs."
       },
       "faqs": [
+        {
+          "question": "How do I convert an RIS file to APA 7?",
+          "answer": "Paste or upload the .ris export, pick APA 7, and copy or download the formatted reference list. Conversion runs in your browser; the file is not uploaded. DOIs from the `DO` tag are used as `https://doi.org/...` links."
+        },
         {
           "question": "Does the RIS converter remove private campus `ezproxy` URLs when a DOI is present?",
           "answer": "Yes! Library RIS files often put your university's `ezproxy` login link in the `UR` tag. Because outside readers cannot open campus proxy URLs, both APA 7 and MLA 9 prefer the permanent `https://doi.org/...` link from the `DO` tag whenever available."
