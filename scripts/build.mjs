@@ -2720,6 +2720,7 @@ ${directoryHtml}
         <p style="margin:0;"><strong>Academic Verification Reminder:</strong> ${escapeHtml(
           f.rubricReminder
         )} Contact: <a href="mailto:${escapeHtml(f.contactEmail)}">${escapeHtml(f.contactEmail)}</a></p>
+        <p style="margin:8px 0 0;"><a href="https://findly.tools/citationcheckup?utm_source=citationcheckup&utm_medium=badge" target="_blank" rel="noopener noreferrer"><img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" loading="lazy" /></a></p>
       </div>
     </div>
   </footer>`;
@@ -2963,7 +2964,7 @@ ${indexableRoutes
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://findly.tools https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.openalex.org https://www.googleapis.com https://cloudflareinsights.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
