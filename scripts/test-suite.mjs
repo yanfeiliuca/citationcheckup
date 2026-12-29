@@ -26,6 +26,7 @@ import {
 } from '../src/client/audit-engine.js';
 import {
   alphabetizeCitations,
+  buildMlaInTextCitation,
   formatCitationItem,
   truncateWords
 } from '../src/client/citation-engine.js';
@@ -359,6 +360,32 @@ await runTest('citation-engine: alphabetizeCitations ignores A/An/The & adds 202
   assert.ok(sorted.entries[3].startsWith('Zeller, A.'), `Expected Zeller last, got ${sorted.entries[3]}`);
 });
 
+await runTest('MLA 9 in-text citation builder: author variants, locators and edge cases', () => {
+  const one = buildMlaInTextCitation({ authors: 'one', author1: 'Kowalski', locatorType: 'page', locator: '142' });
+  assert.equal(one.parenthetical, '(Kowalski 142)');
+  assert.equal(one.narrative, 'Kowalski explains that … (142).');
+
+  const two = buildMlaInTextCitation({ authors: 'two', author1: 'Kowalski', author2: 'Mensah', locatorType: 'page', locator: '142-145' });
+  assert.equal(two.parenthetical, '(Kowalski and Mensah 142–145)', 'page ranges should use an en dash');
+  assert.equal(two.narrative, 'Kowalski and Mensah explain that … (142–145).');
+
+  const three = buildMlaInTextCitation({ authors: 'three', author1: 'Kowalski', author2: 'Mensah', locatorType: 'page', locator: '198' });
+  assert.equal(three.parenthetical, '(Kowalski et al. 198)');
+
+  const corp = buildMlaInTextCitation({ authors: 'corporate', author1: 'American Dental Association', locatorType: 'none', locator: '42' });
+  assert.equal(corp.parenthetical, '(American Dental Association)', 'locatorType none must drop the page');
+
+  const noAuthor = buildMlaInTextCitation({ authors: 'none', title: 'Sleep Regularity and Exam Recall', locatorType: 'par', locator: '4' });
+  assert.equal(noAuthor.parenthetical, '("Sleep Regularity and Exam Recall" par. 4)');
+
+  const time = buildMlaInTextCitation({ authors: 'two', author1: 'Kowalski', author2: 'Mensah', locatorType: 'time', locator: '00:01:15–00:01:30' });
+  assert.equal(time.parenthetical, '(Kowalski and Mensah 00:01:15–00:01:30)');
+
+  const empty = buildMlaInTextCitation({ authors: 'one', author1: '', locatorType: 'page', locator: '12' });
+  assert.equal(empty.complete, false);
+  assert.equal(empty.parenthetical, '');
+});
+
 /* ==========================================================================
    4. Compiled dist/ Artifact Verification (28 Routes + 404 + SEO + Links + Compliance)
    ========================================================================== */
@@ -469,7 +496,7 @@ await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, inte
 await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-contract.md', () => {
   const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 34, `sitemap.xml must contain strictly 34 URLs, got ${locs.length}`);
+  assert.equal(locs.length, 36, `sitemap.xml must contain strictly 36 URLs, got ${locs.length}`);
   for (const excluded of ['/privacy', '/terms', '/cookies', '/404']) {
     assert.ok(!locs.some((u) => u.endsWith(excluded)), `sitemap.xml must NOT include ${excluded}`);
   }
@@ -478,7 +505,7 @@ await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-co
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'));
-  assert.equal(redirects.length, 21, `Expected 21 308 redirect rules in _redirects, got ${redirects.length}`);
+  assert.equal(redirects.length, 27, `Expected 27 308 redirect rules in _redirects, got ${redirects.length}`);
   for (const line of redirects) {
     assert.ok(/\s308$/.test(line), `Redirect rule must end with 308: ${line}`);
   }
@@ -575,7 +602,7 @@ await runTest('P0 Compliance Gate (04-compliance/prohibited-claims.md §5.2): 0 
   assert.equal(hits.length, 0, `Prohibited compliance strings detected: ${JSON.stringify(hits)}`);
 });
 
-await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 8 MLA 9 & APA 7 standalone tool pages', () => {
+await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 10 MLA 9 & APA 7 standalone tool pages', () => {
   const densityTargets = [
     { path: '/mla-format-heading', keyword: 'mla format heading' },
     { path: '/mla-format-header', keyword: 'mla format header' },
@@ -584,7 +611,9 @@ await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 8 MLA 9 & AP
     { path: '/apa-title-page-template', keyword: 'apa title page template' },
     { path: '/apa-format-heading', keyword: 'apa format heading' },
     { path: '/apa-format-header', keyword: 'apa format header' },
-    { path: '/apa-format-template-google-docs', keyword: 'apa format template google docs' }
+    { path: '/apa-format-template-google-docs', keyword: 'apa format template google docs' },
+    { path: '/mla-in-text-citation', keyword: 'mla in text citation' },
+    { path: '/works-cited-format', keyword: 'works cited page' }
   ];
 
   const decodeEntities = (s) =>

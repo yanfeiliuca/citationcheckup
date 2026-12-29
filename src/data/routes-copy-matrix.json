@@ -9,8 +9,8 @@
   "targetMarket": "US / English",
   "commercialPhase1": "Plan A — 100% Free Cold Start (Zero Ads, No Login, No Paywall, $0.0000 Variable Cost)",
   "routeCounts": {
-    "totalCanonicalRoutes": 37,
-    "indexFollowRoutes": 34,
+    "totalCanonicalRoutes": 39,
+    "indexFollowRoutes": 36,
     "noindexLegalRoutes": 3
   },
   "globalUi": {
@@ -170,6 +170,14 @@
           {
             "label": "APA Format Template (Google Docs & Word)",
             "path": "/apa-format-template-google-docs"
+          },
+          {
+            "label": "MLA In-Text Citation Builder",
+            "path": "/mla-in-text-citation"
+          },
+          {
+            "label": "Works Cited Page (MLA Format) Formatter",
+            "path": "/works-cited-format"
           }
         ]
       },
@@ -556,6 +564,16 @@
         {
           "path": "/apa-title-page-template",
           "anchorText": "APA 7 Title Page Template (.docx)",
+          "relation": "down"
+        },
+        {
+          "path": "/mla-in-text-citation",
+          "anchorText": "MLA In-Text Citation Generator & Examples",
+          "relation": "down"
+        },
+        {
+          "path": "/works-cited-format",
+          "anchorText": "Works Cited Page in MLA Format (Formatter + .docx)",
           "relation": "down"
         }
       ]
@@ -4342,6 +4360,238 @@
         {
           "anchorText": "APA 7 Citation & Reference Checker",
           "path": "/apa-citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/mla-in-text-citation",
+      "canonicalUrl": "https://citationcheckup.com/mla-in-text-citation",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "mla_in_text",
+      "defaultStyle": "mla9",
+      "sourcePreset": "mla_in_text_builder",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "MLA In-Text Citation: Rules, Examples & Generator (9th Edition) | CitationCheckup",
+      "metaDescription": "Build an MLA in-text citation in seconds: pick the author pattern, enter the page number, and copy the parenthetical or narrative form. Free, no login.",
+      "h1": "MLA In-Text Citation Generator & Examples (9th Edition)",
+      "heroBadge": "Author-Page Style · Parenthetical & Narrative · No Comma Before the Page Number",
+      "heroSubtitle": "An MLA in-text citation gives the author's last name and the page number, with no year and no comma. Enter your source details to build the exact MLA citation in text for your sentence, then check the whole draft with our MLA 9 checker.",
+      "primaryCta": "Build MLA In-Text Citation",
+      "secondaryCta": "Check My MLA Paper",
+      "quickAnswer": {
+        "heading": "What Is an MLA In-Text Citation?",
+        "summary": "An MLA 9 in-text citation is a short pointer in the body of your paper that matches an entry on the Works Cited page. For most sources it is the author's last name plus the page number: `(Kowalski 142)`. MLA uses the author-page system, so there is no publication year and no comma between the name and the page.",
+        "box1Label": "Parenthetical vs. Narrative",
+        "box1Formula": "**Parenthetical:** the citation sits at the end of the sentence — `(Kowalski and Mensah 142).`<br>**Narrative:** the author is part of your sentence, page in parentheses at the end — `Kowalski and Mensah explain that … (142).`",
+        "box2Label": "Author Variations (MLA 9)",
+        "box2Formula": "**One author:** `(Kowalski 142)` · **Two authors:** `(Kowalski and Mensah 142)`<br>**Three or more:** `(Kowalski et al. 142)` · **Corporate:** `(American Dental Association 42)`<br>**No author:** `(\"Sleep Regularity and Exam Recall\" 142)`"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Choose the Author Pattern",
+          "description": "Select one author, two authors, three or more (et al.), a corporate author, or no author. The builder switches the input fields to match the MLA rules for that pattern."
+        },
+        {
+          "step": "2",
+          "title": "Enter the Locator",
+          "description": "Type the page number, a time range for video or audio, a paragraph number for web sources without pages, or leave it blank when the source has no locator."
+        },
+        {
+          "step": "3",
+          "title": "Copy the Form You Need",
+          "description": "Copy the parenthetical or narrative citation into your draft. Then run the draft through the MLA 9 checker to confirm every in-text citation matches its Works Cited entry."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "The same source cited in text under APA 7 and MLA 9: a two-author journal article on sleep regularity and exam recall.",
+        "apa7": {
+          "referenceEntry": "Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902",
+          "parentheticalInText": "(Kowalski & Mensah, 2025, p. 142)",
+          "narrativeInText": "Kowalski and Mensah (2025) explain that … (p. 142)."
+        },
+        "mla9": {
+          "worksCitedEntry": "Kowalski, Thomas R., and David A. Mensah. \"Sleep Regularity and Exam Recall among Commuter Undergraduates.\" *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–58. https://doi.org/10.5555/jclr.2025.1902.",
+          "parentheticalInText": "(Kowalski and Mensah 142)",
+          "narrativeInText": "Kowalski and Mensah explain that … (142)."
+        },
+        "ruleNote": "MLA uses no comma and no year: `(Kowalski and Mensah 142)`, not `(Kowalski & Mensah, 2025, p. 142)`. The period always comes after the closing parenthesis."
+      },
+      "faqs": [
+        {
+          "question": "How do I write an MLA in-text citation for a website with no page numbers?",
+          "answer": "Use the author's last name alone, e.g. `(Kowalski)`. If the page shows paragraph numbers, add them with the abbreviation `par.`: `(Kowalski par. 4)`. Never invent page numbers for a web page."
+        },
+        {
+          "question": "Do I put a comma between the author and page number in MLA?",
+          "answer": "No. MLA separates the author and the page with a single space: `(Kowalski 142)`. A comma is an APA habit; in MLA it is an error."
+        },
+        {
+          "question": "How do I cite three or more authors in an MLA in-text citation?",
+          "answer": "Give the first author's last name followed by `et al.`: `(Kowalski et al. 142)`. In MLA 9 this applies to three or more authors, both in parentheses and in narrative citations."
+        },
+        {
+          "question": "How is MLA different from APA 7 in text?",
+          "answer": "MLA is author-page: `(Kowalski and Mensah 142)`. APA 7 is author-date: `(Kowalski & Mensah, 2025, p. 142)`. MLA uses the word `and` and no comma; APA uses `&` and commas."
+        },
+        {
+          "question": "What goes in parentheses if the source has no author?",
+          "answer": "Start with the title as it appears first in the Works Cited entry. Put an article or chapter title in quotation marks: `(\"Sleep Regularity and Exam Recall\" 142)`. Italicize a book or film title instead."
+        },
+        {
+          "question": "Where does the period go when a citation ends a sentence?",
+          "answer": "After the closing parenthesis: `… (Kowalski 142).` A question mark or exclamation point that belongs to your sentence also follows the parenthesis."
+        },
+        {
+          "question": "Can one citation point to two sources?",
+          "answer": "Yes. Separate the sources with a semicolon: `(Kowalski 142; Mensah 88)`. The sources do not have to be in alphabetical order inside the parentheses."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "MLA 9 In-Text & Works Cited Checker",
+          "path": "/mla-citation-checker"
+        },
+        {
+          "anchorText": "MLA Citation Generator (Works Cited Builder)",
+          "path": "/mla-citation-generator"
+        },
+        {
+          "anchorText": "Works Cited Page in MLA Format",
+          "path": "/works-cited-format"
+        },
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "Dual APA 7 & MLA 9 Citation Checker",
+          "path": "/citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/works-cited-format",
+      "canonicalUrl": "https://citationcheckup.com/works-cited-format",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "alphabetizer",
+      "defaultStyle": "mla9",
+      "sourcePreset": "works_cited",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "Works Cited Page MLA Format: Rules, Examples & Formatter | CitationCheckup",
+      "metaDescription": "Format a Works Cited page in MLA 9: centered title, alphabetical order, 0.5-inch hanging indent, double spacing. Paste your entries to sort and export a .docx.",
+      "h1": "Works Cited Page MLA Format: Rules, Examples & Formatter",
+      "heroBadge": "MLA 9 Works Cited Page · 0.5\" Hanging Indent · Double-Spaced · .docx Export",
+      "heroSubtitle": "In MLA 9, the Works Cited list begins on a new page, carries a centered Works Cited heading, and sets entries alphabetically with a 0.5-inch hanging indent. Paste your entries below to alphabetize them and export a print-ready .docx.",
+      "primaryCta": "Format My Works Cited Page",
+      "secondaryCta": "Download .docx",
+      "secondaryCtas": [
+        "Download .docx",
+        "Copy Rich Text"
+      ],
+      "workbenchUi": {
+        "inputPlaceholder": "Paste up to 200 Works Cited entries, one per line. Wrapped lines from a PDF or Word are merged automatically.",
+        "rulePills": [
+          "Alphabetical by author surname, ignoring A / An / The",
+          "0.5-inch hanging indent on every entry",
+          "Double-spaced, Times New Roman 12pt, centered Works Cited heading"
+        ]
+      },
+      "quickAnswer": {
+        "heading": "What Are the MLA 9 Rules for a Works Cited Page?",
+        "summary": "In MLA 9, the Works Cited list starts on a new page at the end of the paper. Center the heading Works Cited, double-space everything, and set each entry with a 0.5-inch hanging indent. Entries are alphabetized by the first word of each entry, ignoring A, An, and The.",
+        "box1Label": "Page Setup (MLA 9)",
+        "box1Formula": "**Heading:** `Works Cited` centered, plain text (no bold, no italics)<br>**Spacing:** double-spaced throughout, no extra space between entries<br>**Indent:** 0.5\" hanging indent on every entry<br>**Font:** Times New Roman 12pt (any readable 11–13pt font)<br>**Header:** last name + page number at top right",
+        "box2Label": "Entry Order and Shape",
+        "box2Formula": "**Order:** A–Z by author surname; ignore `A`, `An`, `The` when alphabetizing<br>**No author:** start with the title<br>**Titles:** article and chapter titles go in \"quotation marks\"; italicize books, journals, and websites<br>**Punctuation:** each element ends with a period"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Paste Your Works Cited Entries",
+          "description": "Paste up to 200 entries, one per line. Wrapped lines copied from a PDF or Word document are merged automatically before sorting."
+        },
+        {
+          "step": "2",
+          "title": "Let the Formatter Alphabetize",
+          "description": "Entries are sorted A–Z by the first word that matters, so The Atlantic Writing Collective files under A, not T, following the MLA Works Cited rules."
+        },
+        {
+          "step": "3",
+          "title": "Export or Copy the Page",
+          "description": "Download a .docx with a centered Works Cited heading, double spacing, and a true 0.5-inch hanging indent, or copy rich text straight into Word or Google Docs."
+        }
+      ],
+      "workedExamples": {
+        "scenario": "How the same journal article appears on an MLA Works Cited page versus an APA 7 References page.",
+        "apa7": {
+          "referenceEntry": "Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902",
+          "parentheticalInText": "(Kowalski & Mensah, 2025, p. 142)",
+          "narrativeInText": "Kowalski and Mensah (2025) explain that … (p. 142)."
+        },
+        "mla9": {
+          "worksCitedEntry": "Kowalski, Thomas R., and David A. Mensah. \"Sleep Regularity and Exam Recall among Commuter Undergraduates.\" *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–58. https://doi.org/10.5555/jclr.2025.1902.",
+          "parentheticalInText": "(Kowalski and Mensah 142)",
+          "narrativeInText": "Kowalski and Mensah explain that … (142)."
+        },
+        "ruleNote": "The MLA entry names the container (the journal) in italics and gives volume, issue, year, and page range; the APA entry moves the year right after the author. Both are alphabetized by the same surname."
+      },
+      "faqs": [
+        {
+          "question": "How should a Works Cited page in MLA format be ordered?",
+          "answer": "Alphabetize letter by letter by the first word of each entry, usually the author's surname. Ignore `A`, `An`, and `The` when they begin a title, so `The Atlantic Writing Collective` files under A. Numbering and bullet points are never used."
+        },
+        {
+          "question": "What is the correct hanging indent for a Works Cited page in MLA format?",
+          "answer": "0.5 inch. The first line of each entry sits flush with the left margin and every following line is indented 0.5 inch. In Word use Ctrl+T (Cmd+T on Mac); this formatter and its .docx export apply it automatically."
+        },
+        {
+          "question": "Should the Works Cited title be bold or italicized?",
+          "answer": "Neither. Center the words `Works Cited` at the top of the page in plain text, the same 12pt font as the rest of the paper. Do not add quotation marks, bold, italics, or a period."
+        },
+        {
+          "question": "Is a Works Cited page the same as a bibliography or References?",
+          "answer": "No. The Works Cited list includes only the sources you actually cited in MLA style. APA 7 calls the same list References, and a bibliography lists works you consulted but did not cite."
+        },
+        {
+          "question": "How do I format the Works Cited list in Google Docs or Word?",
+          "answer": "Paste your sorted entries, select them, and apply Format → Paragraph → Special indent → Hanging (0.5\") in Google Docs or Paragraph → Indentation → Special → Hanging (0.5\") in Word. Then double-space the list and center the Works Cited heading."
+        },
+        {
+          "question": "Does the formatter handle entries that start with a title or a corporate author?",
+          "answer": "Yes. Entries with no author are sorted by their title (ignoring a leading A, An, or The), and corporate authors are filed by the first significant word of the organization name."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "Reference List Alphabetizer (A–Z)",
+          "path": "/apa-citation-alphabetizer"
+        },
+        {
+          "anchorText": "0.5\" Hanging Indent .docx Builder",
+          "path": "/apa-hanging-indent-generator"
+        },
+        {
+          "anchorText": "MLA Citation Generator",
+          "path": "/mla-citation-generator"
+        },
+        {
+          "anchorText": "MLA In-Text Citation Generator",
+          "path": "/mla-in-text-citation"
+        },
+        {
+          "anchorText": "MLA 9 In-Text & Works Cited Checker",
+          "path": "/mla-citation-checker"
         }
       ]
     }

@@ -33,7 +33,8 @@ import {
   generateAiDisclosure,
   mergeWrappedBibliographyLines,
   alphabetizeCitations,
-  copyRichCitations
+  copyRichCitations,
+  buildMlaInTextCitation
 } from './citation-engine.js';
 import {
   SAMPLE_PAPERS,
@@ -2732,6 +2733,100 @@ function initSk9ApaFormatTool(mainEl) {
 }
 
 /* ==========================================================================
+   SK-10: MLA 9 In-Text Citation Builder (SK-10)
+   ========================================================================== */
+function initSk10InTextBuilder(mainEl) {
+  const kindEl = document.getElementById('cc-itc-authors');
+  if (!kindEl) return;
+  const a1Wrap = document.getElementById('cc-itc-a1-wrap');
+  const a1Label = document.getElementById('cc-itc-a1-label');
+  const a1El = document.getElementById('cc-itc-a1');
+  const a2Wrap = document.getElementById('cc-itc-a2-wrap');
+  const a2El = document.getElementById('cc-itc-a2');
+  const titleWrap = document.getElementById('cc-itc-title-wrap');
+  const titleEl = document.getElementById('cc-itc-title');
+  const locTypeEl = document.getElementById('cc-itc-locator');
+  const locWrap = document.getElementById('cc-itc-loc-wrap');
+  const locLabel = document.getElementById('cc-itc-loc-label');
+  const locEl = document.getElementById('cc-itc-loc');
+  const outP = document.getElementById('cc-itc-out-parenthetical');
+  const outN = document.getElementById('cc-itc-out-narrative');
+  const noteEl = document.getElementById('cc-itc-note');
+  const copyP = document.getElementById('cc-itc-copy-parenthetical');
+  const copyN = document.getElementById('cc-itc-copy-narrative');
+
+  const locatorUi = {
+    page: { label: 'Page Number (e.g., 142 or 142–145)', placeholder: '142', note: 'No comma between the author\u2019s last name and the page number. The period goes after the closing parenthesis.' },
+    time: { label: 'Time Range (e.g., 00:01:15–00:01:30)', placeholder: '00:01:15–00:01:30', note: 'Copy the time range exactly as the media player shows it. MLA uses no comma before a time stamp.' },
+    par: { label: 'Paragraph Number (e.g., 4)', placeholder: '4', note: 'When a web source has no page numbers, cite the paragraph with par. Never invent page numbers for a web page.' },
+    none: { label: 'Locator', placeholder: '', note: 'If the source has no page, paragraph, or time markers, cite the author\u2019s last name alone.' }
+  };
+
+  const sync = () => {
+    const kind = kindEl.value;
+    const lt = locTypeEl?.value || 'page';
+    if (a1Wrap) a1Wrap.hidden = kind === 'none';
+    if (a2Wrap) a2Wrap.hidden = kind !== 'two';
+    if (titleWrap) titleWrap.hidden = kind !== 'none';
+    if (a1Label) {
+      a1Label.textContent = kind === 'corporate'
+        ? 'Corporate / Group Author (e.g., American Dental Association)'
+        : kind === 'three'
+          ? 'First Author\u2019s Last Name (followed by et al.)'
+          : 'Author\u2019s Last Name';
+    }
+    const ui = locatorUi[lt] || locatorUi.page;
+    if (locWrap) locWrap.hidden = lt === 'none';
+    if (locLabel) locLabel.textContent = ui.label;
+    if (locEl) locEl.placeholder = ui.placeholder;
+    if (noteEl) noteEl.textContent = ui.note;
+
+    const res = buildMlaInTextCitation({
+      authors: kind,
+      author1: a1El?.value || '',
+      author2: a2El?.value || '',
+      title: titleEl?.value || '',
+      locatorType: lt,
+      locator: locEl?.value || ''
+    });
+    if (outP) outP.textContent = res.complete ? res.parenthetical : 'Enter an author or title to build the citation';
+    if (outN) outN.textContent = res.complete ? res.narrative : '\u2014';
+    return res;
+  };
+
+  const copy = async (getText) => {
+    const text = getText();
+    if (!text || text === '\u2014' || text.startsWith('Enter an author')) {
+      showToast('Fill in the author or title first.');
+      return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(`Copied: ${text}`);
+      trackToolEvent('copy_in_text_citation', { style: 'mla9' });
+    } catch {
+      showToast('Copy blocked by browser. Select the text manually.');
+    }
+  };
+
+  copyP?.addEventListener('click', () => copy(() => (outP?.textContent || '').trim()));
+  copyN?.addEventListener('click', () => copy(() => (outN?.textContent || '').trim()));
+  [kindEl, a1El, a2El, titleEl, locTypeEl, locEl].forEach((el) => {
+    el?.addEventListener('input', sync);
+    el?.addEventListener('change', sync);
+  });
+  sync();
+}
+
+/* ==========================================================================
    Bootstrap All Active Page Modules
    ========================================================================== */
 function bootstrapApp() {
@@ -2749,6 +2844,7 @@ function bootstrapApp() {
   else if (skeleton === 'SK-7') initSk7TemplateHub();
   else if (skeleton === 'SK-8') initSk8MlaFormatTool(mainEl);
   else if (skeleton === 'SK-9') initSk9ApaFormatTool(mainEl);
+  else if (skeleton === 'SK-10') initSk10InTextBuilder(mainEl);
 }
 
 if (typeof document !== 'undefined') {

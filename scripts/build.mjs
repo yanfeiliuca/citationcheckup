@@ -667,6 +667,7 @@ function getSkeletonForToolMode(toolMode) {
   ) {
     return 'SK-5';
   }
+  if (toolMode === 'mla_in_text') return 'SK-10';
   if (toolMode === 'template_hub') return 'SK-7';
   if (
     toolMode === 'mla_heading' ||
@@ -1765,6 +1766,13 @@ PB  - University Press of New England
 PY  - 2024
 ER  -`;
   }
+  if (preset === 'works_cited') {
+    return `Kowalski, Thomas R., and David A. Mensah. "Sleep Regularity and Exam Recall among Commuter Undergraduates." *Journal of Campus Learning Research*, vol. 19, no. 2, 2025, pp. 142–58. https://doi.org/10.5555/jclr.2025.1902
+
+The Atlantic Writing Collective. *Collaborative Peer Review in Commuter Seminars*. Beacon Press, 2024.
+
+Alvarez, Maria J. *Academic Writing in the Digital Era*. 2nd ed., University Press of New England, 2024.`;
+  }
   // hanging_indent or alphabetizer (intentionally unsorted + leading "The")
   return `Vance, H. L. (2022). Library quiet zones and finals week retention. *Academic Space Quarterly*, *11*(4), 88–102. https://doi.org/10.5555/asq.2022.1104
 
@@ -2850,6 +2858,79 @@ function renderSk9ApaFormatTool(route) {
 /* ==========================================================================
    Zone 3: Below-the-Fold Frozen SEO / GEO Content Sections
    ========================================================================== */
+/* ==========================================================================
+   SK-10: MLA 9 In-Text Citation Builder (Author-Page Style, Parenthetical + Narrative)
+   ========================================================================== */
+function renderSk10InTextBuilder(route) {
+  return `    <section class="cc-container" id="cc-workbench" aria-label="MLA 9 In-Text Citation Builder">
+      <div class="cc-mla-grid">
+        <div class="cc-minimal-card" style="padding:24px;">
+          <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Build an MLA 9 In-Text Citation</span>
+          <div class="cc-card-stack" style="gap:12px;">
+            <div class="cc-field">
+              <label class="cc-label" for="cc-itc-authors">Who Is the Author?</label>
+              <select class="cc-select" id="cc-itc-authors">
+                <option value="one">One author</option>
+                <option value="two">Two authors</option>
+                <option value="three">Three or more authors (et al.)</option>
+                <option value="corporate">Corporate / group author</option>
+                <option value="none">No author (use the title)</option>
+              </select>
+            </div>
+            <div class="cc-field" id="cc-itc-a1-wrap">
+              <label class="cc-label" for="cc-itc-a1" id="cc-itc-a1-label">Author&#39;s Last Name</label>
+              <input class="cc-input" type="text" id="cc-itc-a1" value="Kowalski" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="cc-field" id="cc-itc-a2-wrap" hidden>
+              <label class="cc-label" for="cc-itc-a2">Second Author&#39;s Last Name</label>
+              <input class="cc-input" type="text" id="cc-itc-a2" value="Mensah" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="cc-field" id="cc-itc-title-wrap" hidden>
+              <label class="cc-label" for="cc-itc-title">Title as It Starts Your Works Cited Entry</label>
+              <input class="cc-input" type="text" id="cc-itc-title" value="Sleep Regularity and Exam Recall" autocomplete="off">
+            </div>
+            <div class="cc-form-grid">
+              <div class="cc-field">
+                <label class="cc-label" for="cc-itc-locator">Locator (Where in the Source?)</label>
+                <select class="cc-select" id="cc-itc-locator">
+                  <option value="page">Page number</option>
+                  <option value="time">Time range (video / audio)</option>
+                  <option value="par">Paragraph number (web, no pages)</option>
+                  <option value="none">No locator</option>
+                </select>
+              </div>
+              <div class="cc-field" id="cc-itc-loc-wrap">
+                <label class="cc-label" for="cc-itc-loc" id="cc-itc-loc-label">Page Number</label>
+                <input class="cc-input" type="text" id="cc-itc-loc" value="142" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-paper-wrap">
+          <div class="cc-paper-toolbar">
+            <span>MLA 9th Edition &middot; Author-Page Style &middot; Live Output</span>
+          </div>
+          <div class="cc-paper-sheet" style="min-height:320px;">
+            <div class="cc-annot-badge" style="margin-bottom:8px;">Parenthetical citation</div>
+            <div class="cc-paper-body" id="cc-itc-out-parenthetical" style="font-size:1.2rem;font-weight:600;">(Kowalski 142)</div>
+            <div class="cc-btn-row" style="margin-top:8px;">
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-itc-copy-parenthetical">Copy Parenthetical</button>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--cc-border-subtle);margin:18px 0;">
+            <div class="cc-annot-badge" style="margin-bottom:8px;">Narrative citation (author named in your sentence)</div>
+            <div class="cc-paper-body" id="cc-itc-out-narrative" style="font-size:1.05rem;">Kowalski explains that &hellip; (142).</div>
+            <div class="cc-btn-row" style="margin-top:8px;">
+              <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-itc-copy-narrative">Copy Narrative</button>
+            </div>
+            <p class="cc-helper-note" id="cc-itc-note" style="margin-top:14px;">No comma between the author&#39;s last name and the page number. The period goes after the closing parenthesis.</p>
+          </div>
+        </div>
+      </div>
+      <p class="cc-card-privacy" style="margin-top:16px;">${ICONS.lock}<span>Runs 100% in your browser&mdash;nothing you type leaves this page</span></p>
+    </section>`;
+}
+
 function renderBelowTheFoldSections(route) {
   const parts = [];
 
@@ -3127,6 +3208,7 @@ function renderRouteHtml(route) {
   else if (skeleton === 'SK-7') workbenchHtml = renderSk7TemplateHub(route);
   else if (skeleton === 'SK-8') workbenchHtml = renderSk8MlaFormatTool(route);
   else if (skeleton === 'SK-9') workbenchHtml = renderSk9ApaFormatTool(route);
+  else if (skeleton === 'SK-10') workbenchHtml = renderSk10InTextBuilder(route);
   else workbenchHtml = renderSk6Reading(route);
 
   const belowFoldHtml = renderBelowTheFoldSections(route);
@@ -3345,6 +3427,12 @@ ${indexableRoutes
 /apa-title-page                /apa-title-page-template         308
 /apa-heading                   /apa-format-heading              308
 /apa-header                    /apa-format-header               308
+/mla-in-text                    /mla-in-text-citation            308
+/in-text-citation-mla           /mla-in-text-citation            308
+/mla-in-text-citations          /mla-in-text-citation            308
+/works-cited                    /works-cited-format              308
+/mla-works-cited                /works-cited-format              308
+/mla-works-cited-format         /works-cited-format              308
 `;
   writeDistFile('_redirects', redirectsTxt);
 

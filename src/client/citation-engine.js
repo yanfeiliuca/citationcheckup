@@ -1097,3 +1097,52 @@ export async function copyRichCitations(entriesOrSingle, style = 'apa7') {
   }
   return false;
 }
+
+/**
+ * Builds MLA 9th edition in-text citations (parenthetical and narrative) from a small
+ * structured input. Pure function so the build, the browser workbench and the test suite
+ * share one source of truth.
+ *
+ * @param {object} cfg
+ * @param {'one'|'two'|'three'|'corporate'|'none'} cfg.authors
+ * @param {string} [cfg.author1]  First (or only) author's last name, or the corporate author
+ * @param {string} [cfg.author2]  Second author's last name (only used when authors === 'two')
+ * @param {string} [cfg.title]    Title of the work (only used when authors === 'none')
+ * @param {'page'|'time'|'par'|'none'} [cfg.locatorType]
+ * @param {string} [cfg.locator]
+ * @returns {{ parenthetical: string, narrative: string, name: string, locator: string, complete: boolean }}
+ */
+export function buildMlaInTextCitation(cfg = {}) {
+  const kind = ['one', 'two', 'three', 'corporate', 'none'].includes(cfg.authors) ? cfg.authors : 'one';
+  const a1 = String(cfg.author1 ?? '').trim();
+  const a2 = String(cfg.author2 ?? '').trim();
+  const title = String(cfg.title ?? '').trim();
+  const locType = ['page', 'time', 'par', 'none'].includes(cfg.locatorType) ? cfg.locatorType : 'page';
+  let rawLoc = String(cfg.locator ?? '').trim();
+  // Normalize typed hyphens between digits into an en dash (142-145 -> 142–145).
+  rawLoc = rawLoc.replace(/(\d)\s*[-–—]\s*(\d)/g, '$1–$2');
+
+  let name = '';
+  if (kind === 'one') name = a1;
+  else if (kind === 'two') name = a2 ? `${a1} and ${a2}` : a1;
+  else if (kind === 'three') name = a1 ? `${a1} et al.` : '';
+  else if (kind === 'corporate') name = a1;
+  else if (kind === 'none') name = title ? `"${title}"` : '';
+
+  let locator = '';
+  if (rawLoc && locType === 'page') locator = rawLoc;
+  else if (rawLoc && locType === 'time') locator = rawLoc;
+  else if (rawLoc && locType === 'par') {
+    const digits = rawLoc.replace(/^(par|para)\.?\s*/i, '');
+    locator = digits ? `par. ${digits}` : '';
+  }
+
+  const complete = Boolean(name);
+  if (!complete) return { parenthetical: '', narrative: '', name: '', locator, complete: false };
+
+  const parenthetical = locator ? `(${name} ${locator})` : `(${name})`;
+  const plural = kind === 'three' || (kind === 'two' && Boolean(a2));
+  const verb = plural ? 'explain' : 'explains';
+  const narrative = locator ? `${name} ${verb} that … (${locator}).` : `${name} ${verb} that …`;
+  return { parenthetical, narrative, name, locator, complete: true };
+}
