@@ -14,8 +14,11 @@ import {
   splitManuscriptParagraphs,
   downloadDocx,
   downloadMlaPaperDocx,
+  downloadApaPaperDocx,
   extractPrimarySurname,
-  formatMlaDate
+  formatMlaDate,
+  formatApaDate,
+  formatApaRunningHead
 } from './docx-io.js';
 import {
   AI_PROVIDERS,
@@ -2286,6 +2289,449 @@ function initSk8MlaFormatTool(mainEl) {
 }
 
 /* ==========================================================================
+   SK-9: APA 7th Edition Title Page, Levels 1-5 Headings, Running Header & Google Docs Template
+   ========================================================================== */
+function initSk9ApaFormatTool(mainEl) {
+  const preset = mainEl.getAttribute('data-source-preset');
+  const fontCssMap = {
+    'Times New Roman': '"Times New Roman", Times, serif',
+    Calibri: 'Calibri, "Segoe UI", Arial, sans-serif',
+    Arial: 'Arial, Helvetica, sans-serif',
+    Georgia: 'Georgia, serif'
+  };
+  const fontLabelMap = {
+    'Times New Roman': 'Times New Roman 12pt',
+    Calibri: 'Calibri 11pt',
+    Arial: 'Arial 11pt',
+    Georgia: 'Georgia 11pt'
+  };
+
+  if (preset === 'apa_title_page_builder') {
+    let paperType = 'student';
+    const titleEl = document.getElementById('cc-apa-tp-title');
+    const authorEl = document.getElementById('cc-apa-tp-author');
+    const affilEl = document.getElementById('cc-apa-tp-affil');
+    const courseEl = document.getElementById('cc-apa-tp-course');
+    const instEl = document.getElementById('cc-apa-tp-instructor');
+    const dateEl = document.getElementById('cc-apa-tp-date');
+    const fontEl = document.getElementById('cc-apa-tp-font');
+    const rhEl = document.getElementById('cc-apa-tp-rh');
+    const noteEl = document.getElementById('cc-apa-tp-note');
+    const studentWrap = document.getElementById('cc-apa-tp-student-fields');
+    const proWrap = document.getElementById('cc-apa-tp-pro-fields');
+    const annotEl = document.getElementById('cc-apa-tp-annot');
+    const sheetEl = document.getElementById('cc-apa-tp-sheet');
+    const specEl = document.getElementById('cc-apa-tp-spec');
+    const prevRhEl = document.getElementById('cc-apa-tp-prev-rh');
+    const prevTitleEl = document.getElementById('cc-apa-tp-prev-title');
+    const prevMetaEl = document.getElementById('cc-apa-tp-prev-meta');
+    const prevNoteWrap = document.getElementById('cc-apa-tp-prev-note-wrap');
+    const prevNoteEl = document.getElementById('cc-apa-tp-prev-note');
+    const dlBtn = document.getElementById('cc-apa-tp-dl');
+    const copyBtn = document.getElementById('cc-apa-tp-copy');
+
+    const sync = () => {
+      const ttl = titleEl?.value.trim() || 'Sleep Regularity and Study Retention Among First-Year College Students';
+      const author = authorEl?.value.trim() || 'Maya Lin';
+      const affil = affilEl?.value.trim() || 'Department of Psychology, State University';
+      const crs = courseEl?.value.trim() || 'PSY 201: Research Methods in Psychology';
+      const inst = instEl?.value.trim() || 'Dr. Elena Brooks';
+      const dt = formatApaDate(dateEl?.value || '2026-12-28') || 'December 28, 2026';
+      const font = fontEl?.value || 'Times New Roman';
+      const rh = formatApaRunningHead(rhEl?.value || ttl, 50);
+      const note = noteEl?.value.trim() || '';
+
+      if (studentWrap) studentWrap.hidden = paperType !== 'student';
+      if (proWrap) proWrap.hidden = paperType !== 'professional';
+      if (prevRhEl) {
+        prevRhEl.hidden = paperType !== 'professional';
+        prevRhEl.textContent = rh;
+      }
+      if (specEl) {
+        specEl.textContent = `${paperType === 'professional' ? 'Professional Paper' : 'Student Paper'} · ${fontLabelMap[font] || 'Times New Roman 12pt'} · US Letter`;
+      }
+      if (sheetEl) sheetEl.style.fontFamily = fontCssMap[font] || fontCssMap['Times New Roman'];
+      if (prevTitleEl) prevTitleEl.textContent = ttl;
+      if (prevMetaEl) {
+        const lines = paperType === 'student' ? [author, affil, crs, inst, dt] : [author, affil];
+        prevMetaEl.innerHTML = lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+      }
+      if (prevNoteWrap && prevNoteEl) {
+        prevNoteWrap.hidden = paperType !== 'professional' || !note;
+        prevNoteEl.textContent = note;
+      }
+    };
+
+    document.querySelectorAll('[data-apa-tp-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        paperType = btn.getAttribute('data-apa-tp-type') === 'professional' ? 'professional' : 'student';
+        document.querySelectorAll('[data-apa-tp-type]').forEach((b) => {
+          const active = b.getAttribute('data-apa-tp-type') === paperType;
+          b.className = `cc-btn ${active ? 'cc-btn--primary' : 'cc-btn--secondary'} cc-btn--compact`;
+        });
+        sync();
+      });
+    });
+
+    annotEl?.addEventListener('change', () => {
+      sheetEl?.classList.toggle('cc-show-annot', Boolean(annotEl.checked));
+    });
+
+    [titleEl, authorEl, affilEl, courseEl, instEl, dateEl, fontEl, rhEl, noteEl].forEach((el) => {
+      el?.addEventListener('input', sync);
+      el?.addEventListener('change', sync);
+    });
+
+    dlBtn?.addEventListener('click', () => {
+      downloadApaPaperDocx({
+        paperType,
+        paperTitle: titleEl?.value,
+        authorName: authorEl?.value,
+        affiliation: affilEl?.value,
+        courseName: courseEl?.value,
+        instructorName: instEl?.value,
+        dateText: dateEl?.value,
+        runningHead: rhEl?.value || titleEl?.value,
+        authorNote: noteEl?.value,
+        fontFamily: fontEl?.value || 'Times New Roman',
+        includeTitlePage: true,
+        includeReferences: true,
+        filename: `APA-7-Title-Page-${paperType}-CitationCheckup.docx`
+      });
+      trackToolEvent('cc_docx_export', { style: 'apa7', source: `apa_title_page_${paperType}` });
+      showToast('Downloaded APA 7th edition title page template (.docx).');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const ttl = titleEl?.value.trim() || 'Paper Title';
+      const author = authorEl?.value.trim() || 'Maya Lin';
+      const affil = affilEl?.value.trim() || 'Department of Psychology, State University';
+      const lines =
+        paperType === 'student'
+          ? [ttl, '', author, affil, courseEl?.value.trim() || '', instEl?.value.trim() || '', formatApaDate(dateEl?.value || '2026-12-28')]
+          : [formatApaRunningHead(rhEl?.value || ttl, 50), '', ttl, '', author, affil, '', 'Author Note', noteEl?.value.trim() || ''];
+      try {
+        await navigator.clipboard.writeText(lines.filter((v, i) => v !== '' || i === 1).join('\n'));
+        showToast('Copied APA 7 title page block.');
+      } catch {
+        showToast('Select and copy the title block from the preview card.');
+      }
+    });
+
+    sync();
+    return;
+  }
+
+  if (preset === 'apa_heading_builder') {
+    const l1El = document.getElementById('cc-apa-h-l1');
+    const l2El = document.getElementById('cc-apa-h-l2');
+    const l3El = document.getElementById('cc-apa-h-l3');
+    const l4El = document.getElementById('cc-apa-h-l4');
+    const l5El = document.getElementById('cc-apa-h-l5');
+    const fontEl = document.getElementById('cc-apa-h-font');
+    const annotEl = document.getElementById('cc-apa-h-annot');
+    const sheetEl = document.getElementById('cc-apa-h-sheet');
+    const p1 = document.getElementById('cc-apa-h-prev-l1');
+    const p2 = document.getElementById('cc-apa-h-prev-l2');
+    const p3 = document.getElementById('cc-apa-h-prev-l3');
+    const p4 = document.getElementById('cc-apa-h-prev-l4');
+    const p5 = document.getElementById('cc-apa-h-prev-l5');
+    const dlBtn = document.getElementById('cc-apa-h-dl');
+    const copyBtn = document.getElementById('cc-apa-h-copy');
+
+    const ensureDot = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
+
+    const sync = () => {
+      const v1 = l1El?.value.trim() || 'Method';
+      const v2 = l2El?.value.trim() || 'Participants and Setting';
+      const v3 = l3El?.value.trim() || 'Sampling Criteria';
+      const v4 = ensureDot(l4El?.value.trim() || 'Inclusion Thresholds.');
+      const v5 = ensureDot(l5El?.value.trim() || 'Campus Commuter Subgroup.');
+      const font = fontEl?.value || 'Times New Roman';
+
+      if (sheetEl) sheetEl.style.fontFamily = fontCssMap[font] || fontCssMap['Times New Roman'];
+      if (p1) p1.innerHTML = `${escapeHtml(v1)} <span class="cc-annot-badge">L1 · Centered Bold</span>`;
+      if (p2) p2.innerHTML = `${escapeHtml(v2)} <span class="cc-annot-badge">L2 · Left Bold</span>`;
+      if (p3) p3.innerHTML = `${escapeHtml(v3)} <span class="cc-annot-badge">L3 · Left Bold Italic</span>`;
+      if (p4) p4.textContent = v4;
+      if (p5) p5.textContent = v5;
+    };
+
+    annotEl?.addEventListener('change', () => {
+      sheetEl?.classList.toggle('cc-show-annot', Boolean(annotEl.checked));
+    });
+    [l1El, l2El, l3El, l4El, l5El, fontEl].forEach((el) => {
+      el?.addEventListener('input', sync);
+      el?.addEventListener('change', sync);
+    });
+    dlBtn?.addEventListener('click', () => {
+      downloadApaPaperDocx({
+        paperType: 'student',
+        fontFamily: fontEl?.value || 'Times New Roman',
+        level1: l1El?.value,
+        level2: l2El?.value,
+        level3: l3El?.value,
+        level4: l4El?.value,
+        level5: l5El?.value,
+        includeTitlePage: true,
+        includeAllHeadingLevels: true,
+        includeReferences: true,
+        filename: 'APA-7-Headings-Levels-1-5-CitationCheckup.docx'
+      });
+      trackToolEvent('cc_docx_export', { style: 'apa7', source: 'apa_heading_levels' });
+      showToast('Downloaded APA 7th edition 5-level headings template (.docx).');
+    });
+    copyBtn?.addEventListener('click', async () => {
+      const outline = [
+        `Level 1 (Centered, Bold): ${l1El?.value.trim() || 'Method'}`,
+        `Level 2 (Flush Left, Bold): ${l2El?.value.trim() || 'Participants and Setting'}`,
+        `Level 3 (Flush Left, Bold Italic): ${l3El?.value.trim() || 'Sampling Criteria'}`,
+        `Level 4 (Indented 0.5", Bold, Run-In): ${ensureDot(l4El?.value.trim() || 'Inclusion Thresholds.')}`,
+        `Level 5 (Indented 0.5", Bold Italic, Run-In): ${ensureDot(l5El?.value.trim() || 'Campus Commuter Subgroup.')}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(outline);
+        showToast('Copied APA 7 Levels 1–5 heading outline.');
+      } catch {
+        showToast('Select and copy the heading outline from the preview sheet.');
+      }
+    });
+    sync();
+    return;
+  }
+
+  if (preset === 'apa_running_header') {
+    let hdrMode = 'student';
+    const rhWrap = document.getElementById('cc-apa-hdr-rh-wrap');
+    const rhEl = document.getElementById('cc-apa-hdr-rh');
+    const countEl = document.getElementById('cc-apa-hdr-count');
+    const startEl = document.getElementById('cc-apa-hdr-start');
+    const fontEl = document.getElementById('cc-apa-hdr-font');
+    const warnEl = document.getElementById('cc-apa-hdr-warn');
+    const stripLabel = document.getElementById('cc-apa-hdr-strip-label');
+    const p1 = document.getElementById('cc-apa-hdr-p1');
+    const p2 = document.getElementById('cc-apa-hdr-p2');
+    const p3 = document.getElementById('cc-apa-hdr-p3');
+    const tabGdocs = document.getElementById('cc-apa-tab-gdocs');
+    const tabWord = document.getElementById('cc-apa-tab-word');
+    const panelGdocs = document.getElementById('cc-apa-panel-gdocs');
+    const panelWord = document.getElementById('cc-apa-panel-word');
+    const dlBtn = document.getElementById('cc-apa-hdr-dl');
+    const copyBtn = document.getElementById('cc-apa-hdr-copy');
+
+    const sync = () => {
+      const start = Math.max(1, parseInt(startEl?.value || '1', 10) || 1);
+      const rawRh = rhEl?.value || '';
+      const hasOldPrefix = /^running\s+head\s*:/i.test(rawRh.trim());
+      const cleanRaw = rawRh.trim().replace(/^running\s+head\s*:\s*/i, '').replace(/\s+/g, ' ').toUpperCase();
+      const clamped = formatApaRunningHead(rawRh, 50);
+      const font = fontEl?.value || 'Times New Roman';
+
+      if (rhWrap) rhWrap.hidden = hdrMode !== 'professional';
+      if (countEl) {
+        const len = cleanRaw.length;
+        countEl.textContent =
+          len > 50
+            ? `${len} / 50 characters — exceeds APA 7 limit (export clamps to 50 chars)`
+            : `${len} / 50 characters (APA 7 compliant)`;
+      }
+      if (warnEl) {
+        if (hdrMode === 'professional' && (hasOldPrefix || cleanRaw.length > 50)) {
+          const notes = [];
+          if (hasOldPrefix) notes.push('APA 7th edition removed the "Running head:" prefix—our export strips it automatically.');
+          if (cleanRaw.length > 50) notes.push('Shorten your running head to 50 characters or fewer (including spaces).');
+          warnEl.textContent = notes.join(' ');
+          warnEl.hidden = false;
+        } else {
+          warnEl.hidden = true;
+        }
+      }
+      if (stripLabel) {
+        stripLabel.textContent =
+          hdrMode === 'professional'
+            ? `Professional Paper · ALL-CAPS Running Head + Page # (${fontLabelMap[font] || 'Times New Roman 12pt'})`
+            : `Student Paper · Page Number Only (${fontLabelMap[font] || 'Times New Roman 12pt'})`;
+      }
+      const renderMini = (el, num) => {
+        if (!el) return;
+        el.style.fontFamily = fontCssMap[font] || fontCssMap['Times New Roman'];
+        if (hdrMode === 'professional') {
+          el.style.justifyContent = 'space-between';
+          el.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(clamped)}</span><span>${num}</span>`;
+        } else {
+          el.style.justifyContent = 'flex-end';
+          el.innerHTML = `<span>${num}</span>`;
+        }
+      };
+      renderMini(p1, start);
+      renderMini(p2, start + 1);
+      renderMini(p3, start + 2);
+    };
+
+    document.querySelectorAll('[data-apa-hdr-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hdrMode = btn.getAttribute('data-apa-hdr-mode') === 'professional' ? 'professional' : 'student';
+        document.querySelectorAll('[data-apa-hdr-mode]').forEach((b) => {
+          const active = b.getAttribute('data-apa-hdr-mode') === hdrMode;
+          b.className = `cc-btn ${active ? 'cc-btn--primary' : 'cc-btn--secondary'} cc-btn--compact`;
+        });
+        sync();
+      });
+    });
+
+    tabGdocs?.addEventListener('click', () => {
+      tabGdocs.className = 'cc-btn cc-btn--primary cc-btn--compact';
+      tabWord.className = 'cc-btn cc-btn--secondary cc-btn--compact';
+      tabGdocs.setAttribute('aria-selected', 'true');
+      tabWord.setAttribute('aria-selected', 'false');
+      panelGdocs.hidden = false;
+      panelWord.hidden = true;
+    });
+    tabWord?.addEventListener('click', () => {
+      tabWord.className = 'cc-btn cc-btn--primary cc-btn--compact';
+      tabGdocs.className = 'cc-btn cc-btn--secondary cc-btn--compact';
+      tabWord.setAttribute('aria-selected', 'true');
+      tabGdocs.setAttribute('aria-selected', 'false');
+      panelWord.hidden = false;
+      panelGdocs.hidden = true;
+    });
+
+    [rhEl, startEl, fontEl].forEach((el) => {
+      el?.addEventListener('input', sync);
+      el?.addEventListener('change', sync);
+    });
+
+    dlBtn?.addEventListener('click', () => {
+      downloadApaPaperDocx({
+        paperType: hdrMode,
+        runningHead: rhEl?.value,
+        fontFamily: fontEl?.value || 'Times New Roman',
+        includeTitlePage: true,
+        includeReferences: true,
+        filename: `APA-7-Auto-Header-${hdrMode}-CitationCheckup.docx`
+      });
+      trackToolEvent('cc_docx_export', { style: 'apa7', source: `apa_header_${hdrMode}` });
+      showToast('Downloaded APA 7 .docx with dynamic OpenXML PAGE header.');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const start = Math.max(1, parseInt(startEl?.value || '1', 10) || 1);
+      const txt = hdrMode === 'professional' ? `${formatApaRunningHead(rhEl?.value, 50)}\t${start}` : `${start}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(hdrMode === 'professional' ? 'Copied ALL-CAPS APA 7 running head.' : 'Copied page number label.');
+      } catch {
+        showToast('Select and copy the header text from the preview strip.');
+      }
+    });
+    sync();
+    return;
+  }
+
+  if (preset === 'apa_google_docs_template') {
+    let paperType = 'student';
+    const titleEl = document.getElementById('cc-apa-gd-title');
+    const authorEl = document.getElementById('cc-apa-gd-author');
+    const affilEl = document.getElementById('cc-apa-gd-affil');
+    const courseEl = document.getElementById('cc-apa-gd-course');
+    const instEl = document.getElementById('cc-apa-gd-instructor');
+    const dateEl = document.getElementById('cc-apa-gd-date');
+    const fontEl = document.getElementById('cc-apa-gd-font');
+    const optTp = document.getElementById('cc-apa-gd-opt-tp');
+    const optSec = document.getElementById('cc-apa-gd-opt-sec');
+    const optRef = document.getElementById('cc-apa-gd-opt-ref');
+    const specEl = document.getElementById('cc-apa-gd-spec');
+    const prevEl = document.getElementById('cc-apa-gd-preview');
+    const hdrEl = document.getElementById('cc-apa-gd-prev-hdr');
+    const ttlEl = document.getElementById('cc-apa-gd-prev-title');
+    const metaEl = document.getElementById('cc-apa-gd-prev-meta');
+    const dlBtn = document.getElementById('cc-apa-gd-dl');
+    const copyBtn = document.getElementById('cc-apa-gd-copy');
+
+    const sync = () => {
+      const ttl = titleEl?.value.trim() || 'Sleep Regularity and Study Retention Among First-Year College Students';
+      const author = authorEl?.value.trim() || 'Maya Lin';
+      const affil = affilEl?.value.trim() || 'Department of Psychology, State University';
+      const crs = courseEl?.value.trim() || 'PSY 201: Research Methods';
+      const inst = instEl?.value.trim() || 'Dr. Elena Brooks';
+      const dt = formatApaDate(dateEl?.value || '2026-12-28') || 'December 28, 2026';
+      const font = fontEl?.value || 'Times New Roman';
+
+      if (specEl) specEl.textContent = `${fontLabelMap[font] || 'Times New Roman 12pt'} · US Letter · Dynamic Header`;
+      if (prevEl) prevEl.style.fontFamily = fontCssMap[font] || fontCssMap['Times New Roman'];
+      if (hdrEl) {
+        if (paperType === 'professional') {
+          hdrEl.style.justifyContent = 'space-between';
+          hdrEl.innerHTML = `<span>${escapeHtml(formatApaRunningHead(ttl, 50))}</span><span>1</span>`;
+        } else {
+          hdrEl.style.justifyContent = 'flex-end';
+          hdrEl.textContent = '1';
+        }
+      }
+      if (ttlEl) ttlEl.textContent = ttl;
+      if (metaEl) {
+        const lines = paperType === 'student' ? [author, affil, crs, inst, dt] : [author, affil];
+        metaEl.innerHTML = lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+      }
+    };
+
+    document.querySelectorAll('[data-apa-gd-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        paperType = btn.getAttribute('data-apa-gd-type') === 'professional' ? 'professional' : 'student';
+        document.querySelectorAll('[data-apa-gd-type]').forEach((b) => {
+          const active = b.getAttribute('data-apa-gd-type') === paperType;
+          b.className = `cc-btn ${active ? 'cc-btn--primary' : 'cc-btn--secondary'} cc-btn--compact`;
+        });
+        sync();
+      });
+    });
+
+    [titleEl, authorEl, affilEl, courseEl, instEl, dateEl, fontEl, optTp, optSec, optRef].forEach((el) => {
+      el?.addEventListener('input', sync);
+      el?.addEventListener('change', sync);
+    });
+
+    dlBtn?.addEventListener('click', () => {
+      downloadApaPaperDocx({
+        paperType,
+        paperTitle: titleEl?.value,
+        authorName: authorEl?.value,
+        affiliation: affilEl?.value,
+        courseName: courseEl?.value,
+        instructorName: instEl?.value,
+        dateText: dateEl?.value,
+        fontFamily: fontEl?.value || 'Times New Roman',
+        includeTitlePage: optTp?.checked !== false,
+        includeAllHeadingLevels: Boolean(optSec?.checked),
+        includeReferences: optRef?.checked !== false,
+        filename: 'APA-7-Google-Docs-Template-CitationCheckup.docx'
+      });
+      trackToolEvent('cc_docx_export', { style: 'apa7', source: 'apa_google_docs_template' });
+      showToast('Downloaded Google Docs–ready APA 7 .docx template.');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const lines = [
+        titleEl?.value.trim() || 'Paper Title',
+        '',
+        authorEl?.value.trim() || 'Maya Lin',
+        affilEl?.value.trim() || 'Department of Psychology, State University',
+        courseEl?.value.trim() || 'PSY 201: Research Methods',
+        instEl?.value.trim() || 'Dr. Elena Brooks',
+        formatApaDate(dateEl?.value || '2026-12-28') || 'December 28, 2026'
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('Copied APA 7 title block.');
+      } catch {
+        showToast('Select and copy the title block from the preview card.');
+      }
+    });
+    sync();
+  }
+}
+
+/* ==========================================================================
    Bootstrap All Active Page Modules
    ========================================================================== */
 function bootstrapApp() {
@@ -2302,6 +2748,7 @@ function bootstrapApp() {
   else if (skeleton === 'SK-5') initSk5Batch(mainEl);
   else if (skeleton === 'SK-7') initSk7TemplateHub();
   else if (skeleton === 'SK-8') initSk8MlaFormatTool(mainEl);
+  else if (skeleton === 'SK-9') initSk9ApaFormatTool(mainEl);
 }
 
 if (typeof document !== 'undefined') {

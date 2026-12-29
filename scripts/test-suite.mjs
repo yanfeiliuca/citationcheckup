@@ -11,10 +11,13 @@ import { fileURLToPath } from 'node:url';
 import {
   buildDocxBytes,
   buildMlaPaperDocxBytes,
+  buildApaPaperDocxBytes,
   createStoredZip,
   extractDocumentXmlFromZip,
   extractZipEntryText,
   formatMlaDate,
+  formatApaDate,
+  formatApaRunningHead,
   readDocxBuffer
 } from '../src/client/docx-io.js';
 import {
@@ -116,6 +119,51 @@ await runTest('docx-io: buildMlaPaperDocxBytes generates 6-file OOXML with word/
   });
   const docSuppressed = await extractZipEntryText(bytesSuppressed, 'word/document.xml');
   assert.ok(docSuppressed.xml.includes('<w:titlePg/>'), 'Expected <w:titlePg/> when suppressFirstPageHeader=true');
+});
+
+await runTest('docx-io: buildApaPaperDocxBytes generates 6-file APA 7 OOXML (Student page-only, Pro ALL-CAPS running head <=50, Levels 1–5)', async () => {
+  assert.equal(formatApaDate('2026-12-28'), 'December 28, 2026');
+  assert.equal(formatApaRunningHead('Running head: Sleep Regularity and Study Retention'), 'SLEEP REGULARITY AND STUDY RETENTION');
+  assert.ok(formatApaRunningHead('A'.repeat(80), 50).length <= 50, 'Running head must clamp to <=50 chars');
+
+  const studentBytes = buildApaPaperDocxBytes({
+    paperType: 'student',
+    paperTitle: 'Sleep Regularity and Study Retention',
+    authorName: 'Maya Lin',
+    affiliation: 'Department of Psychology, State University',
+    courseName: 'PSY 201: Research Methods',
+    instructorName: 'Dr. Elena Brooks',
+    dateText: '2026-12-28',
+    fontFamily: 'Times New Roman',
+    includeTitlePage: true,
+    includeAllHeadingLevels: true,
+    includeReferences: true
+  });
+  const docStu = await extractZipEntryText(studentBytes, 'word/document.xml');
+  const hdrStu = await extractZipEntryText(studentBytes, 'word/header1.xml');
+  assert.equal(docStu.entryNames.length, 6, `Expected 6 OOXML files, found ${docStu.entryNames.length}`);
+  assert.ok(hdrStu.xml.includes(' PAGE '), 'Missing dynamic PAGE field in APA student header1.xml');
+  assert.ok(!hdrStu.xml.includes('SLEEP REGULARITY'), 'Student APA 7 header must NOT contain running head text');
+  assert.ok(docStu.xml.includes('December 28, 2026'), 'Missing APA 7 US date format');
+  assert.ok(docStu.xml.includes('Inclusion Thresholds.'), 'Missing Level 4 inline run-in heading');
+  assert.ok(docStu.xml.includes('Campus Commuter Subgroup.'), 'Missing Level 5 inline bold-italic run-in heading');
+  assert.ok(docStu.xml.includes('w:hanging="720"'), 'Missing 0.5" hanging indent on References');
+
+  const proBytes = buildApaPaperDocxBytes({
+    paperType: 'professional',
+    paperTitle: 'Sleep Regularity and Study Retention',
+    runningHead: 'Running head: Sleep Regularity and Study Retention',
+    fontFamily: 'Calibri',
+    includeTitlePage: true,
+    includeReferences: true
+  });
+  const docPro = await extractZipEntryText(proBytes, 'word/document.xml');
+  const hdrPro = await extractZipEntryText(proBytes, 'word/header1.xml');
+  assert.ok(hdrPro.xml.includes('SLEEP REGULARITY AND STUDY RETENTION'), 'Expected ALL-CAPS running head in Pro header1.xml');
+  assert.ok(!/running\s+head:/i.test(hdrPro.xml), 'Obsolete APA 6 "Running head:" prefix must be stripped');
+  assert.ok(hdrPro.xml.includes('w:pos="9360"'), 'Missing right-aligned tab stop for professional running head');
+  assert.ok(docPro.xml.includes('w:sz w:val="22"'), 'Expected 11pt (w:val="22") for Calibri APA 7 font');
+  assert.ok(docPro.xml.includes('Author Note'), 'Expected Author Note section on Professional title page');
 });
 
 await runTest('docx-io: readDocxBuffer skips word/media/* in O(1) and preserves paragraphs + italics losslessly', async () => {
@@ -421,7 +469,7 @@ await runTest('dist/: all 28 routes + 404 pass <h1> count=1, JSON-LD parse, inte
 await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-contract.md', () => {
   const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 30, `sitemap.xml must contain strictly 30 URLs, got ${locs.length}`);
+  assert.equal(locs.length, 34, `sitemap.xml must contain strictly 34 URLs, got ${locs.length}`);
   for (const excluded of ['/privacy', '/terms', '/cookies', '/404']) {
     assert.ok(!locs.some((u) => u.endsWith(excluded)), `sitemap.xml must NOT include ${excluded}`);
   }
@@ -430,7 +478,7 @@ await runTest('dist/sitemap.xml, robots.txt, _redirects, _headers match route-co
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'));
-  assert.equal(redirects.length, 17, `Expected 17 308 redirect rules in _redirects, got ${redirects.length}`);
+  assert.equal(redirects.length, 21, `Expected 21 308 redirect rules in _redirects, got ${redirects.length}`);
   for (const line of redirects) {
     assert.ok(/\s308$/.test(line), `Redirect rule must end with 308: ${line}`);
   }
@@ -527,12 +575,16 @@ await runTest('P0 Compliance Gate (04-compliance/prohibited-claims.md §5.2): 0 
   assert.equal(hits.length, 0, `Prohibited compliance strings detected: ${JSON.stringify(hits)}`);
 });
 
-await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 4 new MLA 9 standalone tool pages', () => {
+await runTest('SEO Keyword Density Gate (1.0%–3.0% strict) across 8 MLA 9 & APA 7 standalone tool pages', () => {
   const densityTargets = [
     { path: '/mla-format-heading', keyword: 'mla format heading' },
     { path: '/mla-format-header', keyword: 'mla format header' },
     { path: '/mla-format-heading-example', keyword: 'mla format heading example' },
-    { path: '/mla-format-template-google-docs', keyword: 'mla format template google docs' }
+    { path: '/mla-format-template-google-docs', keyword: 'mla format template google docs' },
+    { path: '/apa-title-page-template', keyword: 'apa title page template' },
+    { path: '/apa-format-heading', keyword: 'apa format heading' },
+    { path: '/apa-format-header', keyword: 'apa format header' },
+    { path: '/apa-format-template-google-docs', keyword: 'apa format template google docs' }
   ];
 
   const decodeEntities = (s) =>

@@ -951,3 +951,379 @@ export function downloadMlaPaperDocx(config = {}) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   return bytes;
 }
+
+/* ==========================================================================
+   APA 7th Edition Paper, Title Page, 5-Level Headings & Header OOXML Exporter
+   ========================================================================== */
+const APA_MONTH_FULL = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+];
+
+/**
+ * Formats a YYYY-MM-DD string, Date object, or freeform date into APA 7 US style (e.g. `December 28, 2026`).
+ */
+export function formatApaDate(input) {
+  if (!input) return '';
+  if (input instanceof Date && !Number.isNaN(input.getTime())) {
+    return `${APA_MONTH_FULL[input.getUTCMonth()]} ${input.getUTCDate()}, ${input.getUTCFullYear()}`;
+  }
+  const str = String(input).trim();
+  const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1], 10);
+    const month = parseInt(isoMatch[2], 10);
+    const day = parseInt(isoMatch[3], 10);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${APA_MONTH_FULL[month - 1]} ${day}, ${year}`;
+    }
+  }
+  const parsed = new Date(str);
+  if (!Number.isNaN(parsed.getTime()) && /\d{4}/.test(str)) {
+    return `${APA_MONTH_FULL[parsed.getMonth()]} ${parsed.getDate()}, ${parsed.getFullYear()}`;
+  }
+  return str;
+}
+
+/**
+ * Normalizes an APA 7th Edition professional running head:
+ * strips obsolete APA 6 "Running head:" prefix, uppercases, and clamps to <= 50 characters.
+ */
+export function formatApaRunningHead(raw, maxLen = 50) {
+  const cleaned = String(raw ?? '')
+    .trim()
+    .replace(/^running\s+head\s*:\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+  if (!cleaned) return 'SHORTENED PAPER TITLE';
+  return cleaned.length > maxLen ? cleaned.slice(0, maxLen).trim() : cleaned;
+}
+
+const APA_APPROVED_FONTS = {
+  'Times New Roman': { family: 'Times New Roman', szHalfPt: '24', ptLabel: '12pt' },
+  Calibri: { family: 'Calibri', szHalfPt: '22', ptLabel: '11pt' },
+  Arial: { family: 'Arial', szHalfPt: '22', ptLabel: '11pt' },
+  Georgia: { family: 'Georgia', szHalfPt: '22', ptLabel: '11pt' }
+};
+
+const DEFAULT_APA_REFERENCES = [
+  'Kowalski, T. R., & Mensah, D. A. (2025). Sleep regularity and exam recall among commuter undergraduates. *Journal of Campus Learning Research*, *19*(2), 142–158. https://doi.org/10.5555/jclr.2025.1902',
+  'OpenAI. (2026, February 10). *ChatGPT* (GPT-4o) [Generative AI chat]. https://chatgpt.com'
+];
+
+function buildApaPaperOoxmlFiles(config = {}) {
+  const paperType = config.paperType === 'professional' ? 'professional' : 'student';
+  const paperTitle = String(config.paperTitle ?? '').trim() || 'Sleep Regularity and Study Retention Among First-Year College Students';
+  const authorName = String(config.authorName ?? '').trim() || 'Maya Lin';
+  const affiliation = String(config.affiliation ?? '').trim() || 'Department of Psychology, State University';
+  const courseName = String(config.courseName ?? '').trim() || 'PSY 201: Research Methods in Psychology';
+  const instructorName = String(config.instructorName ?? '').trim() || 'Dr. Elena Brooks';
+  const dateText = formatApaDate(config.dateText || '2026-12-28') || 'December 28, 2026';
+  const authorNote = String(config.authorNote ?? '').trim() || 'Correspondence concerning this manuscript should be addressed to Maya Lin, Department of Psychology, State University.';
+  const runningHead = formatApaRunningHead(config.runningHead || paperTitle, 50);
+  const fontSpec = APA_APPROVED_FONTS[config.fontFamily] || APA_APPROVED_FONTS['Times New Roman'];
+  const suppressFirstPageHeader = Boolean(config.suppressFirstPageHeader);
+  const includeTitlePage = config.includeTitlePage !== false;
+  const includeBodyParagraph = config.includeBodyParagraph !== false;
+  const includeAllHeadingLevels = Boolean(config.includeAllHeadingLevels);
+  const includeReferences = config.includeReferences !== false;
+  const headings = {
+    level1: String(config.level1 ?? '').trim() || 'Method',
+    level2: String(config.level2 ?? '').trim() || 'Participants and Setting',
+    level3: String(config.level3 ?? '').trim() || 'Sampling Criteria',
+    level4: String(config.level4 ?? '').trim() || 'Inclusion Thresholds.',
+    level5: String(config.level5 ?? '').trim() || 'Campus Commuter Subgroup.'
+  };
+  const ensurePeriod = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
+  const bodyParagraph = String(config.bodyParagraph ?? '').trim() ||
+    'Replace this opening paragraph with your introduction. APA 7th edition does not use an "Introduction" heading—repeat your bold, centered paper title at the top of page 2 and begin your first paragraph immediately below with a 0.5-inch first-line indent.';
+  const referencesEntries = Array.isArray(config.referencesEntries) && config.referencesEntries.length > 0
+    ? config.referencesEntries
+    : DEFAULT_APA_REFERENCES;
+
+  const rPrRun = (extra = '') => `<w:rPr>
+          <w:rFonts w:ascii="${escapeXml(fontSpec.family)}" w:hAnsi="${escapeXml(fontSpec.family)}" w:cs="${escapeXml(fontSpec.family)}"/>
+          ${extra}
+          <w:sz w:val="${fontSpec.szHalfPt}"/>
+          <w:szCs w:val="${fontSpec.szHalfPt}"/>
+        </w:rPr>`;
+
+  const plainParagraph = (text, { align = 'left', firstLine = false, bold = false, italic = false } = {}) => `    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+        ${firstLine ? '<w:ind w:firstLine="720"/>' : ''}
+        <w:jc w:val="${align}"/>
+      </w:pPr>
+      <w:r>
+        ${rPrRun(`${bold ? '<w:b/>' : ''}${italic ? '<w:i/>' : ''}`)}
+        <w:t xml:space="preserve">${escapeXml(text)}</w:t>
+      </w:r>
+    </w:p>`;
+
+  const emptyLine = () => `    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      </w:pPr>
+    </w:p>`;
+
+  const inlineRunInParagraph = (leadHeading, bodyText, { italic = false } = {}) => `    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+        <w:ind w:firstLine="720"/>
+        <w:jc w:val="left"/>
+      </w:pPr>
+      <w:r>
+        ${rPrRun(`<w:b/>${italic ? '<w:i/>' : ''}`)}
+        <w:t xml:space="preserve">${escapeXml(ensurePeriod(leadHeading))} </w:t>
+      </w:r>
+      <w:r>
+        ${rPrRun()}
+        <w:t xml:space="preserve">${escapeXml(bodyText)}</w:t>
+      </w:r>
+    </w:p>`;
+
+  const pageBreakParagraph = () => `    <w:p>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      </w:pPr>
+      <w:r><w:br w:type="page"/></w:r>
+    </w:p>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+</Relationships>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="${escapeXml(fontSpec.family)}" w:hAnsi="${escapeXml(fontSpec.family)}" w:cs="${escapeXml(fontSpec.family)}"/>
+        <w:sz w:val="${fontSpec.szHalfPt}"/>
+        <w:szCs w:val="${fontSpec.szHalfPt}"/>
+        <w:lang w:val="en-US"/>
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:qFormat/>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BibliographyEntry">
+    <w:name w:val="Bibliography Entry"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+      <w:ind w:left="720" w:hanging="720"/>
+      <w:jc w:val="left"/>
+    </w:pPr>
+  </w:style>
+</w:styles>`;
+
+  const pageFieldRuns = `    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="begin"/>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:instrText xml:space="preserve"> PAGE </w:instrText>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="separate"/>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:t>1</w:t>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:fldChar w:fldCharType="end"/>
+    </w:r>`;
+
+  const headerXml = paperType === 'professional'
+    ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr>
+      <w:tabs>
+        <w:tab w:val="right" w:pos="9360"/>
+      </w:tabs>
+      <w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>
+      <w:jc w:val="left"/>
+    </w:pPr>
+    <w:r>
+      ${rPrRun()}
+      <w:t xml:space="preserve">${escapeXml(runningHead)}</w:t>
+    </w:r>
+    <w:r>
+      ${rPrRun()}
+      <w:tab/>
+    </w:r>
+${pageFieldRuns}
+  </w:p>
+</w:hdr>`
+    : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr>
+      <w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>
+      <w:jc w:val="right"/>
+    </w:pPr>
+${pageFieldRuns}
+  </w:p>
+</w:hdr>`;
+
+  const bodyBlocks = [];
+
+  if (includeTitlePage) {
+    bodyBlocks.push(emptyLine(), emptyLine(), emptyLine());
+    bodyBlocks.push(plainParagraph(paperTitle, { align: 'center', bold: true }));
+    bodyBlocks.push(emptyLine());
+    bodyBlocks.push(plainParagraph(authorName, { align: 'center' }));
+    bodyBlocks.push(plainParagraph(affiliation, { align: 'center' }));
+    if (paperType === 'student') {
+      bodyBlocks.push(plainParagraph(courseName, { align: 'center' }));
+      bodyBlocks.push(plainParagraph(instructorName, { align: 'center' }));
+      bodyBlocks.push(plainParagraph(dateText, { align: 'center' }));
+    } else {
+      bodyBlocks.push(emptyLine(), emptyLine(), emptyLine(), emptyLine());
+      bodyBlocks.push(plainParagraph('Author Note', { align: 'center', bold: true }));
+      bodyBlocks.push(plainParagraph(authorNote, { firstLine: true }));
+    }
+    bodyBlocks.push(pageBreakParagraph());
+  }
+
+  // Page 2 repeats bold centered paper title per APA 7th Edition
+  bodyBlocks.push(plainParagraph(paperTitle, { align: 'center', bold: true }));
+  if (includeBodyParagraph) {
+    bodyBlocks.push(plainParagraph(bodyParagraph, { firstLine: true }));
+  }
+
+  if (includeAllHeadingLevels) {
+    bodyBlocks.push(
+      plainParagraph(headings.level1, { align: 'center', bold: true }),
+      plainParagraph('Level 1 headings are centered, bold, and written in title case. Body text starts on the next line as a standard 0.5-inch indented paragraph.', { firstLine: true }),
+      plainParagraph(headings.level2, { align: 'left', bold: true }),
+      plainParagraph('Level 2 headings sit flush left, bold, and in title case to subdivide major sections cleanly.', { firstLine: true }),
+      plainParagraph(headings.level3, { align: 'left', bold: true, italic: true }),
+      plainParagraph('Level 3 headings sit flush left, bold italic, and in title case with body text beginning on the next line.', { firstLine: true }),
+      inlineRunInParagraph(
+        headings.level4,
+        'Level 4 headings are indented 0.5 inches, bold, in title case, end with a period, and run directly into the opening paragraph on the same line.',
+        { italic: false }
+      ),
+      inlineRunInParagraph(
+        headings.level5,
+        'Level 5 headings are indented 0.5 inches, bold italic, in title case, end with a period, and continue with normal text on the same line.',
+        { italic: true }
+      )
+    );
+  }
+
+  if (includeReferences) {
+    bodyBlocks.push(pageBreakParagraph());
+    bodyBlocks.push(plainParagraph('References', { align: 'center', bold: true }));
+    for (const entry of referencesEntries) {
+      const runs = parseCitationRuns(entry);
+      const runsXml = runs
+        .map(
+          (run) => `      <w:r>
+        ${rPrRun(run.italic ? '<w:i/>' : '')}
+        <w:t xml:space="preserve">${escapeXml(run.text)}</w:t>
+      </w:r>`
+        )
+        .join('\n');
+      bodyBlocks.push(`    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="BibliographyEntry"/>
+        <w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>
+        <w:ind w:left="720" w:hanging="720"/>
+        <w:jc w:val="left"/>
+      </w:pPr>
+${runsXml}
+    </w:p>`);
+    }
+  }
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+${bodyBlocks.join('\n')}
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rId2"/>
+      ${suppressFirstPageHeader ? '<w:titlePg/>' : ''}
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+  return [
+    { name: '[Content_Types].xml', content: contentTypesXml },
+    { name: '_rels/.rels', content: rootRelsXml },
+    { name: 'word/_rels/document.xml.rels', content: docRelsXml },
+    { name: 'word/styles.xml', content: stylesXml },
+    { name: 'word/header1.xml', content: headerXml },
+    { name: 'word/document.xml', content: documentXml }
+  ];
+}
+
+/**
+ * Generates a compliant 6-file OOXML .docx APA 7th Edition starter paper with dynamic `word/header1.xml` PAGE field.
+ */
+export function buildApaPaperDocxBytes(config = {}) {
+  return createStoredZip(buildApaPaperOoxmlFiles(config));
+}
+
+/**
+ * Triggers a browser download of a custom APA 7th Edition starter .docx document.
+ */
+export function downloadApaPaperDocx(config = {}) {
+  if (typeof document === 'undefined') return null;
+  const filename = config.filename || 'APA-7-Paper-Template-CitationCheckup.docx';
+  const bytes = buildApaPaperDocxBytes(config);
+  const blob = new Blob([bytes], {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return bytes;
+}

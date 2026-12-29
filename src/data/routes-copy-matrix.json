@@ -9,8 +9,8 @@
   "targetMarket": "US / English",
   "commercialPhase1": "Plan A — 100% Free Cold Start (Zero Ads, No Login, No Paywall, $0.0000 Variable Cost)",
   "routeCounts": {
-    "totalCanonicalRoutes": 33,
-    "indexFollowRoutes": 30,
+    "totalCanonicalRoutes": 37,
+    "indexFollowRoutes": 34,
     "noindexLegalRoutes": 3
   },
   "globalUi": {
@@ -154,6 +154,22 @@
           {
             "label": "MLA Format Template (Google Docs & Word)",
             "path": "/mla-format-template-google-docs"
+          },
+          {
+            "label": "APA Title Page Template Builder",
+            "path": "/apa-title-page-template"
+          },
+          {
+            "label": "APA Format Heading Builder (Levels 1–5)",
+            "path": "/apa-format-heading"
+          },
+          {
+            "label": "APA Format Header (Running Head)",
+            "path": "/apa-format-header"
+          },
+          {
+            "label": "APA Format Template (Google Docs & Word)",
+            "path": "/apa-format-template-google-docs"
           }
         ]
       },
@@ -3901,6 +3917,350 @@
         {
           "anchorText": "MLA 9 Works Cited Checker",
           "path": "/mla-citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/apa-title-page-template",
+      "canonicalUrl": "https://citationcheckup.com/apa-title-page-template",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "apa_title_page",
+      "defaultStyle": "apa7",
+      "sourcePreset": "apa_title_page_builder",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA Title Page Template (7th Ed.) — Free Student & Pro .docx | CitationCheckup",
+      "metaDescription": "Build a clean APA title page template for 7th edition student or professional papers with live US Letter preview, dynamic page numbers, and instant .docx export.",
+      "h1": "APA Title Page Template Builder (7th Edition)",
+      "heroSubtitle": "Create a properly spaced student or professional APA title page template with bold centered title, author block, top-right page number, and instant .docx download—zero login, zero ads.",
+      "primaryCta": "Download APA 7 Title Page .docx",
+      "trustBadge": "100% Browser-Local · Genuine OpenXML PAGE Field · APA 7th Ed.",
+      "quickAnswer": {
+        "heading": "What Belongs on an APA Title Page Template (7th Edition)?",
+        "summary": "An APA 7th edition student cover page starts 3–4 double-spaced lines below the top margin with a bold, centered paper title, one blank double-spaced line, then centered lines for author name, department and institution, course, instructor, and due date. Top-right page number 1 appears in the header with no running head unless you select the professional format.",
+        "box1Label": "Student Paper Cover Page (APA 7th Ed.)",
+        "box1Formula": "**Page 1 Header:** `1` (right-aligned, 0.5\" from top)<br>**Title:** Bold, Centered, Title Case (3–4 lines down)<br>**Body Lines (Centered):** Author Name · Department, University · Course Number & Name · Instructor Name · Due Date (`December 28, 2026`)",
+        "box2Label": "Professional Paper Cover Page (APA 7th Ed.)",
+        "box2Formula": "**Page 1 Header:** `SHORTENED TITLE` (ALL CAPS, ≤50 chars, left) + `1` (right)<br>**No \"Running head:\" label** (removed in APA 7th Ed.)<br>**Body Lines:** Bold Title · Author · Affiliation · **Author Note** near bottom"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Pick Student or Professional Layout",
+          "description": "Switch between the student cover layout (with course, instructor, and due date) and the professional manuscript cover (with ALL-CAPS running head and Author Note)."
+        },
+        {
+          "step": "2",
+          "title": "Preview Spacing & Approved 7th Ed. Fonts",
+          "description": "Choose Times New Roman 12pt, Calibri 11pt, Arial 11pt, or Georgia 11pt and toggle ruler badges to inspect exact double spacing, margins, and alignment before downloading."
+        },
+        {
+          "step": "3",
+          "title": "Download a Ready-to-Edit .docx Starter File",
+          "description": "Export a clean 6-file OpenXML .docx containing your cover sheet, repeated bold title on page 2, dynamic page numbering, and a 0.5-inch hanging-indent References page."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Does a 7th edition student cover page need a running head for college papers?",
+          "answer": "No. Under APA 7th edition guidelines, student papers display **only the page number (`1`)** in the top-right header. Only professional manuscripts submitted for publication include an ALL-CAPS shortened running head on the left."
+        },
+        {
+          "question": "How many blank lines go above the title on an APA 7 cover page?",
+          "answer": "Press Enter **three or four double-spaced lines** down from the top one-inch margin, center your **bold** title in Title Case, then add **one extra blank double-spaced line** before typing your name."
+        },
+        {
+          "question": "Should the paper title appear again on page 2 after the cover sheet?",
+          "answer": "Yes. APA 7th edition rules repeat the full **bold, centered paper title** on the very first line of page 2 instead of writing \"Introduction,\" followed immediately by your indented opening paragraph."
+        },
+        {
+          "question": "Can I open the downloaded .docx cover file in Google Docs as well as Word?",
+          "answer": "Yes. Upload the `.docx` via **File → Open → Upload** in Google Docs or open it directly in Microsoft Word. Margins, double spacing, bold centered cover lines, and automatic page numbers transfer intact."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "APA Format Template (Google Docs & Word)",
+          "path": "/apa-format-template-google-docs"
+        },
+        {
+          "anchorText": "APA Format Heading Builder (Levels 1–5)",
+          "path": "/apa-format-heading"
+        },
+        {
+          "anchorText": "APA Format Header (Running Head)",
+          "path": "/apa-format-header"
+        },
+        {
+          "anchorText": "APA 7 Citation & Reference Checker",
+          "path": "/apa-citation-checker"
+        },
+        {
+          "anchorText": "Free APA 7 & MLA 9 Word Templates",
+          "path": "/free-apa-mla-word-template"
+        }
+      ]
+    },
+    {
+      "path": "/apa-format-heading",
+      "canonicalUrl": "https://citationcheckup.com/apa-format-heading",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "apa_heading",
+      "defaultStyle": "apa7",
+      "sourcePreset": "apa_heading_builder",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA Format Heading Levels 1–5 Builder & Examples (7th Ed.) | CitationCheckup",
+      "metaDescription": "Format APA 7th edition Levels 1–5 headings interactively with live US Letter hierarchy preview, inline run-in rules for Levels 4–5, and instant .docx download.",
+      "h1": "APA Format Heading Builder (7th Edition Levels 1–5)",
+      "heroSubtitle": "Preview and export all five APA format heading levels with exact bold, italic, alignment, and inline run-in period rules—100% browser-local with instant .docx download.",
+      "primaryCta": "Download 5-Level APA 7 .docx",
+      "trustBadge": "100% Browser-Local · Levels 1–5 Live Hierarchy · Zero Uploads",
+      "quickAnswer": {
+        "heading": "APA 7th Edition Heading Levels 1–5 Rules at a Glance",
+        "summary": "Every APA format heading uses Title Case, double spacing, and the same font size as body text—no extra numbering or larger display fonts. Levels 1–3 stand on their own lines, while Levels 4–5 are indented 0.5 inches, end with a period, and run directly into the opening sentence.",
+        "box1Label": "Standalone Levels (Levels 1, 2 & 3)",
+        "box1Formula": "**Level 1:** Centered, **Bold**, Title Case (new indented paragraph)<br>**Level 2:** Flush Left, **Bold**, Title Case (new indented paragraph)<br>**Level 3:** Flush Left, ***Bold Italic***, Title Case (new indented paragraph)",
+        "box2Label": "Inline Run-In Levels (Levels 4 & 5)",
+        "box2Formula": "**Level 4:** Indented 0.5\", **Bold**, Title Case, **ending with a period.** Text continues on same line.<br>**Level 5:** Indented 0.5\", ***Bold Italic***, Title Case, **ending with a period.** Text continues on same line."
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Customize Your Section Titles",
+          "description": "Type your actual paper sections—such as Method, Participants, and Sampling Criteria—to preview each APA format heading in real US Letter double-spaced layout."
+        },
+        {
+          "step": "2",
+          "title": "Inspect Run-In Rules for Levels 4 & 5",
+          "description": "Toggle ruler annotations to verify that Levels 4 and 5 include a 0.5-inch first-line indent, trailing period, and inline opening text without an extra line break."
+        },
+        {
+          "step": "3",
+          "title": "Download a Pre-Styled APA 7 .docx",
+          "description": "Export a clean Word and Google Docs starter file with your custom Levels 1–5 hierarchy, cover page, dynamic page numbers, and 0.5-inch hanging-indent References page."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Should I add an \"Introduction\" label as my first APA format heading?",
+          "answer": "No. APA 7th edition rules omit an \"Introduction\" label because the opening paragraphs naturally introduce the study. Repeat your **bold, centered paper title** at the top of page 2 instead, then start your first major section (such as **Method**) at Level 1."
+        },
+        {
+          "question": "What changed between APA 6 and APA 7 heading formats?",
+          "answer": "APA 7th edition modernized Levels 3, 4, and 5 so every level uses **Title Case** and **bold** text. Level 3 moved to a flush-left **bold italic** standalone line, while Levels 4 and 5 remain indented 0.5-inch inline run-in headings ending with a period."
+        },
+        {
+          "question": "Should an APA format heading use a larger font size or numbers like 1.1?",
+          "answer": "No. Keep all five levels in the **exact same font family and size** as your body text (e.g., Times New Roman 12pt or Calibri 11pt), and do not add numeric prefixes (`1.`, `1.1`) unless a specific course rubric requires them."
+        },
+        {
+          "question": "How many heading levels does a typical college APA paper need?",
+          "answer": "Short essays often use only **Level 1** headings (or none at all). Empirical psychology, nursing, and education papers typically use **Levels 1 and 2** (e.g., **Method** → **Participants**, **Measures**, **Procedure**), reserving Levels 3–5 for longer theses."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "APA Title Page Template Builder",
+          "path": "/apa-title-page-template"
+        },
+        {
+          "anchorText": "APA Format Header (Running Head)",
+          "path": "/apa-format-header"
+        },
+        {
+          "anchorText": "APA Format Template (Google Docs & Word)",
+          "path": "/apa-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA Format Heading Builder",
+          "path": "/mla-format-heading"
+        },
+        {
+          "anchorText": "APA 7 Citation & Reference Checker",
+          "path": "/apa-citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/apa-format-header",
+      "canonicalUrl": "https://citationcheckup.com/apa-format-header",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "apa_header",
+      "defaultStyle": "apa7",
+      "sourcePreset": "apa_running_header",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA Format Header & Running Head Builder (7th Ed.) | CitationCheckup",
+      "metaDescription": "Build an APA format header for 7th edition student (page number only) or professional papers (ALL-CAPS running head <=50 chars) with Word & Google Docs steps and .docx export.",
+      "h1": "APA Format Header & Running Head Builder (7th Edition)",
+      "heroSubtitle": "Configure a compliant APA format header in seconds: page number only for student papers, or an ALL-CAPS ≤50-character running head for professional manuscripts—with genuine OpenXML PAGE export.",
+      "primaryCta": "Download Auto-Header .docx",
+      "trustBadge": "100% Browser-Local · Genuine OpenXML PAGE Field · 50-Char Guard",
+      "quickAnswer": {
+        "heading": "APA 7th Edition Header Rule: Student vs. Professional Papers",
+        "summary": "In APA 7th edition, a student APA format header contains **only the right-aligned page number** (`1`, `2`, `3`) starting on the title page—no running head text. Professional manuscripts add a left-aligned ALL-CAPS shortened title (50 characters max, without the old \"Running head:\" label) on the same top line.",
+        "box1Label": "Student Paper Header (Default APA 7)",
+        "box1Formula": "**Left side:** Blank (no running head text)<br>**Right side:** Dynamic page number (`1`, `2`, `3`) at **0.5\" from top**<br>**Title page:** Page number `1` IS shown",
+        "box2Label": "Professional Paper Header (APA 7)",
+        "box2Formula": "**Left side:** `SHORTENED TITLE` (**ALL CAPS**, ≤50 chars incl. spaces)<br>**Removed in 7th Ed.:** Do **NOT** type `Running head:`<br>**Right side:** Dynamic page number (`1`, `2`, `3`)"
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Choose Student or Professional Mode",
+          "description": "Select Student for a clean page-number-only APA format header, or switch to Professional to build and check a ≤50-character ALL-CAPS running head."
+        },
+        {
+          "step": "2",
+          "title": "Inspect the 3-Page Running Strip",
+          "description": "Verify how your header looks across Pages 1, 2, and 3—our live checker automatically flags obsolete APA 6 \"Running head:\" prefixes and over-length titles."
+        },
+        {
+          "step": "3",
+          "title": "Follow Setup Steps or Download .docx",
+          "description": "Use the Google Docs or Microsoft Word tabs to configure an existing draft, or download a fresh .docx containing a genuine dynamic OpenXML PAGE field."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Did APA 7th edition remove the words \"Running head:\" from the APA format header?",
+          "answer": "Yes. APA 6th edition required `Running head: TITLE` on page 1, but **APA 7th edition eliminated the `Running head:` label completely**. Professional papers now show only the ALL-CAPS shortened title (up to 50 characters) flush left and the page number flush right on every page."
+        },
+        {
+          "question": "Do college student papers need a running head in APA 7?",
+          "answer": "No, unless your instructor specifically requests one in the course syllabus. Standard APA 7th edition student papers put **only the page number** in the top-right corner of every page, beginning with page `1` on the title page."
+        },
+        {
+          "question": "How long can an APA 7 professional running head be?",
+          "answer": "Keep the shortened title to **50 characters or fewer**, including spaces and punctuation. Avoid abbreviations that were not defined, and type every letter in ALL CAPS."
+        },
+        {
+          "question": "Why does my page number show \"1\" on every page when I type it manually?",
+          "answer": "Typing a literal digit inside a Word or Google Docs header repeats that same character on every sheet. Always use **Insert → Page numbers** (or download our `.docx` starter file, which embeds a native OpenXML `PAGE` field)."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "APA Title Page Template Builder",
+          "path": "/apa-title-page-template"
+        },
+        {
+          "anchorText": "APA Format Heading Builder (Levels 1–5)",
+          "path": "/apa-format-heading"
+        },
+        {
+          "anchorText": "APA Format Template (Google Docs & Word)",
+          "path": "/apa-format-template-google-docs"
+        },
+        {
+          "anchorText": "MLA Format Header (Running Head)",
+          "path": "/mla-format-header"
+        },
+        {
+          "anchorText": "APA 7 Citation & Reference Checker",
+          "path": "/apa-citation-checker"
+        }
+      ]
+    },
+    {
+      "path": "/apa-format-template-google-docs",
+      "canonicalUrl": "https://citationcheckup.com/apa-format-template-google-docs",
+      "indexability": "index, follow",
+      "inSitemap": true,
+      "toolMode": "apa_gdocs_template",
+      "defaultStyle": "apa7",
+      "sourcePreset": "apa_google_docs_template",
+      "schemaTypes": [
+        "WebApplication",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "title": "APA Format Template Google Docs & Word (.docx) — Free 7th Ed. | CitationCheckup",
+      "metaDescription": "Customize and download a free APA format template Google Docs & Microsoft Word open cleanly: 7th ed. title page, dynamic page numbers, approved fonts, and 0.5\" hanging-indent References.",
+      "h1": "APA Format Template for Google Docs & Word (7th Edition)",
+      "heroSubtitle": "Pre-fill your title, author, affiliation, course, instructor, and approved font to download a clean APA format template Google Docs imports without losing margins, page numbers, or hanging indents.",
+      "primaryCta": "Download Google Docs–Ready .docx",
+      "trustBadge": "100% Browser-Local · Google Docs & Word Ready · Zero Macros",
+      "quickAnswer": {
+        "heading": "How to Open Your Custom APA Format Template in Google Docs",
+        "summary": "Customize your APA 7th edition details above and download the `.docx` starter file—generated locally in browser memory with 1-inch margins, double spacing, an automatic top-right `PAGE` field, bold cover sheet, and a 0.5-inch hanging-indent References page. Upload to Google Drive and choose **File → Save as Google Docs** to start writing.",
+        "box1Label": "Included in Your Downloaded Starter File",
+        "box1Formula": "**Page Setup:** US Letter, 1\" margins, 2.0 double spacing, 0pt paragraph gaps<br>**Header:** Dynamic OpenXML `PAGE` field (student page-only or pro running head)<br>**Sections:** Title page + repeated bold title on page 2 + optional Levels 1–5 + **References** (`0.5\"` hanging indent)",
+        "box2Label": "Approved APA 7th Ed. Fonts Supported",
+        "box2Formula": "**Times New Roman 12pt** · **Calibri 11pt** · **Arial 11pt** · **Georgia 11pt**<br>All styles embed clean OpenXML `w:rFonts` and `w:sz` declarations so Google Docs preserves your chosen font."
+      },
+      "howItWorks": [
+        {
+          "step": "1",
+          "title": "Customize Your APA 7 Paper Fields",
+          "description": "Enter your paper title, name, department, course, instructor, due date, and preferred APA 7 font to personalize your APA format template Google Docs starter file."
+        },
+        {
+          "step": "2",
+          "title": "Upload Directly Into Google Docs",
+          "description": "Click **File → Open → Upload** inside Google Docs and pick your downloaded `.docx`—your title page, dynamic page numbers, and References hanging indent load intact."
+        },
+        {
+          "step": "3",
+          "title": "Save a Native Drive Copy & Verify Citations",
+          "description": "Click **File → Save as Google Docs** to write in Drive, then export as `.docx` before turning in your draft and run our browser-local APA 7 Citation Checker."
+        }
+      ],
+      "workedExamples": null,
+      "faqs": [
+        {
+          "question": "Does Google Docs include a built-in APA format template Google Docs users can open?",
+          "answer": "Google Docs offers a generic **Report APA** gallery file, but it often uses outdated APA 6th edition placeholders (including an old `Running head:` label). Generating a fresh APA 7th edition `.docx` here pre-fills your real course details with current 7th edition rules and a 2026 AI citation sample."
+        },
+        {
+          "question": "Will Google Docs preserve the 0.5-inch hanging indent on the References page?",
+          "answer": "Yes. Our browser-local exporter writes explicit OOXML `w:left=\"720\" w:hanging=\"720\"` indentation and double spacing (`w:line=\"480\"`), which Google Docs translates cleanly into native ruler indents."
+        },
+        {
+          "question": "Which font should I select for my APA 7 Google Docs paper?",
+          "answer": "APA 7th edition accepts several readable fonts, including **Times New Roman 12pt**, **Calibri 11pt**, **Arial 11pt**, and **Georgia 11pt**. Check your syllabus first; when no preference is stated, Times New Roman 12pt remains the most widely expected choice."
+        },
+        {
+          "question": "Can I audit my completed Google Doc citations before submitting?",
+          "answer": "Yes. Inside Google Docs click **File → Download → Microsoft Word (.docx)**, then drop the file into our browser-local APA 7 Citation Checker to cross-check every in-text citation and DOI with zero bytes uploaded."
+        }
+      ],
+      "relatedRoutes": [
+        {
+          "anchorText": "APA Title Page Template Builder",
+          "path": "/apa-title-page-template"
+        },
+        {
+          "anchorText": "APA Format Heading Builder (Levels 1–5)",
+          "path": "/apa-format-heading"
+        },
+        {
+          "anchorText": "APA Format Header (Running Head)",
+          "path": "/apa-format-header"
+        },
+        {
+          "anchorText": "MLA Format Template (Google Docs & Word)",
+          "path": "/mla-format-template-google-docs"
+        },
+        {
+          "anchorText": "APA 7 Citation & Reference Checker",
+          "path": "/apa-citation-checker"
         }
       ]
     }

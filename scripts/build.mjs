@@ -24,7 +24,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(ROOT_DIR, 'src');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
-const BUILD_DATE = '2026-12-20';
+const BUILD_DATE = '2026-12-28';
 
 const ROUTES_MATRIX = JSON.parse(
   fs.readFileSync(path.join(SRC_DIR, 'data', 'routes-copy-matrix.json'), 'utf8')
@@ -675,6 +675,14 @@ function getSkeletonForToolMode(toolMode) {
     toolMode === 'mla_gdocs_template'
   ) {
     return 'SK-8';
+  }
+  if (
+    toolMode === 'apa_title_page' ||
+    toolMode === 'apa_heading' ||
+    toolMode === 'apa_header' ||
+    toolMode === 'apa_gdocs_template'
+  ) {
+    return 'SK-9';
   }
   return 'SK-6';
 }
@@ -2462,6 +2470,384 @@ ${headingDefaultFields}
 }
 
 /* ==========================================================================
+   SK-9: APA 7th Edition Title Page, Levels 1-5 Headings, Running Header & Google Docs Template
+   ========================================================================== */
+function renderSk9ApaFormatTool(route) {
+  const mode = route.toolMode;
+
+  if (mode === 'apa_title_page') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="APA 7 Title Page Template Builder">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Configure APA 7 Title Page</span>
+            <div class="cc-card-stack" style="gap:12px;">
+              <div class="cc-preset-bar" role="group" aria-label="Paper Format Type">
+                <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" data-apa-tp-type="student">Student Paper (Default)</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-apa-tp-type="professional">Professional Paper</button>
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-tp-title">Paper Title (Title Case, Bold)</label>
+                <input class="cc-input" type="text" id="cc-apa-tp-title" value="Sleep Regularity and Study Retention Among First-Year College Students" autocomplete="off">
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-tp-author">Author Name(s)</label>
+                  <input class="cc-input" type="text" id="cc-apa-tp-author" value="Maya Lin" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-tp-affil">Department &amp; University</label>
+                  <input class="cc-input" type="text" id="cc-apa-tp-affil" value="Department of Psychology, State University" autocomplete="off">
+                </div>
+              </div>
+              <div id="cc-apa-tp-student-fields" class="cc-card-stack" style="gap:12px;">
+                <div class="cc-form-grid">
+                  <div class="cc-field">
+                    <label class="cc-label" for="cc-apa-tp-course">Course Number &amp; Name</label>
+                    <input class="cc-input" type="text" id="cc-apa-tp-course" value="PSY 201: Research Methods in Psychology" autocomplete="off">
+                  </div>
+                  <div class="cc-field">
+                    <label class="cc-label" for="cc-apa-tp-instructor">Instructor Name</label>
+                    <input class="cc-input" type="text" id="cc-apa-tp-instructor" value="Dr. Elena Brooks" autocomplete="off">
+                  </div>
+                </div>
+                <div class="cc-form-grid">
+                  <div class="cc-field">
+                    <label class="cc-label" for="cc-apa-tp-date">Due Date</label>
+                    <input class="cc-input" type="date" id="cc-apa-tp-date" value="2026-12-28">
+                  </div>
+                  <div class="cc-field">
+                    <label class="cc-label" for="cc-apa-tp-font">APA 7 Approved Font</label>
+                    <select class="cc-select" id="cc-apa-tp-font">
+                      <option value="Times New Roman">Times New Roman 12pt</option>
+                      <option value="Calibri">Calibri 11pt</option>
+                      <option value="Arial">Arial 11pt</option>
+                      <option value="Georgia">Georgia 11pt</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div id="cc-apa-tp-pro-fields" class="cc-card-stack" style="gap:12px;" hidden>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-tp-rh">Shortened Running Head (ALL CAPS, &le;50 chars)</label>
+                  <input class="cc-input" type="text" id="cc-apa-tp-rh" value="SLEEP REGULARITY AND STUDY RETENTION" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-tp-note">Author Note (Optional)</label>
+                  <input class="cc-input" type="text" id="cc-apa-tp-note" value="Correspondence concerning this manuscript should be addressed to Maya Lin, Department of Psychology, State University." autocomplete="off">
+                </div>
+              </div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-apa-tp-dl">${ICONS.download}<span>Download APA 7 Title Page .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-apa-tp-copy">${ICONS.copy}<span>Copy Title Block</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap">
+            <div class="cc-paper-toolbar">
+              <span id="cc-apa-tp-spec">Student Paper · Times New Roman 12pt · US Letter</span>
+              <label class="cc-check-row" style="font-size:0.8rem;">
+                <input type="checkbox" id="cc-apa-tp-annot" checked>
+                <span>Show Ruler Annotations</span>
+              </label>
+            </div>
+            <div class="cc-paper-sheet cc-show-annot" id="cc-apa-tp-sheet" style="min-height:430px;">
+              <div class="cc-paper-running-head" id="cc-apa-tp-prev-hdr" style="justify-content:flex-end;">
+                <span id="cc-apa-tp-prev-rh" hidden style="margin-right:auto;">SLEEP REGULARITY AND STUDY RETENTION</span>
+                <span>1</span>
+                <span class="cc-annot-badge">0.5&quot; top · Right-aligned</span>
+              </div>
+              <div style="height:44px;"></div>
+              <div class="cc-annot-row" style="justify-content:center;"><span class="cc-annot-badge">3–4 lines down · Bold Centered Title Case</span></div>
+              <div class="cc-paper-title" id="cc-apa-tp-prev-title" style="font-weight:700;">Sleep Regularity and Study Retention Among First-Year College Students</div>
+              <div style="height:22px;"></div>
+              <div id="cc-apa-tp-prev-meta" style="text-align:center;">
+                <div>Maya Lin</div>
+                <div>Department of Psychology, State University</div>
+                <div>PSY 201: Research Methods in Psychology</div>
+                <div>Dr. Elena Brooks</div>
+                <div>December 28, 2026</div>
+              </div>
+              <div id="cc-apa-tp-prev-note-wrap" hidden style="margin-top:32px;">
+                <div style="text-align:center;font-weight:700;">Author Note</div>
+                <p class="cc-paper-body" id="cc-apa-tp-prev-note">Correspondence concerning this manuscript should be addressed to Maya Lin, Department of Psychology, State University.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="cc-card-privacy" style="margin-top:16px;">${ICONS.lock}<span>Export builds a clean 6-file OpenXML .docx locally in browser RAM—0 bytes uploaded</span></p>
+      </div>
+    </section>`;
+  }
+
+  if (mode === 'apa_heading') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="APA 7 Levels 1 to 5 Heading Builder">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Edit Levels 1–5 Headings</span>
+            <div class="cc-card-stack" style="gap:10px;">
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-l1">Level 1 (Centered, Bold, Title Case)</label>
+                <input class="cc-input" type="text" id="cc-apa-h-l1" value="Method" autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-l2">Level 2 (Flush Left, Bold, Title Case)</label>
+                <input class="cc-input" type="text" id="cc-apa-h-l2" value="Participants and Setting" autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-l3">Level 3 (Flush Left, Bold Italic, Title Case)</label>
+                <input class="cc-input" type="text" id="cc-apa-h-l3" value="Sampling Criteria" autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-l4">Level 4 (Indented 0.5&quot;, Bold, Period, Inline Run-In)</label>
+                <input class="cc-input" type="text" id="cc-apa-h-l4" value="Inclusion Thresholds." autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-l5">Level 5 (Indented 0.5&quot;, Bold Italic, Period, Inline Run-In)</label>
+                <input class="cc-input" type="text" id="cc-apa-h-l5" value="Campus Commuter Subgroup." autocomplete="off">
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-h-font">APA 7 Approved Font</label>
+                <select class="cc-select" id="cc-apa-h-font">
+                  <option value="Times New Roman">Times New Roman 12pt</option>
+                  <option value="Calibri">Calibri 11pt</option>
+                  <option value="Arial">Arial 11pt</option>
+                  <option value="Georgia">Georgia 11pt</option>
+                </select>
+              </div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-apa-h-dl">${ICONS.download}<span>Download 5-Level APA 7 .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-apa-h-copy">${ICONS.copy}<span>Copy Outline</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap">
+            <div class="cc-paper-toolbar">
+              <span>Live Page 2+ Heading Hierarchy — APA 7th Edition</span>
+              <label class="cc-check-row" style="font-size:0.8rem;">
+                <input type="checkbox" id="cc-apa-h-annot" checked>
+                <span>Show Level Badges</span>
+              </label>
+            </div>
+            <div class="cc-paper-sheet cc-show-annot" id="cc-apa-h-sheet">
+              <div class="cc-paper-running-head"><span>2</span></div>
+              <div style="text-align:center;font-weight:700;" id="cc-apa-h-prev-l1">Method <span class="cc-annot-badge">L1 · Centered Bold</span></div>
+              <p class="cc-paper-body">Text begins on a new line with a standard 0.5-inch first-line indent and uniform double spacing.</p>
+              <div style="text-align:left;font-weight:700;" id="cc-apa-h-prev-l2">Participants and Setting <span class="cc-annot-badge">L2 · Left Bold</span></div>
+              <p class="cc-paper-body">Subsections beneath a major section sit flush left in bold Title Case.</p>
+              <div style="text-align:left;font-weight:700;font-style:italic;" id="cc-apa-h-prev-l3">Sampling Criteria <span class="cc-annot-badge">L3 · Left Bold Italic</span></div>
+              <p class="cc-paper-body">Third-level headings sit flush left in bold italic Title Case with body text on the next line.</p>
+              <p class="cc-paper-body"><strong id="cc-apa-h-prev-l4">Inclusion Thresholds.</strong> <span class="cc-annot-badge">L4 · Indented Bold + Period</span> Body text starts right after the period on the same line.</p>
+              <p class="cc-paper-body"><strong style="font-style:italic;" id="cc-apa-h-prev-l5">Campus Commuter Subgroup.</strong> <span class="cc-annot-badge">L5 · Indented Bold Italic + Period</span> Text continues immediately inline on the same line.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-mistake-grid" style="margin-top:22px;">
+          <article class="cc-mistake-card cc-mistake-card--bad">
+            <strong style="color:#991B1B;">Common APA 7 Heading Mistakes</strong>
+            <ul class="cc-setup-list" style="margin-top:8px;">
+              <li>Adding an <strong>Introduction</strong> heading at the top of page 2</li>
+              <li>Numbering sections (<code>1. Method</code>, <code>1.1 Participants</code>)</li>
+              <li>Putting Level 4 or Level 5 text on a new line below the heading</li>
+              <li>Using larger 14pt/16pt display fonts instead of uniform body size</li>
+            </ul>
+          </article>
+          <article class="cc-mistake-card cc-mistake-card--good">
+            <strong style="color:#065F46;">Correct APA 7th Edition Headings</strong>
+            <ul class="cc-setup-list" style="margin-top:8px;">
+              <li>Repeat the bold, centered paper title on page 2 instead of Introduction</li>
+              <li>Use pure bold, italic, and alignment cues across all 5 levels</li>
+              <li>End Levels 4 &amp; 5 with a period and run opening prose inline</li>
+              <li>Keep double spacing and identical font size top to bottom</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  if (mode === 'apa_header') {
+    return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="APA 7 Running Header Builder">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Configure APA 7 Header</span>
+            <div class="cc-card-stack" style="gap:12px;">
+              <div class="cc-preset-bar" role="group" aria-label="Header Paper Mode">
+                <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" data-apa-hdr-mode="student">Student (Page # Only)</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-apa-hdr-mode="professional">Professional (Running Head)</button>
+              </div>
+              <div class="cc-field" id="cc-apa-hdr-rh-wrap" hidden>
+                <label class="cc-label" for="cc-apa-hdr-rh">Shortened Paper Title (&le;50 chars · Auto ALL CAPS)</label>
+                <input class="cc-input" type="text" id="cc-apa-hdr-rh" value="SLEEP REGULARITY AND STUDY RETENTION" autocomplete="off">
+                <p class="cc-helper-note" id="cc-apa-hdr-count" style="margin:4px 0 0;">36 / 50 characters (APA 7 compliant)</p>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-hdr-start">Starting Page</label>
+                  <input class="cc-input" type="number" id="cc-apa-hdr-start" value="1" min="1" max="500">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-hdr-font">APA 7 Font</label>
+                  <select class="cc-select" id="cc-apa-hdr-font">
+                    <option value="Times New Roman">Times New Roman 12pt</option>
+                    <option value="Calibri">Calibri 11pt</option>
+                    <option value="Arial">Arial 11pt</option>
+                    <option value="Georgia">Georgia 11pt</option>
+                  </select>
+                </div>
+              </div>
+              <div id="cc-apa-hdr-warn" class="cc-advisor-box" hidden></div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-apa-hdr-dl">${ICONS.download}<span>Download Auto-Header .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-apa-hdr-copy">${ICONS.copy}<span>Copy Running Head</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-card-stack" style="gap:14px;">
+            <div class="cc-paper-toolbar">
+              <span id="cc-apa-hdr-strip-label">Student Paper · Page Number Only (0.5&quot; from top)</span>
+              <span class="cc-status-badge cc-status-badge--emerald">Auto Increment</span>
+            </div>
+            <div class="cc-paper-strip">
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-apa-hdr-p1" style="display:flex;justify-content:flex-end;gap:6px;"><span>1</span></div>
+                <div class="cc-paper-mini-label">Page 1 (Title Page)</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-apa-hdr-p2" style="display:flex;justify-content:flex-end;gap:6px;"><span>2</span></div>
+                <div class="cc-paper-mini-label">Page 2 (Body)</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="cc-paper-mini">
+                <div class="cc-paper-mini-head" id="cc-apa-hdr-p3" style="display:flex;justify-content:flex-end;gap:6px;"><span>3</span></div>
+                <div class="cc-paper-mini-label">Page 3 (References)</div>
+                <div class="cc-paper-mini-lines"><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+
+            <div class="cc-minimal-card" style="padding:18px;">
+              <div class="cc-preset-bar" role="tablist" style="margin-bottom:10px;">
+                <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" id="cc-apa-tab-gdocs" role="tab" aria-selected="true">Google Docs Steps</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" id="cc-apa-tab-word" role="tab" aria-selected="false">Microsoft Word Steps</button>
+              </div>
+              <ol id="cc-apa-panel-gdocs" class="cc-setup-list">
+                <li>Click <strong>Insert &rarr; Page numbers</strong> and choose the top-right corner icon (showing <code>1</code> on page 1).</li>
+                <li>For <strong>Student papers</strong>, stop here—leave the left side blank and match your body font.</li>
+                <li>For <strong>Professional papers</strong>, type your ALL-CAPS title (&le;50 chars) on the left and press <strong>Tab</strong> to align right.</li>
+              </ol>
+              <ol id="cc-apa-panel-word" class="cc-setup-list" hidden>
+                <li>Click <strong>Insert &rarr; Page Number &rarr; Top of Page &rarr; Plain Number 3</strong> (flush right).</li>
+                <li>Match the header font to your paper font and verify <strong>Header from Top: 0.5&quot;</strong>.</li>
+                <li>For <strong>Professional papers</strong> only, type your ALL-CAPS shortened title before the page number and press <strong>Tab</strong> (omit <code>Running head:</code>).</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <p class="cc-card-privacy" style="margin-top:16px;">${ICONS.lock}<span>Export embeds a genuine OpenXML <code>PAGE</code> field so Word and Google Docs number every page automatically</span></p>
+      </div>
+    </section>`;
+  }
+
+  // apa_gdocs_template
+  return `    <section class="cc-minimal-hero" id="cc-workbench" aria-label="Google Docs and Word APA 7 Template Configurator">
+      <div class="cc-container">
+        <div class="cc-mla-grid">
+          <div class="cc-minimal-card" style="padding:24px;">
+            <span class="cc-minimal-eyebrow" style="margin-bottom:10px;">Customize Starter File</span>
+            <div class="cc-card-stack" style="gap:12px;">
+              <div class="cc-preset-bar" role="group" aria-label="APA 7 Paper Mode">
+                <button type="button" class="cc-btn cc-btn--primary cc-btn--compact" data-apa-gd-type="student">Student Paper</button>
+                <button type="button" class="cc-btn cc-btn--secondary cc-btn--compact" data-apa-gd-type="professional">Professional Paper</button>
+              </div>
+              <div class="cc-field">
+                <label class="cc-label" for="cc-apa-gd-title">Paper Title</label>
+                <input class="cc-input" type="text" id="cc-apa-gd-title" value="Sleep Regularity and Study Retention Among First-Year College Students" autocomplete="off">
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-author">Your Full Name</label>
+                  <input class="cc-input" type="text" id="cc-apa-gd-author" value="Maya Lin" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-affil">Department &amp; University</label>
+                  <input class="cc-input" type="text" id="cc-apa-gd-affil" value="Department of Psychology, State University" autocomplete="off">
+                </div>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-course">Course Name</label>
+                  <input class="cc-input" type="text" id="cc-apa-gd-course" value="PSY 201: Research Methods" autocomplete="off">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-instructor">Instructor Name</label>
+                  <input class="cc-input" type="text" id="cc-apa-gd-instructor" value="Dr. Elena Brooks" autocomplete="off">
+                </div>
+              </div>
+              <div class="cc-form-grid">
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-date">Due Date</label>
+                  <input class="cc-input" type="date" id="cc-apa-gd-date" value="2026-12-28">
+                </div>
+                <div class="cc-field">
+                  <label class="cc-label" for="cc-apa-gd-font">APA 7 Approved Font</label>
+                  <select class="cc-select" id="cc-apa-gd-font">
+                    <option value="Times New Roman">Times New Roman 12pt</option>
+                    <option value="Calibri">Calibri 11pt</option>
+                    <option value="Arial">Arial 11pt</option>
+                    <option value="Georgia">Georgia 11pt</option>
+                  </select>
+                </div>
+              </div>
+              <div class="cc-card-stack" style="gap:6px;">
+                <label class="cc-check-row"><input type="checkbox" id="cc-apa-gd-opt-tp" checked><span>Include APA 7th edition title page (Page 1)</span></label>
+                <label class="cc-check-row"><input type="checkbox" id="cc-apa-gd-opt-sec" checked><span>Include sample Levels 1–5 section headings</span></label>
+                <label class="cc-check-row"><input type="checkbox" id="cc-apa-gd-opt-ref" checked><span>Include References page (0.5&quot; hanging indent + 2026 AI sample)</span></label>
+              </div>
+              <div class="cc-btn-row">
+                <button type="button" class="cc-pill-cta" id="cc-apa-gd-dl">${ICONS.download}<span>Download Google Docs–Ready .docx</span></button>
+                <button type="button" class="cc-btn cc-btn--secondary" id="cc-apa-gd-copy">${ICONS.copy}<span>Copy Title Block</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cc-paper-wrap">
+            <div class="cc-paper-toolbar">
+              <span id="cc-apa-gd-spec">Times New Roman 12pt · US Letter · Dynamic Header</span>
+              <span class="cc-status-badge cc-status-badge--emerald">Google Docs Ready</span>
+            </div>
+            <div class="cc-paper-sheet" id="cc-apa-gd-preview">
+              <div class="cc-paper-running-head" id="cc-apa-gd-prev-hdr">1</div>
+              <div style="height:32px;"></div>
+              <div class="cc-paper-title" id="cc-apa-gd-prev-title" style="font-weight:700;">Sleep Regularity and Study Retention Among First-Year College Students</div>
+              <div style="height:18px;"></div>
+              <div id="cc-apa-gd-prev-meta" style="text-align:center;">
+                <div>Maya Lin</div>
+                <div>Department of Psychology, State University</div>
+                <div>PSY 201: Research Methods</div>
+                <div>Dr. Elena Brooks</div>
+                <div>December 28, 2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-gdocs-steps" style="margin-top:18px;">
+          <div class="cc-step-card"><strong>1. Upload .docx</strong><p class="cc-helper-note" style="margin:6px 0 0;">Open Google Docs and click <strong>File &rarr; Open &rarr; Upload</strong> to pick your downloaded APA 7 file.</p></div>
+          <div class="cc-step-card"><strong>2. Verify Header &amp; Indent</strong><p class="cc-helper-note" style="margin:6px 0 0;">Confirm the dynamic top-right page number and 0.5&quot; References hanging indent load cleanly.</p></div>
+          <div class="cc-step-card"><strong>3. Save as Google Docs</strong><p class="cc-helper-note" style="margin:6px 0 0;">Choose <strong>File &rarr; Save as Google Docs</strong> to store your editable Drive copy.</p></div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/* ==========================================================================
    Zone 3: Below-the-Fold Frozen SEO / GEO Content Sections
    ========================================================================== */
 function renderBelowTheFoldSections(route) {
@@ -2740,6 +3126,7 @@ function renderRouteHtml(route) {
   else if (skeleton === 'SK-5') workbenchHtml = renderSk5Batch(route);
   else if (skeleton === 'SK-7') workbenchHtml = renderSk7TemplateHub(route);
   else if (skeleton === 'SK-8') workbenchHtml = renderSk8MlaFormatTool(route);
+  else if (skeleton === 'SK-9') workbenchHtml = renderSk9ApaFormatTool(route);
   else workbenchHtml = renderSk6Reading(route);
 
   const belowFoldHtml = renderBelowTheFoldSections(route);
@@ -2954,6 +3341,10 @@ ${indexableRoutes
 /mla-header                    /mla-format-header               308
 /mla-format-heading-generator  /mla-format-heading              308
 /mla-9-paper-template          /mla-format-template-google-docs 308
+/apa-7-title-page-template     /apa-title-page-template         308
+/apa-title-page                /apa-title-page-template         308
+/apa-heading                   /apa-format-heading              308
+/apa-header                    /apa-format-header               308
 `;
   writeDistFile('_redirects', redirectsTxt);
 
