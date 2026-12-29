@@ -532,6 +532,31 @@
           "path": "/cite-claude-apa",
           "anchorText": "Claude AI APA Citation Generator",
           "relation": "down"
+        },
+        {
+          "path": "/cite-gemini-apa",
+          "anchorText": "How to Cite Google Gemini in APA 7 & MLA 9",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-hanging-indent-generator",
+          "anchorText": "0.5\" Hanging Indent Formatter (APA & MLA)",
+          "relation": "down"
+        },
+        {
+          "path": "/free-apa-mla-word-template",
+          "anchorText": "Free APA 7 & MLA 9 Word Templates (.docx)",
+          "relation": "down"
+        },
+        {
+          "path": "/mla-format-heading",
+          "anchorText": "MLA Format Heading & Header Builder",
+          "relation": "down"
+        },
+        {
+          "path": "/apa-title-page-template",
+          "anchorText": "APA 7 Title Page Template (.docx)",
+          "relation": "down"
         }
       ]
     },
@@ -781,6 +806,26 @@
           "path": "/apa-hanging-indent-generator",
           "anchorText": "Works Cited 0.5\" Hanging Indent .docx Tool",
           "relation": "down"
+        },
+        {
+          "path": "/mla-format-heading",
+          "anchorText": "MLA 9 First-Page Heading Builder",
+          "relation": "down"
+        },
+        {
+          "path": "/mla-format-header",
+          "anchorText": "MLA 9 Running Header & Page Numbers",
+          "relation": "down"
+        },
+        {
+          "path": "/mla-format-template-google-docs",
+          "anchorText": "MLA 9 Template for Google Docs (.docx)",
+          "relation": "down"
+        },
+        {
+          "path": "/free-apa-mla-word-template",
+          "anchorText": "Free APA 7 & MLA 9 Word Templates",
+          "relation": "down"
         }
       ]
     },
@@ -892,6 +937,11 @@
         {
           "path": "/apa-citation-alphabetizer",
           "anchorText": "A–Z Reference List Alphabetizer",
+          "relation": "down"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch DOI to APA 7 & MLA 9 Converter",
           "relation": "down"
         },
         {
@@ -1254,6 +1304,11 @@
         {
           "path": "/ai-disclosure-generator",
           "anchorText": "Academic AI Disclosure Statement Generator",
+          "relation": "down"
+        },
+        {
+          "path": "/doi-to-apa",
+          "anchorText": "Batch DOI to APA 7 & MLA 9 Converter",
           "relation": "down"
         },
         {
@@ -1749,8 +1804,8 @@
         "BreadcrumbList",
         "FAQPage"
       ],
-      "title": "Cite Google Gemini in APA 7 & MLA 9 Tool | CitationCheckup",
-      "metaDescription": "Format Google Gemini text chats and AI-generated images in APA 7th and MLA 9th styles. Supports Gemini 2.5 and Gemini 3 model versions with zero sign-up.",
+      "title": "How to Cite Google Gemini in APA 7 & MLA 9 | CitationCheckup",
+      "metaDescription": "How to cite Google Gemini in APA 7 and MLA 9 with copy-ready templates, in-text citations (Google, 2026), and Gemini 2.5/3 model presets. Free, no login.",
       "h1": "Google Gemini Citation Generator (APA 7 & MLA 9)",
       "heroBadge": "Pre-Filled Google + Gemini · Text Chat & AI Image Modes",
       "heroSubtitle": "Generate accurate APA 7th and MLA 9th citations for Google Gemini conversations, Deep Research summaries, and Gemini-generated figures (`Gemini 2.5`, `Gemini 3`, or custom versions).",
@@ -1775,10 +1830,10 @@
         ]
       },
       "quickAnswer": {
-        "heading": "How Do You Cite Google Gemini in APA 7th and MLA 9th Edition?",
-        "summary": "In APA 7th Edition, list `Google.` as the corporate author, give the full date `(Year, Month Day)` for a specific shared chat or `(Year)` for the general model, italicize the chat topic or `*Gemini*`, include `[Generative AI chat]` or `[AI-generated image]`, and add the `gemini.google.com` URL. In MLA 9th Edition, begin with the quoted prompt (`\"...\" prompt.`), italicize `*Gemini*`, note the version (such as `version 2.5 Pro` or `Gemini 3`), list `Google` as Publisher, and add the date and URL.",
-        "apa7Formula": "Google. (Year, Month Day). *Chat or image description in sentence case* [Generative AI chat / AI-generated image]. Gemini (Version). https://gemini.google.com/...",
-        "mla9Formula": "\"Prompt description\" prompt. *Gemini*, version 2.5 Pro, Google, Day Mon. Year, https://gemini.google.com/...."
+        "heading": "How to Cite Google Gemini in APA 7 (Quick Template + MLA 9)",
+        "summary": "To cite Google Gemini in APA 7th Edition, write: `Google. (Year, Month Day). *Gemini* (Model version) [Large language model]. https://gemini.google.com` — or for a shared chat, italicize the chat topic with `[Generative AI chat]` and end with the `gemini.google.com/share/...` URL; cite `(Google, Year)` in text. In MLA 9th Edition, begin with the quoted prompt (`\"...\" prompt.`), italicize `*Gemini*`, add the model version, `Google`, full date, and URL.",
+        "apa7Formula": "Google. (2026, Month Day). *Chat or image description in sentence case* [Generative AI chat]. Gemini (Gemini 2.5 Pro). https://gemini.google.com/share/...  |  In-text: (Google, 2026)",
+        "mla9Formula": "\"Prompt description\" prompt. *Gemini*, version 2.5 Pro, Google, Day Mon. Year, https://gemini.google.com/....  |  In-text: (\"Prompt description\")"
       },
       "howItWorks": [
         {
@@ -1812,6 +1867,10 @@
         "ruleNote": "When inserting a Gemini-generated diagram as a Figure in an APA 7 paper, include an attribution note directly underneath the figure (`Note. Generated with Gemini (Google, 2026) from the prompt \"...\".`) as well as the References entry."
       },
       "faqs": [
+        {
+          "question": "How do you cite Google Gemini in APA 7?",
+          "answer": "Copy-ready APA 7 template: `Google. (2026, Month Day). *Gemini* (Gemini 2.5 Pro) [Large language model]. https://gemini.google.com` (for a shared conversation, italicize the chat title with `[Generative AI chat]` and use the share link). In-text citation: `(Google, 2026)` or `Google (2026)`."
+        },
         {
           "question": "Should I cite 'Google' or 'Alphabet' as the author/publisher for Gemini?",
           "answer": "Cite `Google`—both APA Style and MLA Style credit the public-facing developer brand (`Google`) rather than the holding company (`Alphabet Inc.`)."
@@ -2219,10 +2278,10 @@
         "captionCounterHelper": "Live counter: APA 7th Edition uses up to the first 20 words of a social media caption as the italicized title (counting hashtags and emojis as words)."
       },
       "quickAnswer": {
-        "heading": "How Do You Cite a TikTok Video in APA 7th and MLA 9th Edition?",
-        "summary": "In APA 7th Edition, write the creator's real name (if known) followed by `[@handle].`—or `[@handle]`/display name alone—then `(Year, Month Day).`, italicize up to the first 20 words of the video caption followed by `[Video].`, add `TikTok.`, and end with the URL. In MLA 9th Edition, list the creator (`Last, First [@handle]` or `@handle`), put the caption snippet in quotation marks, italicize `*TikTok*`, and give the post date and URL.",
-        "apa7Formula": "Last, F. M. [@handle]. (Year, Month Day). *First 20 words of caption including hashtags* [Video]. TikTok. https://www.tiktok.com/@handle/video/...",
-        "mla9Formula": "@handle (First Last). \"Caption text or first phrase.\" *TikTok*, Day Mon. Year, https://www.tiktok.com/@handle/video/...."
+        "heading": "How to Cite a TikTok Video in APA 7 and MLA 9 (Copy-Ready Templates)",
+        "summary": "To cite a TikTok video in APA 7, write: `Last, F. M. [@handle]. (Year, Month Day). *First 20 words of caption* [Video]. TikTok. URL` — and cite `(Last, Year, 0:15)` in text for a specific timestamp. To cite a TikTok video in MLA 9, write: `@handle (First Last). \"Caption text.\" *TikTok*, Day Mon. Year, URL.` — and cite `(@handle 00:00:15–00:00:28)` in text.",
+        "apa7Formula": "Last, F. M. [@handle]. (Year, Month Day). *First 20 words of caption including hashtags* [Video]. TikTok. https://www.tiktok.com/@handle/video/...  |  In-text: (Last, Year, 0:15)",
+        "mla9Formula": "@handle (First Last). \"Caption text or first phrase.\" *TikTok*, Day Mon. Year, https://www.tiktok.com/@handle/video/....  |  In-text: (@handle 00:00:15–00:00:28)"
       },
       "howItWorks": [
         {
@@ -2259,6 +2318,14 @@
         {
           "question": "What is the APA 7 format for a TikTok video?",
           "answer": "Creator name [@handle]. (Year, Month Day). *First 20 words of the caption* [Video]. TikTok. URL. Paste the TikTok URL and the generator fills the @handle and trims the caption to 20 words."
+        },
+        {
+          "question": "How do you cite a TikTok video in MLA 9?",
+          "answer": "Copy-ready MLA 9 Works Cited format: `@handle (First Last). \"Caption text or short video title.\" *TikTok*, Day Mon. Year, https://www.tiktok.com/@handle/video/...` (omit the parentheses if only a username is public). In-text citation: `(@handle)` or `(@handle 00:00:12–00:00:25)` when quoting a specific clip timestamp."
+        },
+        {
+          "question": "How do I cite a specific timestamp in a TikTok video in APA 7 and MLA 9?",
+          "answer": "In APA 7, add the starting timestamp after the year inside the parenthetical citation—for example, `(Morales, 2025, 0:18)`. In MLA 9, include the `HH:MM:SS` time range after the handle—for example, `(@fieldnotes.ecology 00:00:18–00:00:31)`."
         },
         {
           "question": "What if a TikTok video has no text caption at all?",
@@ -2903,10 +2970,10 @@
         "fontSpecBadge": "Output Spec: US Letter 1\" margins · Times New Roman 12pt · Double-spaced (0pt before/after) · Left 0.5\" Hanging Indent (720 dxa)"
       },
       "quickAnswer": {
-        "heading": "What Is a 0.5-Inch Hanging Indent in APA 7 and MLA 9?",
-        "summary": "A hanging indent leaves the first line of every bibliography entry flush with the left 1-inch page margin while indenting the second and all subsequent lines of that same entry by 0.5 inches (1.27 cm). Never create a hanging indent by pressing Enter and Tab at the end of line one—doing so breaks text wrapping whenever fonts or margins render on your instructor's screen. Use native Word paragraph indentation (`left=720, hanging=720` dxa) instead.",
-        "apa7Formula": "APA 7 Page Spec: Centered Bold 'References' heading + Double-spaced throughout + 0.5\" paragraph hanging indent + 0pt extra spacing between entries.",
-        "mla9Formula": "MLA 9 Page Spec: Centered Unbolded 'Works Cited' heading + Double-spaced throughout + 0.5\" paragraph hanging indent + 0pt extra spacing."
+        "heading": "Is a Hanging Indent 0.5 Inches in APA 7 and MLA 9?",
+        "summary": "Yes — a standard hanging indent is always **0.5 inches (1.27 cm)** in both APA 7th Edition and MLA 9th Edition. The first line of every bibliography entry sits flush with the left 1-inch margin, while the second and all subsequent lines indent 0.5 inches from the left. Never simulate a hanging indent with Enter and Tab (which breaks wrapping on your instructor's screen); use native Word paragraph indentation (`w:left=\"720\" w:hanging=\"720\"` dxa) instead.",
+        "apa7Formula": "APA 7 Page Spec: Centered Bold 'References' heading + Double-spaced throughout + 0.5\" (1.27 cm) hanging indent + 0pt extra spacing between entries.",
+        "mla9Formula": "MLA 9 Page Spec: Centered Unbolded 'Works Cited' heading + Double-spaced throughout + 0.5\" (1.27 cm) hanging indent + 0pt extra spacing."
       },
       "howItWorks": [
         {
@@ -2941,6 +3008,10 @@
       },
       "faqs": [
         {
+          "question": "Is a hanging indent always 0.5 inches (half an inch)?",
+          "answer": "Yes. Both APA 7th Edition (References) and MLA 9th Edition (Works Cited) require a **0.5-inch (1.27 cm)** hanging indent on every multi-line reference entry, paired with uniform double spacing and 1-inch page margins."
+        },
+        {
           "question": "How do you make a hanging indent manually on Mac or Windows in Word and Google Docs?",
           "answer": "In Microsoft Word, highlight your citations and press `Ctrl + T` (Windows) or `Cmd + T` (Mac). In Google Docs, highlight your citations and select `Format -> Align & indent -> Indentation options -> Special indent: Hanging (0.5 inches)`—or simply click 'Download Formatted .docx' above to get a pre-built file."
         },
@@ -2972,6 +3043,16 @@
         {
           "path": "/mla-citation-checker",
           "anchorText": "Check MLA 9 Works Cited Matches",
+          "relation": "lateral"
+        },
+        {
+          "path": "/free-apa-mla-word-template",
+          "anchorText": "Free APA 7 & MLA 9 Word Templates (.docx)",
+          "relation": "lateral"
+        },
+        {
+          "path": "/apa-title-page-template",
+          "anchorText": "APA 7 Title Page Template Builder",
           "relation": "lateral"
         }
       ]
